@@ -14,10 +14,15 @@ import {
   ,saveLostReport
   ,submitInquiry
   ,loadAdminInquiries
+  ,createStudentAccount
+  ,signInStudent
+  ,signOutStudent
+  ,loadAdminStudentAccounts
 } from "./backend.js";
 
 const STORAGE_KEY = "school-lost-and-found-v2";
 const ADMIN_SESSION_KEY = "school-lost-and-found-admin";
+const STUDENT_SESSION_KEY = "school-lost-and-found-student";
 const DEMO_ADMIN_PASSWORD = "1234";
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -48,7 +53,8 @@ const state = {
   sort: "newest",
   query: "",
   board: "lost",
-  isAdmin: false
+  isAdmin: false,
+  student: null
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -61,6 +67,8 @@ const claimDialog = $("#claim-dialog");
 const cancelClaimDialog = $("#cancel-claim-dialog");
 const claimsDialog = $("#claims-dialog");
 const inquiriesDialog = $("#inquiries-dialog");
+const studentLoginDialog = $("#student-login-dialog");
+const studentAccountsDialog = $("#student-accounts-dialog");
 const shareDialog = $("#share-dialog");
 const helpDialog = $("#help-dialog");
 const form = $("#item-form");
@@ -138,6 +146,7 @@ function updateAdminUi() {
   $("#admin-badge").hidden = !state.isAdmin;
   $("#admin-toolbar").hidden = !state.isAdmin;
   $("#admin-access-button").textContent = state.isAdmin ? "관리 중" : "관리자";
+  $("#student-access-button").textContent = state.student ? `${state.student.studentId} ${state.student.studentName}` : "학생 로그인";
   document.querySelectorAll("[data-open-form]").forEach((button) => { button.hidden = !state.isAdmin; });
   $("#claims-count").textContent = state.items.filter((item) => item.claim).length;
 }
@@ -151,7 +160,7 @@ function render() {
     <button class="item-card ${item.claim ? "claimed" : ""}" type="button" data-item-id="${item.id}" aria-label="${escapeHtml(item.name)} 상세 보기">
       <div class="card-photo">${photoMarkup(item)}</div>
       <div class="card-body">
-        <span class="category">${escapeHtml(item.category)}</span>${isRecent(item) ? '<span class="new-badge">NEW</span>' : ""}${item.claim ? '<span class="claim-badge">찾으러 가는 중</span>' : ""}${item.reporterMasked ? `<span class="reporter-badge">${escapeHtml(item.reporterMasked)}</span>` : ""}${item.handoffType ? `<span class="handoff-badge">${item.handoffType === "box" ? "분실물함" : "직접 보관"}</span>` : ""}
+        <span class="category">${escapeHtml(item.category)}</span>${isRecent(item) ? '<span class="new-badge">NEW</span>' : ""}${item.claim ? '<span class="claim-badge">찾으러 가는 중</span>' : ""}${item.reporterMasked ? `<span class="reporter-badge">${escapeHtml(item.reporterMasked)}</span>` : ""}${item.postType === "found" && item.handoffType ? `<span class="handoff-badge">${item.handoffType === "box" ? "분실물함" : "직접 보관"}</span>` : ""}
         <h3 class="card-title">${escapeHtml(item.name)}</h3>
         <dl class="meta">
           <dt>${state.board === "lost" ? "분실 장소" : "발견 장소"}</dt><dd>${escapeHtml(item.foundPlace)}</dd>
@@ -187,12 +196,12 @@ function openDetail(itemId) {
       <button class="icon-button" type="button" data-close-detail aria-label="닫기">×</button>
     </div>
     <div class="detail-meta">
-      <div><span>발견 장소</span><strong>${escapeHtml(item.foundPlace)}</strong></div>
-      <div><span>발견 날짜</span><strong>${formatDate(item.foundDate)}</strong></div>
-      <div><span>보관 장소</span><strong>${escapeHtml(item.storagePlace)}</strong></div>
+      <div><span>${item.postType === "lost" ? "분실 장소" : "발견 장소"}</span><strong>${escapeHtml(item.foundPlace)}</strong></div>
+      <div><span>${item.postType === "lost" ? "분실 날짜" : "발견 날짜"}</span><strong>${formatDate(item.foundDate)}</strong></div>
+      ${item.postType === "found" ? `<div><span>보관 장소</span><strong>${escapeHtml(item.storagePlace)}</strong></div>` : ""}
       <div class="wide"><span>물건 특징</span><strong>${escapeHtml(item.feature)}</strong></div>
     </div>
-    <div class="receive-note"><strong>수령 안내</strong>${escapeHtml(item.storagePlace)}에서 물건의 특징을 말하고 본인 물건임을 확인받은 뒤 수령하세요.</div>
+    ${item.postType === "found" ? `<div class="receive-note"><strong>수령 안내</strong>${escapeHtml(item.storagePlace)}에서 물건의 특징을 말하고 본인 물건임을 확인받은 뒤 수령하세요.</div>` : ""}
     ${item.claim ? `<div class="claim-info ${state.isAdmin ? "admin-view" : ""}"><strong>${state.isAdmin ? "수령 예정 학생" : "수령 예약됨"}</strong>${state.isAdmin ? `${escapeHtml(item.claim.studentId)} · ${escapeHtml(item.claim.studentName)}` : `${escapeHtml(maskStudentId(item.claim.studentId))} · ${escapeHtml(maskName(item.claim.studentName))}`} 학생이 찾으러 갈 예정입니다.${state.isAdmin && item.privateQuestion ? `<br>확인 질문: ${escapeHtml(item.privateQuestion)}<br>정답: ${escapeHtml(item.privateAnswer)}` : ""}</div>` : ""}
     ${related.length ? `<section class="similar-section"><h3>비슷한 분실물</h3><div class="similar-list">${related.map((candidate) => `<button class="similar-item" type="button" data-similar-id="${candidate.id}"><strong>${escapeHtml(candidate.name)}</strong><span>${escapeHtml(candidate.foundPlace)}</span></button>`).join("")}</div></section>` : ""}
     <div class="detail-actions">
@@ -289,10 +298,27 @@ function renderClaimsList(serverClaims = null) {
 function renderInquiriesList(inquiries) {
   $("#inquiries-list").innerHTML = inquiries.length ? inquiries.map((inquiry) => `
     <article class="inquiry-row">
+      <strong class="inquiry-sender">${escapeHtml(inquiry.student_id || "기존 문의")} · ${escapeHtml(inquiry.student_name || "작성자 정보 없음")}</strong>
       <p>${escapeHtml(inquiry.message)}</p>
       <time datetime="${escapeHtml(inquiry.created_at)}">${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(inquiry.created_at))}</time>
     </article>`).join("") : '<div class="claims-empty">접수된 문의가 없습니다.</div>';
   $("#inquiries-count").textContent = inquiries.length;
+}
+
+function renderStudentAccounts(accounts) {
+  $("#student-accounts-list").innerHTML = accounts.length ? accounts.map((account) => `
+    <div class="claim-row">
+      <strong>${escapeHtml(account.student_id)}</strong>
+      <span>${escapeHtml(account.student_name)}</span>
+      <time datetime="${escapeHtml(account.created_at)}">${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(new Date(account.created_at))}</time>
+    </div>`).join("") : '<div class="claims-empty">가입한 학생 계정이 없습니다.</div>';
+}
+
+function saveStudentSession(student) {
+  state.student = student;
+  localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(student));
+  studentLoginDialog.close();
+  render();
 }
 
 function findDuplicate(values) {
@@ -369,6 +395,8 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-cancel-claim]")) cancelClaimDialog.close();
   if (event.target.closest("[data-close-claims]")) claimsDialog.close();
   if (event.target.closest("[data-close-inquiries]")) inquiriesDialog.close();
+  if (event.target.closest("[data-close-student-login]")) studentLoginDialog.close();
+  if (event.target.closest("[data-close-student-accounts]")) studentAccountsDialog.close();
   if (event.target.closest("[data-close-share]")) shareDialog.close();
   if (event.target.closest("[data-close-help]")) helpDialog.close();
   if (event.target.closest("[data-close-detail]")) detailDialog.close();
@@ -399,6 +427,45 @@ document.addEventListener("click", async (event) => {
     cancelClaimDialog.showModal();
   }
   if (adminOpenItem) { claimsDialog.close(); openDetail(adminOpenItem.dataset.adminOpenItem); }
+});
+
+$("#student-access-button").addEventListener("click", async () => {
+  if (state.student) {
+    if (!confirm(`${state.student.studentId} ${state.student.studentName} 계정에서 로그아웃할까요?`)) return;
+    try { if (serverEnabled) await signOutStudent(state.student.token); } catch { /* 로컬 세션은 항상 정리 */ }
+    state.student = null;
+    localStorage.removeItem(STUDENT_SESSION_KEY);
+    render();
+    showToast("로그아웃했어요.");
+    return;
+  }
+  $("#student-login-error").textContent = "";
+  $("#student-login-form").reset();
+  studentLoginDialog.showModal();
+});
+
+async function handleStudentAccess(mode) {
+  const studentForm = $("#student-login-form");
+  const values = Object.fromEntries(new FormData(studentForm));
+  $("#student-login-error").textContent = "";
+  try {
+    if (!serverEnabled) throw new Error("학생 계정은 서버에 연결된 사이트에서 이용할 수 있어요.");
+    const student = mode === "signup"
+      ? await createStudentAccount(values.studentId.trim(), values.studentName.trim(), values.password)
+      : await signInStudent(values.studentId.trim(), values.studentName.trim(), values.password);
+    saveStudentSession(student);
+    showToast(mode === "signup" ? "회원가입과 로그인이 완료됐어요." : "로그인했어요.");
+  } catch (error) { $("#student-login-error").textContent = error.message; }
+}
+
+$("#student-login-form").addEventListener("submit", async (event) => { event.preventDefault(); await handleStudentAccess("login"); });
+$("#student-signup-button").addEventListener("click", async () => { await handleStudentAccess("signup"); });
+
+$("#student-accounts-button").addEventListener("click", async () => {
+  try {
+    renderStudentAccounts(serverEnabled ? await loadAdminStudentAccounts() : []);
+    studentAccountsDialog.showModal();
+  } catch (error) { showToast(error.message); }
 });
 
 $("#admin-access-button").addEventListener("click", () => {
@@ -495,11 +562,16 @@ $("#inquiry-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = event.currentTarget.elements.message.value.trim();
   if (!message) return;
+  if (!state.student) {
+    $("#student-login-error").textContent = "문의하려면 먼저 학생 로그인이 필요해요.";
+    studentLoginDialog.showModal();
+    return;
+  }
   try {
-    if (serverEnabled) await submitInquiry(message);
+    if (serverEnabled) await submitInquiry(message, state.student.token);
     else {
       const inquiries = JSON.parse(localStorage.getItem("school-inquiries") || "[]");
-      inquiries.unshift({ id: crypto.randomUUID(), message, created_at: new Date().toISOString() });
+      inquiries.unshift({ id: crypto.randomUUID(), message, student_id: state.student.studentId, student_name: state.student.studentName, created_at: new Date().toISOString() });
       localStorage.setItem("school-inquiries", JSON.stringify(inquiries));
     }
     event.currentTarget.reset();
@@ -639,6 +711,7 @@ if ("serviceWorker" in navigator) {
 }
 
 async function initializeApp() {
+  try { state.student = JSON.parse(localStorage.getItem(STUDENT_SESSION_KEY) || "null"); } catch { localStorage.removeItem(STUDENT_SESSION_KEY); }
   $("#password-hint").innerHTML = serverEnabled
     ? "관리자 공용 비밀번호를 입력하세요."
     : '서버 미연결 데모 모드 · 비밀번호: <strong>1234</strong>';

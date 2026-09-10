@@ -156,13 +156,37 @@ export async function loadAdminClaims() {
   return data;
 }
 
-export async function submitInquiry(message) {
-  const { error } = await supabase.from("inquiries").insert({ message: message.trim() });
+export async function createStudentAccount(studentId, studentName, password) {
+  const { data, error } = await supabase.rpc("student_sign_up", { p_student_id: studentId, p_student_name: studentName, p_password: password });
+  throwIfError(error);
+  return data;
+}
+
+export async function signInStudent(studentId, studentName, password) {
+  const { data, error } = await supabase.rpc("student_sign_in", { p_student_id: studentId, p_student_name: studentName, p_password: password });
+  throwIfError(error);
+  return data;
+}
+
+export async function signOutStudent(sessionToken) {
+  if (!sessionToken) return;
+  const { error } = await supabase.rpc("student_sign_out", { p_session_token: sessionToken });
+  throwIfError(error);
+}
+
+export async function submitInquiry(message, sessionToken) {
+  const { error } = await supabase.rpc("submit_student_inquiry", { p_session_token: sessionToken, p_message: message.trim() });
   throwIfError(error);
 }
 
 export async function loadAdminInquiries() {
-  const { data, error } = await supabase.from("inquiries").select("id, message, created_at").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("inquiries").select("id, message, student_id, student_name, created_at").order("created_at", { ascending: false });
+  throwIfError(error);
+  return data;
+}
+
+export async function loadAdminStudentAccounts() {
+  const { data, error } = await supabase.from("student_accounts").select("student_id, student_name, created_at").order("created_at", { ascending: false });
   throwIfError(error);
   return data;
 }

@@ -21,6 +21,7 @@
         <button class="nav-button" id="help-button" type="button">도움말</button>
         <button class="nav-button" id="share-button" type="button">QR 공유</button>
         <button class="nav-button" id="install-button" type="button" hidden>앱 설치</button>
+        <button class="nav-button" id="student-access-button" type="button">학생 로그인</button>
         <button class="nav-button" id="admin-access-button" type="button">관리자</button>
         <button class="primary-button desktop-add" type="button" data-open-form hidden>
           <span aria-hidden="true">＋</span> 분실물 등록
@@ -72,6 +73,7 @@
         <div class="admin-toolbar-actions">
           <button class="secondary-button" id="claims-list-button" type="button">수령 예약 <strong id="claims-count">0</strong></button>
           <button class="secondary-button" id="inquiries-list-button" type="button">문의 <strong id="inquiries-count">0</strong></button>
+          <button class="secondary-button" id="student-accounts-button" type="button">학생 계정</button>
           <button class="secondary-button" id="admin-logout-button" type="button">관리자 나가기</button>
         </div>
       </section>
@@ -88,7 +90,7 @@
       </section>
 
       <section class="contact-section" aria-labelledby="contact-title">
-        <div><p class="eyebrow">문의하기</p><h2 id="contact-title">사이트 이용 중 궁금한 점이 있나요?</h2></div>
+        <div><p class="eyebrow">문의하기 <small class="creator-credit">제작: 21017 권현빈</small></p><h2 id="contact-title">사이트 이용 중 궁금한 점이 있나요?</h2></div>
         <form id="inquiry-form" class="contact-form">
           <label class="sr-only" for="inquiry-message">문의 내용</label>
           <textarea id="inquiry-message" name="message" required maxlength="500" rows="2" placeholder="문의 내용을 입력해 주세요. 개인정보는 적지 마세요."></textarea>
@@ -98,6 +100,18 @@
     </main>
 
     <button class="floating-add" type="button" data-open-form aria-label="분실물 등록" hidden>＋</button>
+
+    <dialog id="student-login-dialog" class="modal small-modal">
+      <form id="student-login-form" class="modal-panel login-panel">
+        <div class="modal-header"><div><p class="eyebrow">학생 계정</p><h2>학생 로그인</h2></div><button class="icon-button" type="button" data-close-student-login aria-label="닫기">×</button></div>
+        <p class="login-copy">반드시 자신의 학번으로 가입해 주세요. 다른 학생의 학번을 사용하면 관리자 확인 후 이용이 제한될 수 있습니다.</p>
+        <label class="password-field"><span>학번</span><input name="studentId" required inputmode="numeric" maxlength="12" placeholder="예: 21017" /></label>
+        <label class="password-field"><span>이름</span><input name="studentName" required maxlength="20" placeholder="예: 홍길동" /></label>
+        <label class="password-field"><span>비밀번호</span><input name="password" type="password" required minlength="6" maxlength="72" autocomplete="current-password" placeholder="6자 이상" /></label>
+        <p class="form-error" id="student-login-error" role="alert"></p>
+        <div class="student-login-actions"><button class="secondary-button" id="student-signup-button" type="button">회원가입</button><button class="primary-button" type="submit">로그인</button></div>
+      </form>
+    </dialog>
 
     <dialog id="login-dialog" class="modal small-modal">
       <form id="login-form" class="modal-panel login-panel">
@@ -203,6 +217,13 @@
       <section class="modal-panel">
         <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>문의 목록</h2></div><button class="icon-button" type="button" data-close-inquiries aria-label="닫기">×</button></div>
         <div class="claims-list" id="inquiries-list"></div>
+      </section>
+    </dialog>
+
+    <dialog id="student-accounts-dialog" class="modal">
+      <section class="modal-panel">
+        <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>학생 계정 목록</h2></div><button class="icon-button" type="button" data-close-student-accounts aria-label="닫기">×</button></div>
+        <div class="claims-list" id="student-accounts-list"></div>
       </section>
     </dialog>
 
