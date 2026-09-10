@@ -45,7 +45,7 @@ const state = {
   place: "전체",
   sort: "newest",
   query: "",
-  board: "found",
+  board: "lost",
   isAdmin: false
 };
 
