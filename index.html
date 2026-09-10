@@ -71,6 +71,7 @@
         <div><strong>관리자 모드</strong><span>게시물을 등록하거나 상세 화면에서 수정할 수 있어요.</span></div>
         <div class="admin-toolbar-actions">
           <button class="secondary-button" id="claims-list-button" type="button">수령 예약 <strong id="claims-count">0</strong></button>
+          <button class="secondary-button" id="inquiries-list-button" type="button">문의 <strong id="inquiries-count">0</strong></button>
           <button class="secondary-button" id="admin-logout-button" type="button">관리자 나가기</button>
         </div>
       </section>
@@ -84,6 +85,15 @@
         <div aria-hidden="true">⌕</div>
         <h2>검색 결과가 없어요</h2>
         <p>다른 검색어나 카테고리를 선택해 보세요.</p>
+      </section>
+
+      <section class="contact-section" aria-labelledby="contact-title">
+        <div><p class="eyebrow">문의하기</p><h2 id="contact-title">사이트 이용 중 궁금한 점이 있나요?</h2></div>
+        <form id="inquiry-form" class="contact-form">
+          <label class="sr-only" for="inquiry-message">문의 내용</label>
+          <textarea id="inquiry-message" name="message" required maxlength="500" rows="2" placeholder="문의 내용을 입력해 주세요. 개인정보는 적지 마세요."></textarea>
+          <button class="primary-button" type="submit">문의하기</button>
+        </form>
       </section>
     </main>
 
@@ -119,7 +129,8 @@
           <label><span>물건 종류 *</span><input name="name" required maxlength="30" placeholder="예: 검정색 무선 이어폰" /></label>
           <label><span>카테고리 *</span><select name="category" required><option value="전자기기">전자기기</option><option value="학용품">학용품</option><option value="의류">의류</option><option value="기타">기타</option></select></label>
           <label><span id="place-label">발견 장소 *</span><input name="foundPlace" required maxlength="40" placeholder="예: 2층 도서관 앞" /></label>
-          <label><span id="date-label">발견 날짜 *</span><input name="foundDate" type="date" required /></label>
+          <label class="date-field"><span id="date-label">발견 날짜 *</span><input name="foundDate" type="date" required /></label>
+          <label class="date-unknown-field"><span><input name="dateUnknown" type="checkbox" /> 날짜 미상</span></label>
           <label class="wide"><span>특징 *</span><textarea name="feature" required maxlength="120" rows="3" placeholder="색상, 무늬 등 주인이 알아볼 수 있는 특징"></textarea></label>
           <label class="wide found-only"><span>본인 확인 질문</span><input name="privateQuestion" maxlength="80" placeholder="예: 케이스 안쪽 스티커 색깔은? (선택)" /></label>
           <label class="wide found-only"><span>확인 정답</span><input name="privateAnswer" maxlength="40" placeholder="정답은 학생 화면에 공개되지 않아요" /></label>
@@ -185,6 +196,13 @@
       <section class="modal-panel">
         <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>수령 예약 목록</h2></div><button class="icon-button" type="button" data-close-claims aria-label="닫기">×</button></div>
         <div class="claims-list" id="claims-list"></div>
+      </section>
+    </dialog>
+
+    <dialog id="inquiries-dialog" class="modal">
+      <section class="modal-panel">
+        <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>문의 목록</h2></div><button class="icon-button" type="button" data-close-inquiries aria-label="닫기">×</button></div>
+        <div class="claims-list" id="inquiries-list"></div>
       </section>
     </dialog>
 

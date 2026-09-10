@@ -156,6 +156,17 @@ export async function loadAdminClaims() {
   return data;
 }
 
+export async function submitInquiry(message) {
+  const { error } = await supabase.from("inquiries").insert({ message: message.trim() });
+  throwIfError(error);
+}
+
+export async function loadAdminInquiries() {
+  const { data, error } = await supabase.from("inquiries").select("id, message, created_at").order("created_at", { ascending: false });
+  throwIfError(error);
+  return data;
+}
+
 export function subscribeToItems(onChange) {
   if (!serverEnabled) return () => {};
   const channel = supabase.channel("lost-items-live").on("postgres_changes", { event: "*", schema: "public", table: "lost_items" }, onChange).subscribe();

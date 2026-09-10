@@ -12,6 +12,8 @@ import {
   loadAdminClaims,
   subscribeToItems
   ,saveLostReport
+  ,submitInquiry
+  ,loadAdminInquiries
 } from "./backend.js";
 
 const STORAGE_KEY = "school-lost-and-found-v2";
@@ -58,6 +60,7 @@ const loginDialog = $("#login-dialog");
 const claimDialog = $("#claim-dialog");
 const cancelClaimDialog = $("#cancel-claim-dialog");
 const claimsDialog = $("#claims-dialog");
+const inquiriesDialog = $("#inquiries-dialog");
 const shareDialog = $("#share-dialog");
 const helpDialog = $("#help-dialog");
 const form = $("#item-form");
@@ -71,6 +74,7 @@ function escapeHtml(value = "") {
 }
 
 function formatDate(value) {
+  if (!value) return "미상";
   return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(new Date(`${value}T00:00:00`));
 }
 
@@ -204,6 +208,9 @@ function resetFormForCreate(postType = "found") {
   form.elements.existingPhoto.value = "";
   hidePhotoPreview();
   form.elements.foundDate.value = new Date().toISOString().slice(0, 10);
+  form.elements.dateUnknown.checked = false;
+  form.elements.foundDate.disabled = false;
+  form.elements.foundDate.required = true;
   $("#form-eyebrow").textContent = "새 게시물";
   const isLost = postType === "lost";
   $("#form-title").textContent = isLost ? "잃어버린 물건 등록" : "습득한 물건 등록";
@@ -225,6 +232,9 @@ function openEditForm(itemId) {
   if (!item || !state.isAdmin) return;
   form.reset();
   ["name", "category", "foundPlace", "foundDate", "feature", "storagePlace", "privateQuestion", "privateAnswer"].forEach((key) => { form.elements[key].value = item[key] || ""; });
+  form.elements.dateUnknown.checked = !item.foundDate;
+  form.elements.foundDate.disabled = !item.foundDate;
+  form.elements.foundDate.required = Boolean(item.foundDate);
   form.elements.itemId.value = item.id;
   form.elements.existingPhoto.value = item.photoUrl || "";
   form.elements.privateAnswer.placeholder = item.privateQuestion ? "기존 정답을 유지하려면 비워두세요" : "정답은 학생 화면에 공개되지 않아요";
@@ -276,11 +286,20 @@ function renderClaimsList(serverClaims = null) {
   }).join("") : '<div class="claims-empty">현재 수령 예약이 없습니다.</div>';
 }
 
+function renderInquiriesList(inquiries) {
+  $("#inquiries-list").innerHTML = inquiries.length ? inquiries.map((inquiry) => `
+    <article class="inquiry-row">
+      <p>${escapeHtml(inquiry.message)}</p>
+      <time datetime="${escapeHtml(inquiry.created_at)}">${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(inquiry.created_at))}</time>
+    </article>`).join("") : '<div class="claims-empty">접수된 문의가 없습니다.</div>';
+  $("#inquiries-count").textContent = inquiries.length;
+}
+
 function findDuplicate(values) {
-  const targetDate = new Date(`${values.foundDate}T00:00:00`).getTime();
+  const targetDate = values.foundDate ? new Date(`${values.foundDate}T00:00:00`).getTime() : null;
   return state.items.find((item) => item.id !== values.itemId && item.category === values.category &&
     (item.foundPlace === values.foundPlace || item.name.includes(values.name) || values.name.includes(item.name)) &&
-    Math.abs(new Date(`${item.foundDate}T00:00:00`).getTime() - targetDate) <= 2 * 86400000);
+    (targetDate === null ? !item.foundDate : Boolean(item.foundDate) && Math.abs(new Date(`${item.foundDate}T00:00:00`).getTime() - targetDate) <= 2 * 86400000));
 }
 
 function showPhotoPreview(source) {
@@ -349,6 +368,7 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-claim]")) claimDialog.close();
   if (event.target.closest("[data-close-cancel-claim]")) cancelClaimDialog.close();
   if (event.target.closest("[data-close-claims]")) claimsDialog.close();
+  if (event.target.closest("[data-close-inquiries]")) inquiriesDialog.close();
   if (event.target.closest("[data-close-share]")) shareDialog.close();
   if (event.target.closest("[data-close-help]")) helpDialog.close();
   if (event.target.closest("[data-close-detail]")) detailDialog.close();
@@ -463,6 +483,30 @@ $("#claims-list-button").addEventListener("click", async () => {
   } catch (error) { showToast(error.message); }
 });
 
+$("#inquiries-list-button").addEventListener("click", async () => {
+  try {
+    const inquiries = serverEnabled ? await loadAdminInquiries() : JSON.parse(localStorage.getItem("school-inquiries") || "[]");
+    renderInquiriesList(inquiries);
+    inquiriesDialog.showModal();
+  } catch (error) { showToast(error.message); }
+});
+
+$("#inquiry-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = event.currentTarget.elements.message.value.trim();
+  if (!message) return;
+  try {
+    if (serverEnabled) await submitInquiry(message);
+    else {
+      const inquiries = JSON.parse(localStorage.getItem("school-inquiries") || "[]");
+      inquiries.unshift({ id: crypto.randomUUID(), message, created_at: new Date().toISOString() });
+      localStorage.setItem("school-inquiries", JSON.stringify(inquiries));
+    }
+    event.currentTarget.reset();
+    showToast("문의가 관리자에게 전달됐어요.");
+  } catch (error) { showToast(error.message); }
+});
+
 $("#share-button").addEventListener("click", () => {
   const url = location.href.split("#")[0];
   $("#share-url").textContent = url;
@@ -512,6 +556,14 @@ uploadZone.addEventListener("drop", (event) => {
   previewSelectedPhoto(file);
 });
 
+form.elements.dateUnknown.addEventListener("change", () => {
+  const unknown = form.elements.dateUnknown.checked;
+  form.elements.foundDate.disabled = unknown;
+  form.elements.foundDate.required = !unknown;
+  if (unknown) form.elements.foundDate.value = "";
+  else if (!form.elements.foundDate.value) form.elements.foundDate.value = new Date().toISOString().slice(0, 10);
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const isLostReport = form.elements.postType.value === "lost";
@@ -526,7 +578,7 @@ form.addEventListener("submit", async (event) => {
     const itemData = {
       id: itemId,
       name: values.name, category: values.category, foundPlace: values.foundPlace,
-      foundDate: values.foundDate, feature: values.feature, storagePlace: values.storagePlace,
+      foundDate: values.dateUnknown === "on" ? null : values.foundDate, feature: values.feature, storagePlace: isLostReport ? "" : values.storagePlace,
       privateQuestion: values.privateQuestion.trim(),
       postType: isLostReport ? "lost" : "found",
       reporterStudentId: values.reporterStudentId?.trim(), reporterName: values.reporterName?.trim(),
@@ -535,7 +587,7 @@ form.addEventListener("submit", async (event) => {
       photoUrl,
       createdAt: values.itemId ? state.items.find((item) => item.id === values.itemId)?.createdAt : new Date().toISOString()
     };
-    const duplicate = findDuplicate(values);
+    const duplicate = findDuplicate({ ...values, foundDate: itemData.foundDate });
     if (duplicate && !confirm(`비슷한 게시물 “${duplicate.name}”이 이미 있어요. 그래도 저장할까요?`)) return;
     if (serverEnabled && (isLostReport || !state.isAdmin)) {
       await saveLostReport(itemData);
@@ -558,7 +610,7 @@ form.addEventListener("submit", async (event) => {
   } catch (error) { showToast(error.message); }
 });
 
-[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, shareDialog, helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, shareDialog, helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
 
 let installPrompt;
 window.addEventListener("beforeinstallprompt", (event) => {
