@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="운정고등학교 교내 분실물을 빠르게 확인하는 모바일 웹앱" />
+    <meta name="theme-color" content="#24272c" />
+    <title>운정 Lost &amp; Found — 교내 분실물 게시판</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=3" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="운정 Lost and Found 처음으로">
+        <span class="brand-mark">UJ</span>
+        <span>운정 Lost &amp; Found</span>
+      </a>
+      <nav class="top-actions" aria-label="주요 메뉴">
+        <span class="admin-badge" id="admin-badge" hidden>관리자 모드</span>
+        <button class="nav-button" id="help-button" type="button">도움말</button>
+        <button class="nav-button" id="share-button" type="button">QR 공유</button>
+        <button class="nav-button" id="install-button" type="button" hidden>앱 설치</button>
+        <button class="nav-button" id="admin-access-button" type="button">관리자</button>
+        <button class="primary-button desktop-add" type="button" data-open-form hidden>
+          <span aria-hidden="true">＋</span> 분실물 등록
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="board-tabs" role="tablist" aria-label="게시판 선택">
+        <button class="board-tab active" type="button" role="tab" aria-selected="true" data-board="found"><strong>FOUND</strong><span>습득한 물건</span></button>
+        <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="lost"><strong>LOST</strong><span>잃어버린 물건</span></button>
+      </div>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">운정고등학교 분실물 센터</p>
+          <div class="title-row">
+            <h1 id="page-title">혹시 이 물건을 찾고 있나요?</h1>
+            <div class="summary" aria-label="분실물 현황">
+              <div><strong>총 <span id="stored-count">0</span>개</strong><span>보관 중</span></div>
+            </div>
+          </div>
+          <p class="intro-copy">특징을 확인한 뒤 보관 장소에서 본인 물건임을 확인받고 수령하세요.</p>
+        </div>
+      </section>
+
+      <button class="lost-submit-button" id="lost-submit-button" type="button" hidden>＋ 잃어버린 물건 등록하기</button>
+
+      <section class="controls" aria-label="분실물 검색 및 필터">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <span class="sr-only">분실물 검색</span>
+          <input id="search-input" type="search" placeholder="물건, 장소, 특징으로 검색" autocomplete="off" />
+        </label>
+        <div class="filter-row" id="category-filters" aria-label="카테고리">
+          <button class="filter active" type="button" data-category="전체">전체</button>
+          <button class="filter" type="button" data-category="전자기기">전자기기</button>
+          <button class="filter" type="button" data-category="학용품">학용품</button>
+          <button class="filter" type="button" data-category="의류">의류</button>
+          <button class="filter" type="button" data-category="기타">기타</button>
+        </div>
+        <div class="select-controls">
+          <label><span class="sr-only">발견 장소</span><select id="place-filter"><option value="전체">모든 장소</option></select></label>
+          <label><span class="sr-only">정렬 순서</span><select id="sort-select"><option value="newest">최신순</option><option value="oldest">오래된 순</option></select></label>
+        </div>
+      </section>
+
+      <section class="admin-toolbar" id="admin-toolbar" hidden>
+        <div><strong>관리자 모드</strong><span>게시물을 등록하거나 상세 화면에서 수정할 수 있어요.</span></div>
+        <div class="admin-toolbar-actions">
+          <button class="secondary-button" id="claims-list-button" type="button">수령 예약 <strong id="claims-count">0</strong></button>
+          <button class="secondary-button" id="admin-logout-button" type="button">관리자 나가기</button>
+        </div>
+      </section>
+
+      <div class="list-heading">
+        <h2>최근 등록된 분실물</h2>
+        <span id="result-count" aria-live="polite"></span>
+      </div>
+      <section class="card-grid" id="item-list" aria-label="분실물 목록"></section>
+      <section class="empty-state" id="empty-state" hidden>
+        <div aria-hidden="true">⌕</div>
+        <h2>검색 결과가 없어요</h2>
+        <p>다른 검색어나 카테고리를 선택해 보세요.</p>
+      </section>
+    </main>
+
+    <button class="floating-add" type="button" data-open-form aria-label="분실물 등록" hidden>＋</button>
+
+    <dialog id="login-dialog" class="modal small-modal">
+      <form id="login-form" class="modal-panel login-panel">
+        <div class="modal-header">
+          <div><p class="eyebrow">관리자 전용</p><h2>관리자 접근</h2></div>
+          <button class="icon-button" type="button" data-close-login aria-label="닫기">×</button>
+        </div>
+        <p class="login-copy">관리자 공용 비밀번호를 입력하면 게시물을 관리할 수 있어요.</p>
+        <label class="password-field"><span>관리자 비밀번호</span><input name="password" type="password" autocomplete="current-password" required autofocus placeholder="비밀번호 입력" /></label>
+        <p class="password-hint" id="password-hint">시제품 비밀번호: <strong>1234</strong></p>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="primary-button submit-button" type="submit">관리자 모드 시작</button>
+      </form>
+    </dialog>
+
+    <dialog id="form-dialog" class="modal">
+      <form id="item-form" class="modal-panel form-panel">
+        <div class="modal-header">
+          <div><p class="eyebrow" id="form-eyebrow">새 게시물</p><h2 id="form-title">분실물 등록</h2></div>
+          <button class="icon-button" type="button" data-close aria-label="닫기">×</button>
+        </div>
+        <p class="privacy-note" id="form-privacy-note">학생 이름과 연락처는 입력하지 않아요.</p>
+        <div class="form-grid">
+          <label class="reporter-field" hidden><span>학번 *</span><input name="reporterStudentId" inputmode="numeric" maxlength="12" placeholder="예: 21001" /></label>
+          <label class="reporter-field" hidden><span>이름 *</span><input name="reporterName" maxlength="20" placeholder="예: 홍길동" /></label>
+          <label class="reporter-field wide" hidden><span><input name="reporterAnonymous" type="checkbox" /> 게시물에는 익명으로 표시</span></label>
+          <label class="handoff-field" hidden><span>보관 방법 *</span><select name="handoffType"><option value="holder">직접 보관 중</option><option value="box">분실물함에 넣음</option></select></label>
+          <label class="handoff-field" hidden><span>돌려줄 위치 / 넣어둔 위치 *</span><input name="returnLocation" maxlength="100" placeholder="예: 2층 교무실 앞 분실물함" /></label>
+          <label><span>물건 종류 *</span><input name="name" required maxlength="30" placeholder="예: 검정색 무선 이어폰" /></label>
+          <label><span>카테고리 *</span><select name="category" required><option value="전자기기">전자기기</option><option value="학용품">학용품</option><option value="의류">의류</option><option value="기타">기타</option></select></label>
+          <label><span id="place-label">발견 장소 *</span><input name="foundPlace" required maxlength="40" placeholder="예: 2층 도서관 앞" /></label>
+          <label><span id="date-label">발견 날짜 *</span><input name="foundDate" type="date" required /></label>
+          <label class="wide"><span>특징 *</span><textarea name="feature" required maxlength="120" rows="3" placeholder="색상, 무늬 등 주인이 알아볼 수 있는 특징"></textarea></label>
+          <label class="wide found-only"><span>본인 확인 질문</span><input name="privateQuestion" maxlength="80" placeholder="예: 케이스 안쪽 스티커 색깔은? (선택)" /></label>
+          <label class="wide found-only"><span>확인 정답</span><input name="privateAnswer" maxlength="40" placeholder="정답은 학생 화면에 공개되지 않아요" /></label>
+          <label class="found-only"><span>보관 장소 *</span><input name="storagePlace" required maxlength="40" placeholder="예: 학생안전부" /></label>
+          <div class="wide photo-field">
+            <span>물건 사진</span>
+            <label class="upload-zone" id="upload-zone">
+              <input name="photoFile" id="photo-file" type="file" accept="image/*" />
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <strong>사진을 선택하거나 여기에 놓아주세요</strong>
+              <small>JPG, PNG 등 · 최대 8MB · 자동 압축</small>
+            </label>
+            <div class="photo-preview" id="photo-preview" hidden>
+              <img id="photo-preview-image" alt="선택한 물건 사진 미리보기" />
+              <button type="button" id="remove-photo-button">사진 제거</button>
+            </div>
+          </div>
+        </div>
+          <input name="itemId" type="hidden" />
+          <input name="postType" type="hidden" value="found" />
+        <input name="existingPhoto" type="hidden" />
+        <button class="primary-button submit-button" id="form-submit-button" type="submit">등록하기</button>
+      </form>
+    </dialog>
+
+    <dialog id="detail-dialog" class="modal">
+      <article class="modal-panel detail-panel" id="detail-content"></article>
+    </dialog>
+
+    <dialog id="claim-dialog" class="modal small-modal">
+      <form id="claim-form" class="modal-panel login-panel">
+        <div class="modal-header">
+          <div><p class="eyebrow">수령 예약</p><h2>찾으러 갈게요</h2></div>
+          <button class="icon-button" type="button" data-close-claim aria-label="닫기">×</button>
+        </div>
+        <p class="login-copy">담당자가 확인할 수 있도록 학번과 이름을 남겨주세요. 일반 화면에는 일부만 가려서 표시됩니다.</p>
+        <div class="private-question" id="claim-private-question" hidden></div>
+        <div class="form-grid claim-form-grid">
+          <label><span>학번 *</span><input name="studentId" required inputmode="numeric" maxlength="12" placeholder="예: 20315" /></label>
+          <label><span>이름 *</span><input name="studentName" required maxlength="10" placeholder="예: 홍길동" /></label>
+          <label class="wide" id="claim-answer-field" hidden><span>본인 확인 답변 *</span><input name="privateAnswer" maxlength="40" placeholder="관리자가 설정한 질문에 답해주세요" /></label>
+        </div>
+        <input name="itemId" type="hidden" />
+        <button class="primary-button submit-button" type="submit">찾으러 간다고 표시하기</button>
+      </form>
+    </dialog>
+
+    <dialog id="cancel-claim-dialog" class="modal small-modal">
+      <form id="cancel-claim-form" class="modal-panel login-panel">
+        <div class="modal-header"><div><p class="eyebrow">수령 예약</p><h2>예약 취소</h2></div><button class="icon-button" type="button" data-close-cancel-claim aria-label="닫기">×</button></div>
+        <p class="login-copy">예약할 때 입력한 학번과 이름을 다시 입력해주세요.</p>
+        <div class="form-grid claim-form-grid">
+          <label><span>학번 *</span><input name="studentId" required inputmode="numeric" maxlength="12" /></label>
+          <label><span>이름 *</span><input name="studentName" required maxlength="10" /></label>
+        </div>
+        <input name="itemId" type="hidden" />
+        <p class="form-error" id="cancel-claim-error" role="alert"></p>
+        <button class="primary-button submit-button" type="submit">예약 취소하기</button>
+      </form>
+    </dialog>
+
+    <dialog id="claims-dialog" class="modal">
+      <section class="modal-panel">
+        <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>수령 예약 목록</h2></div><button class="icon-button" type="button" data-close-claims aria-label="닫기">×</button></div>
+        <div class="claims-list" id="claims-list"></div>
+      </section>
+    </dialog>
+
+    <dialog id="share-dialog" class="modal small-modal">
+      <section class="modal-panel share-panel">
+        <div class="modal-header"><div><p class="eyebrow">학교 공유</p><h2>QR코드로 접속</h2></div><button class="icon-button" type="button" data-close-share aria-label="닫기">×</button></div>
+        <div class="qr-frame"><img id="share-qr-image" alt="운정 Lost and Found 접속 QR코드" /></div>
+        <p class="share-note" id="share-note">배포된 사이트에서 이 QR코드를 인쇄해 학교 게시판에 붙일 수 있어요.</p>
+        <div class="share-url" id="share-url"></div>
+        <button class="primary-button submit-button" id="copy-link-button" type="button">링크 복사</button>
+      </section>
+    </dialog>
+
+    <dialog id="help-dialog" class="modal">
+      <section class="modal-panel help-panel">
+        <div class="modal-header"><div><p class="eyebrow">사이트 이용 안내</p><h2>운정 Lost &amp; Found</h2></div><button class="icon-button" type="button" data-close-help aria-label="닫기">×</button></div>
+        <p class="help-intro">운정고등학교에서 발견된 분실물을 확인하고, 본인 물건을 찾으러 간다고 표시할 수 있는 교내 분실물 게시판입니다.</p>
+        <div class="help-grid">
+          <article><span>01</span><div><strong>분실물 찾기</strong><p>검색창과 카테고리·장소 필터를 이용해 잃어버린 물건을 찾아보세요.</p></div></article>
+          <article><span>02</span><div><strong>수령 예약</strong><p>본인 물건이라면 상세 화면에서 학번과 이름을 입력하고 ‘찾으러 갈게요’를 선택하세요.</p></div></article>
+          <article><span>03</span><div><strong>물건 수령</strong><p>표시된 보관 장소를 방문해 물건의 특징을 확인받은 뒤 수령하세요.</p></div></article>
+          <article><span>04</span><div><strong>개인정보 보호</strong><p>학번과 이름은 일반 화면에서 가려지며, 담당 관리자만 전체 정보를 확인할 수 있습니다.</p></div></article>
+        </div>
+        <div class="help-admin"><strong>관리자 기능</strong><p>관리자 메뉴에서 분실물 등록·수정·삭제, 수령 예약 확인과 반환 완료 처리를 할 수 있습니다.</p></div>
+      </section>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js?v=4"></script>
+  </body>
+</html>

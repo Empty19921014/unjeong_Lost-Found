@@ -1,0 +1,163 @@
+import { createClient } from "@supabase/supabase-js";
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const adminEmail = import.meta.env.VITE_ADMIN_EMAIL;
+export const serverEnabled = Boolean(url && publishableKey && !url.includes("YOUR_PROJECT"));
+export const supabase = serverEnabled ? createClient(url, publishableKey) : null;
+
+function toItem(row) {
+  const masked = (row.claim_student_masked || "").split(" · ");
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    foundPlace: row.found_place,
+    foundDate: row.found_date,
+    feature: row.feature,
+    storagePlace: row.storage_place,
+    photoUrl: row.photo_url || "",
+    privateQuestion: row.private_question || "",
+    postType: row.post_type || "found",
+    reporterMasked: row.reporter_masked || "",
+    handoffType: row.handoff_type || "",
+    returnLocation: row.return_location || "",
+    claim: row.claimed ? {
+      studentId: masked[0] || "예약됨",
+      studentName: masked[1] || "",
+      claimedAt: row.claim_expires_at ? new Date(new Date(row.claim_expires_at).getTime() - 86400000).toISOString() : new Date().toISOString()
+    } : null,
+    claimExpiresAt: row.claim_expires_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  };
+}
+
+function toRow(item, userId) {
+  return {
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    found_place: item.foundPlace,
+    found_date: item.foundDate,
+    feature: item.feature,
+    storage_place: item.storagePlace,
+    photo_url: item.photoUrl || null,
+    private_question: item.privateQuestion || null,
+    post_type: item.postType || "found",
+    reporter_student_id: item.reporterStudentId || null,
+    reporter_name: item.reporterName || null,
+    reporter_anonymous: Boolean(item.reporterAnonymous),
+    handoff_type: item.handoffType || null,
+    return_location: item.returnLocation || null,
+    created_by: userId
+  };
+}
+
+async function sha256(value) {
+  const data = new TextEncoder().encode(value.trim().replace(/\s+/g, "").toLocaleLowerCase("ko"));
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function throwIfError(error) {
+  if (error) throw new Error(error.message || "서버 요청에 실패했습니다.");
+}
+
+export async function loadServerItems() {
+  if (!serverEnabled) return null;
+  const { data, error } = await supabase.from("lost_items_public").select("*").order("created_at", { ascending: false });
+  throwIfError(error);
+  return data.map(toItem);
+}
+
+export async function getAdminSession() {
+  if (!serverEnabled) return null;
+  const { data, error } = await supabase.auth.getSession();
+  throwIfError(error);
+  const session = data.session;
+  return session?.user?.app_metadata?.role === "admin" ? session : null;
+}
+
+export async function signInAdmin(password) {
+  if (!adminEmail) throw new Error("관리자 계정 연결이 필요합니다.");
+  const derivedPassword = await sha256(`unjeong-admin:${password}`);
+  const { data, error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: derivedPassword });
+  throwIfError(error);
+  if (data.user?.app_metadata?.role !== "admin") {
+    await supabase.auth.signOut();
+    throw new Error("관리자 권한이 없는 계정입니다.");
+  }
+  return data.session;
+}
+
+export async function saveLostReport(item) {
+  const row = toRow(item, null);
+  delete row.created_by;
+  delete row.private_question;
+  const { error } = await supabase.from("lost_items").insert(row);
+  throwIfError(error);
+}
+
+export async function signOutAdmin() {
+  if (serverEnabled) await supabase.auth.signOut();
+}
+
+export async function uploadItemPhoto(dataUrl, itemId) {
+  if (!serverEnabled || !dataUrl?.startsWith("data:")) return dataUrl || "";
+  const blob = await fetch(dataUrl).then((response) => response.blob());
+  const path = `${itemId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from("lost-item-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  throwIfError(error);
+  return supabase.storage.from("lost-item-photos").getPublicUrl(path).data.publicUrl;
+}
+
+export async function saveServerItem(item, privateAnswer, isUpdate = false) {
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  throwIfError(userError);
+  const row = toRow(item, userData.user.id);
+  const query = isUpdate
+    ? supabase.from("lost_items").update(row).eq("id", item.id).select().single()
+    : supabase.from("lost_items").insert(row).select().single();
+  const { error } = await query;
+  throwIfError(error);
+
+  if (privateAnswer) {
+    const { error: secretError } = await supabase.from("item_secrets").upsert({ item_id: item.id, answer_hash: await sha256(privateAnswer) });
+    throwIfError(secretError);
+  } else if (isUpdate && !item.privateQuestion) {
+    const { error: secretError } = await supabase.from("item_secrets").delete().eq("item_id", item.id);
+    throwIfError(secretError);
+  }
+}
+
+export async function deleteServerItem(item) {
+  const { error } = await supabase.from("lost_items").delete().eq("id", item.id);
+  throwIfError(error);
+  if (item.photoUrl?.includes("/lost-item-photos/")) {
+    const path = decodeURIComponent(item.photoUrl.split("/lost-item-photos/")[1]);
+    if (path) await supabase.storage.from("lost-item-photos").remove([path]);
+  }
+}
+
+export async function createServerClaim(itemId, studentId, studentName, submittedAnswer) {
+  const { error } = await supabase.from("claim_requests").insert({ item_id: itemId, student_id: studentId, student_name: studentName, submitted_answer: submittedAnswer || null });
+  throwIfError(error);
+}
+
+export async function cancelServerClaim(itemId, studentId, studentName) {
+  const { error } = await supabase.from("claim_cancellations").insert({ item_id: itemId, student_id: studentId, student_name: studentName });
+  throwIfError(error);
+}
+
+export async function loadAdminClaims() {
+  const { data, error } = await supabase.from("claim_requests").select("item_id, student_id, student_name, created_at, expires_at").gt("expires_at", new Date().toISOString()).order("created_at");
+  throwIfError(error);
+  return data;
+}
+
+export function subscribeToItems(onChange) {
+  if (!serverEnabled) return () => {};
+  const channel = supabase.channel("lost-items-live").on("postgres_changes", { event: "*", schema: "public", table: "lost_items" }, onChange).subscribe();
+  return () => supabase.removeChannel(channel);
+}
