@@ -450,6 +450,8 @@ async function handleStudentAccess(mode) {
   $("#student-login-error").textContent = "";
   try {
     if (!serverEnabled) throw new Error("학생 계정은 서버에 연결된 사이트에서 이용할 수 있어요.");
+    if (mode === "signup" && !values.passwordConfirm) throw new Error("비밀번호 확인을 입력해 주세요.");
+    if (mode === "signup" && values.password !== values.passwordConfirm) throw new Error("비밀번호가 서로 일치하지 않아요.");
     const student = mode === "signup"
       ? await createStudentAccount(values.studentId.trim(), values.studentName.trim(), values.password)
       : await signInStudent(values.studentId.trim(), values.studentName.trim(), values.password);
