@@ -223,12 +223,10 @@ function resetFormForCreate(postType = "found") {
   $("#form-eyebrow").textContent = "새 게시물";
   const isLost = postType === "lost";
   $("#form-title").textContent = isLost ? "잃어버린 물건 등록" : "습득한 물건 등록";
-  $("#form-privacy-note").textContent = isLost ? "학번과 이름은 가운데 글자를 가려서 공개돼요." : "학생 이름과 연락처는 입력하지 않아요.";
+  $("#form-privacy-note").textContent = state.isAdmin ? "관리자 권한으로 게시물을 등록합니다." : `${state.student.studentId} ${state.student.studentName} 계정으로 등록합니다.`;
   $("#place-label").textContent = isLost ? "분실 장소 *" : "발견 장소 *";
   $("#date-label").textContent = isLost ? "분실 날짜 *" : "발견 날짜 *";
   document.querySelectorAll(".reporter-field").forEach((field) => { field.hidden = false; });
-  form.elements.reporterStudentId.required = true;
-  form.elements.reporterName.required = true;
   document.querySelectorAll(".handoff-field").forEach((field) => { field.hidden = isLost; });
   form.elements.returnLocation.required = !isLost;
   document.querySelectorAll(".found-only").forEach((field) => { field.hidden = isLost || !state.isAdmin; });
@@ -641,9 +639,16 @@ form.elements.dateUnknown.addEventListener("change", () => {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const isLostReport = form.elements.postType.value === "lost";
+  if (!state.student && !state.isAdmin) {
+    formDialog.close();
+    $("#student-login-error").textContent = "게시물을 등록하려면 먼저 학생 로그인이 필요해요.";
+    studentLoginDialog.showModal();
+    return;
+  }
   if (!serverEnabled && !state.isAdmin && !isLostReport) return;
   const values = Object.fromEntries(new FormData(form));
   try {
+    const existingItem = values.itemId ? state.items.find((item) => item.id === values.itemId) : null;
     const selectedPhoto = await fileToDataUrl(form.elements.photoFile.files[0]);
     const itemId = values.itemId || crypto.randomUUID();
     const publicSubmission = !state.isAdmin;
@@ -655,7 +660,8 @@ form.addEventListener("submit", async (event) => {
       foundDate: values.dateUnknown === "on" ? null : values.foundDate, feature: values.feature, storagePlace: isLostReport ? "" : values.storagePlace,
       privateQuestion: values.privateQuestion.trim(),
       postType: isLostReport ? "lost" : "found",
-      reporterStudentId: values.reporterStudentId?.trim(), reporterName: values.reporterName?.trim(),
+      reporterStudentId: existingItem?.reporterStudentId || state.student?.studentId || null,
+      reporterName: existingItem?.reporterName || state.student?.studentName || null,
       reporterAnonymous: values.reporterAnonymous === "on", handoffType: values.handoffType,
       returnLocation: values.returnLocation?.trim(),
       photoUrl,
@@ -748,6 +754,11 @@ document.querySelectorAll("[data-board]").forEach((tab) => tab.addEventListener(
 }));
 
 $("#lost-submit-button").addEventListener("click", () => {
+  if (!state.student && !state.isAdmin) {
+    $("#student-login-error").textContent = "게시물을 등록하려면 먼저 학생 로그인이 필요해요.";
+    studentLoginDialog.showModal();
+    return;
+  }
   resetFormForCreate(state.board);
   formDialog.showModal();
 });
