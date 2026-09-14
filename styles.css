@@ -195,6 +195,9 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .share-note { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .share-url { overflow: hidden; padding: 11px; border-radius: 10px; background: var(--soft); color: #555a61; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .help-intro { margin: 18px 0 22px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.help-flow { margin: 0 0 18px; padding: 14px 16px; border: 1px solid #c9ddeb; border-radius: 14px; background: linear-gradient(135deg,#edf5fc,#edf8f5); }
+.help-flow strong { color: #315f8e; font-size: .9375rem; }
+.help-flow p { margin: 5px 0 0; color: #526375; font-size: .875rem; line-height: 1.65; }
 .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
 .help-grid article { display: flex; gap: 12px; padding: 15px; border: 1px solid #d5e3ef; border-radius: 14px; background: linear-gradient(145deg, #f8fbfe, #eef5fa); }
 .help-grid article:nth-child(even) { border-color: #d3e5e1; background: linear-gradient(145deg, #f8fcfb, #edf7f4); }
