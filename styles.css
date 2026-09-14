@@ -311,3 +311,42 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
   .nav-button { padding-inline: 12px; }
   .chat-message { max-width: 86%; }
 }
+
+/* App navigation for phone and tablet use. */
+.topbar { min-width: 0; }
+.brand, .top-actions > * { flex: 0 0 auto; white-space: nowrap; writing-mode: horizontal-tb; }
+.top-actions { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.top-actions::-webkit-scrollbar { display: none; }
+.notification-button { position: relative; width: 46px; min-width: 46px; padding: 0; display: grid; place-items: center; font-size: 1.05rem; }
+.notification-button b { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border: 2px solid white; border-radius: 999px; background: #d84b4b; color: white; font-size: .6875rem; line-height: 1; }
+.bottom-nav { position: fixed; z-index: 15; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); width: min(620px, calc(100% - 24px)); transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 7px; border: 1px solid rgba(189,204,219,.9); border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 12px 36px rgba(30,55,82,.2); backdrop-filter: blur(16px); }
+.bottom-nav-button { min-width: 0; min-height: 58px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center; column-gap: 7px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); white-space: nowrap; writing-mode: horizontal-tb; }
+.bottom-nav-button > span { grid-row: 1 / 3; align-self: center; font-size: 1.15rem; }
+.bottom-nav-button strong { font-size: .875rem; line-height: 1.2; }
+.bottom-nav-button small { font-size: .75rem; line-height: 1.2; }
+.bottom-nav-button.active { background: linear-gradient(135deg,#e7f1fb,#e8f5f2); color: #315f8e; }
+.my-page-view { position: fixed; z-index: 12; inset: 72px 0 0; overflow-y: auto; padding: 26px max(24px, calc((100vw - 900px) / 2)) 110px; background: var(--bg); }
+.my-page-surface { padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: white; box-shadow: var(--shadow); }
+.my-shortcuts { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 18px 0; }
+.my-shortcuts button { min-height: 76px; display: grid; place-items: center; align-content: center; gap: 5px; border: 1px solid #d8e3ed; border-radius: 15px; background: #f8fbfd; color: var(--text); }
+.my-shortcuts button span { font-size: 1.25rem; }
+.my-shortcuts button strong { font-size: .875rem; }
+.notification-settings { margin: 18px 0; padding: 18px; border: 1px solid #dbe5ee; border-radius: 16px; background: #f8fbfd; }
+.notification-settings h3, .notification-settings p { margin: 0 0 6px; }
+.notification-settings p { color: var(--muted); font-size: .875rem; }
+.notification-settings label { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #e1e8ef; font-size: .9375rem; }
+.notification-settings input { width: 22px; height: 22px; accent-color: var(--accent); }
+body { padding-bottom: 94px; }
+
+@media (max-width: 700px) {
+  .brand > span:last-child, .admin-badge { display: none !important; }
+  .topbar { height: 64px; padding-inline: 12px; }
+  .top-actions { gap: 6px; }
+  .nav-button { min-height: 42px; padding: 8px 10px; font-size: .8125rem; }
+  .notification-button { width: 42px; min-width: 42px; }
+  .my-page-view { top: 64px; padding: 16px 14px 104px; }
+  .my-page-surface { padding: 18px 14px; border-radius: 18px; }
+  .my-shortcuts { grid-template-columns: 1fr 1fr; }
+  .bottom-nav { bottom: max(8px, env(safe-area-inset-bottom)); width: calc(100% - 16px); }
+  .bottom-nav-button { min-height: 56px; }
+}

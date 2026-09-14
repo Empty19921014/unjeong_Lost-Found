@@ -19,12 +19,9 @@
       <nav class="top-actions" aria-label="주요 메뉴">
         <span class="admin-badge" id="admin-badge" hidden>관리자 모드</span>
         <button class="nav-button" id="help-button" type="button">도움말</button>
-        <button class="nav-button" id="share-button" type="button">QR 공유</button>
         <button class="nav-button" id="install-button" type="button" hidden>앱 설치</button>
         <button class="nav-button" id="student-access-button" type="button">학생 로그인</button>
-        <button class="nav-button" id="favorites-button" type="button">★ 내 관심목록</button>
-        <button class="nav-button" id="notifications-button" type="button">알림</button>
-        <button class="nav-button" id="my-page-button" type="button">마이</button>
+        <button class="nav-button notification-button" id="notifications-button" type="button" aria-label="알림" title="알림"><span aria-hidden="true">🔔</span><b id="notification-count" hidden>0</b></button>
         <button class="nav-button" id="admin-access-button" type="button">관리자</button>
         <button class="primary-button desktop-add" type="button" data-open-form hidden>
           <span aria-hidden="true">＋</span> 분실물 등록
@@ -33,10 +30,6 @@
     </header>
 
     <main>
-      <div class="board-tabs" role="tablist" aria-label="게시판 선택">
-        <button class="board-tab active" type="button" role="tab" aria-selected="true" data-board="lost"><strong>LOST</strong><span>잃어버린 물건</span></button>
-        <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="found"><strong>FOUND</strong><span>습득한 물건</span></button>
-      </div>
       <section class="intro" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">운정고등학교 분실물 센터</p>
@@ -103,6 +96,14 @@
         </form>
       </section>
     </main>
+
+    <button id="favorites-button" type="button" hidden>내 관심목록</button>
+
+    <nav class="bottom-nav" aria-label="게시판 네비게이션">
+      <button class="bottom-nav-button active" type="button" data-board="lost" aria-selected="true"><span aria-hidden="true">⌕</span><strong>LOST</strong><small>잃어버린 물건</small></button>
+      <button class="bottom-nav-button" type="button" data-board="found" aria-selected="false"><span aria-hidden="true">◇</span><strong>FOUND</strong><small>습득한 물건</small></button>
+      <button class="bottom-nav-button" id="my-page-button" type="button" aria-selected="false"><span aria-hidden="true">○</span><strong>마이페이지</strong><small>내 활동</small></button>
+    </nav>
 
     <button class="floating-add" type="button" data-open-form aria-label="분실물 등록" hidden>＋</button>
 
@@ -266,21 +267,11 @@
       <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>반환 요청 관리</h2></div><button class="icon-button" type="button" data-close-return-requests aria-label="닫기">×</button></div><div class="claims-list" id="return-requests-list"></div></section>
     </dialog>
 
-    <dialog id="my-page-dialog" class="modal">
-      <section class="modal-panel my-page-panel"><div class="modal-header"><div><p class="eyebrow">MY PAGE</p><h2>마이페이지</h2></div><button class="icon-button" type="button" data-close-my-page aria-label="닫기">×</button></div><div id="my-page-content"></div></section>
-    </dialog>
+    <section id="my-page-dialog" class="my-page-view" hidden aria-label="마이페이지">
+      <div class="my-page-surface"><div class="modal-header"><div><p class="eyebrow">MY PAGE</p><h2>마이페이지</h2></div><button class="icon-button" type="button" data-close-my-page aria-label="닫기">×</button></div><div id="my-page-content"></div></div>
+    </section>
     <dialog id="profile-dialog" class="modal small-modal"><form id="profile-form" class="modal-panel login-panel"><div class="modal-header"><h2>프로필 편집</h2><button class="icon-button" type="button" data-close-profile>×</button></div><label class="password-field"><span>프로필 이미지 URL</span><input name="profileImage" type="url" /></label><label class="password-field"><span>닉네임 *</span><input name="nickname" required maxlength="20" /></label><label class="password-field"><span>한 줄 소개</span><input name="bio" maxlength="80" /></label><div class="form-grid"><label><span>학년(선택)</span><input name="grade" maxlength="2" /></label><label><span>반(선택)</span><input name="classNumber" maxlength="2" /></label></div><button class="primary-button submit-button">저장</button></form></dialog>
     <dialog id="chat-dialog" class="modal"><section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">안전한 1:1 대화</p><h2 id="chat-title">채팅</h2></div><button class="icon-button" type="button" data-close-chat>×</button></div><div id="chat-item-context" class="chat-item-context"></div><div class="chat-messages" id="chat-messages"></div><p id="chat-closed-note" class="chat-closed-note" hidden>반환이 완료되어 종료된 채팅입니다. 대화 내용은 확인만 할 수 있어요.</p><form id="chat-form" class="contact-form"><input name="chatId" type="hidden"/><input name="message" required maxlength="500" placeholder="메시지를 입력하세요"/><button class="primary-button">전송</button></form><div class="chat-safety"><button class="secondary-button" type="button" data-close-chat>채팅방 나가기</button><button class="danger-button" id="report-chat-button" type="button">신고 및 차단</button></div></section></dialog>
-
-    <dialog id="share-dialog" class="modal small-modal">
-      <section class="modal-panel share-panel">
-        <div class="modal-header"><div><p class="eyebrow">학교 공유</p><h2>QR코드로 접속</h2></div><button class="icon-button" type="button" data-close-share aria-label="닫기">×</button></div>
-        <div class="qr-frame"><img id="share-qr-image" alt="운정 Lost and Found 접속 QR코드" /></div>
-        <p class="share-note" id="share-note">배포된 사이트에서 이 QR코드를 인쇄해 학교 게시판에 붙일 수 있어요.</p>
-        <div class="share-url" id="share-url"></div>
-        <button class="primary-button submit-button" id="copy-link-button" type="button">링크 복사</button>
-      </section>
-    </dialog>
 
     <dialog id="help-dialog" class="modal">
       <section class="modal-panel help-panel">
