@@ -75,7 +75,15 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .list-heading span { color: var(--muted); font-size: 14px; }
 
 .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.item-card { border: 1px solid #d6e1eb; padding: 0; overflow: hidden; text-align: left; background: rgba(255,255,255,.96); border-radius: var(--radius); color: inherit; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.item-card { position: relative; border: 1px solid #d6e1eb; padding: 0; overflow: hidden; text-align: left; background: rgba(255,255,255,.96); border-radius: var(--radius); color: inherit; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.card-open { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; }
+.favorite-button { position: absolute; top: 10px; right: 10px; z-index: 2; width: 38px; height: 38px; border: 1px solid #cbd8e5; border-radius: 50%; background: rgba(255,255,255,.94); color: #718096; font-size: 22px; box-shadow: 0 4px 12px rgba(35,55,75,.12); }
+.favorite-button.active { color: #e0a52b; border-color: #e8c878; background: #fffaf0; }
+.status-completed { color: #607080; font-weight: 800; }
+.request-row { display: grid; gap: 8px; padding: 14px; border: 1px solid #d9e3ec; border-radius: 14px; background: #fff; }
+.request-row select { min-height: 42px; }
+.compact-form { margin-bottom: 20px; }
+.condition-list { margin-top: 18px; }
 .item-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .item-card.claimed { border: 1.5px solid #9bb8e2; box-shadow: 0 8px 24px rgba(54, 101, 168, .09); }
 .card-photo { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(145deg, #dfeaf5, #f5f9fc); display: grid; place-items: center; overflow: hidden; }
@@ -224,7 +232,8 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
   .claim-row { grid-template-columns: 1fr 1fr; }
   .claim-row button { grid-column: 1 / -1; }
   .card-grid { grid-template-columns: 1fr; gap: 14px; }
-  .item-card { display: grid; grid-template-columns: 116px 1fr; border-radius: 17px; }
+  .item-card { display: block; border-radius: 17px; }
+  .card-open { display: grid; grid-template-columns: 116px 1fr; }
   .card-photo { aspect-ratio: auto; min-height: 154px; }
   .photo-fallback { font-size: 34px; }
   .card-body { padding: 15px; min-width: 0; }

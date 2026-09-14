@@ -22,6 +22,8 @@
         <button class="nav-button" id="share-button" type="button">QR 공유</button>
         <button class="nav-button" id="install-button" type="button" hidden>앱 설치</button>
         <button class="nav-button" id="student-access-button" type="button">학생 로그인</button>
+        <button class="nav-button" id="favorites-button" type="button">★ 내 관심목록</button>
+        <button class="nav-button" id="notifications-button" type="button">알림</button>
         <button class="nav-button" id="admin-access-button" type="button">관리자</button>
         <button class="primary-button desktop-add" type="button" data-open-form hidden>
           <span aria-hidden="true">＋</span> 분실물 등록
@@ -75,6 +77,7 @@
           <button class="secondary-button" id="claims-list-button" type="button">수령 예약 <strong id="claims-count">0</strong></button>
           <button class="secondary-button" id="inquiries-list-button" type="button">문의 <strong id="inquiries-count">0</strong></button>
           <button class="secondary-button" id="student-accounts-button" type="button">학생 계정</button>
+          <button class="secondary-button" id="return-requests-button" type="button">반환 요청</button>
           <button class="secondary-button" id="admin-logout-button" type="button">관리자 나가기</button>
         </div>
       </section>
@@ -225,6 +228,41 @@
         <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>학생 계정 목록</h2></div><button class="icon-button" type="button" data-close-student-accounts aria-label="닫기">×</button></div>
         <div class="claims-list" id="student-accounts-list"></div>
       </section>
+    </dialog>
+
+    <dialog id="return-request-dialog" class="modal small-modal">
+      <form id="return-request-form" class="modal-panel login-panel">
+        <div class="modal-header"><div><p class="eyebrow">내 물건 같아요</p><h2>반환 요청</h2></div><button class="icon-button" type="button" data-close-return-request aria-label="닫기">×</button></div>
+        <input name="itemId" type="hidden" />
+        <label class="password-field"><span>본인 물건임을 확인할 내용 *</span><textarea name="confirmation" required maxlength="300" rows="5" placeholder="물건의 특징, 잃어버린 상황 등 관리자만 확인할 내용을 적어주세요."></textarea></label>
+        <p class="form-error" id="return-request-error" role="alert"></p>
+        <button class="primary-button submit-button" type="submit">반환 요청 보내기</button>
+      </form>
+    </dialog>
+
+    <dialog id="favorites-dialog" class="modal">
+      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">학생 계정</p><h2>내 관심목록</h2></div><button class="icon-button" type="button" data-close-favorites aria-label="닫기">×</button></div><div class="claims-list" id="favorites-list"></div><button class="secondary-button submit-button" id="open-conditions-button" type="button">관심 조건 관리</button></section>
+    </dialog>
+
+    <dialog id="conditions-dialog" class="modal">
+      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">맞춤 알림</p><h2>관심 조건 등록</h2></div><button class="icon-button" type="button" data-close-conditions aria-label="닫기">×</button></div>
+        <form id="condition-form" class="form-grid compact-form">
+          <label><span>카테고리</span><select name="category"><option value="">전체</option><option>전자기기</option><option>학용품</option><option>의류</option><option>카드</option><option>기타</option></select></label>
+          <label><span>물건 이름 / 키워드</span><input name="keyword" maxlength="40" placeholder="예: 에어팟" /></label>
+          <label><span>색상</span><input name="color" maxlength="20" placeholder="예: 검정" /></label>
+          <label><span>발견 장소</span><input name="place" maxlength="40" placeholder="예: 2층 복도" /></label>
+          <label><span>시작 날짜</span><input name="dateFrom" type="date" /></label><label><span>종료 날짜</span><input name="dateTo" type="date" /></label>
+          <button class="primary-button wide" type="submit">조건 저장</button>
+        </form><div class="claims-list condition-list" id="conditions-list"></div>
+      </section>
+    </dialog>
+
+    <dialog id="notifications-dialog" class="modal">
+      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">학생 계정</p><h2>알림</h2></div><button class="icon-button" type="button" data-close-notifications aria-label="닫기">×</button></div><div class="claims-list" id="notifications-list"></div></section>
+    </dialog>
+
+    <dialog id="return-requests-dialog" class="modal">
+      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>반환 요청 관리</h2></div><button class="icon-button" type="button" data-close-return-requests aria-label="닫기">×</button></div><div class="claims-list" id="return-requests-list"></div></section>
     </dialog>
 
     <dialog id="share-dialog" class="modal small-modal">

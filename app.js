@@ -18,6 +18,14 @@ import {
   ,signInStudent
   ,signOutStudent
   ,loadAdminStudentAccounts
+  ,createReturnRequest
+  ,toggleFavorite
+  ,loadStudentDashboard
+  ,saveInterestCondition
+  ,deleteInterestCondition
+  ,loadAdminReturnRequests
+  ,updateReturnRequestStatus
+  ,completeServerItem
 } from "./backend.js";
 
 const STORAGE_KEY = "school-lost-and-found-v2";
@@ -54,7 +62,8 @@ const state = {
   query: "",
   board: "lost",
   isAdmin: false,
-  student: null
+  student: null,
+  dashboard: { favorites: [], favoriteIds: [], conditions: [], notifications: [] }
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -69,6 +78,11 @@ const claimsDialog = $("#claims-dialog");
 const inquiriesDialog = $("#inquiries-dialog");
 const studentLoginDialog = $("#student-login-dialog");
 const studentAccountsDialog = $("#student-accounts-dialog");
+const returnRequestDialog = $("#return-request-dialog");
+const favoritesDialog = $("#favorites-dialog");
+const conditionsDialog = $("#conditions-dialog");
+const notificationsDialog = $("#notifications-dialog");
+const returnRequestsDialog = $("#return-requests-dialog");
 const shareDialog = $("#share-dialog");
 const helpDialog = $("#help-dialog");
 const form = $("#item-form");
@@ -127,6 +141,7 @@ function photoMarkup(item, detail = false) {
 function filteredItems() {
   const query = state.query.trim().toLocaleLowerCase("ko");
   return state.items
+    .filter((item) => item.status !== "completed")
     .filter((item) => (item.postType || "found") === state.board)
     .filter((item) => state.category === "전체" || item.category === state.category)
     .filter((item) => state.place === "전체" || item.foundPlace === state.place)
@@ -136,7 +151,7 @@ function filteredItems() {
 
 function updatePlaceOptions() {
   const select = $("#place-filter");
-  const places = [...new Set(state.items.map((item) => item.foundPlace))].sort((a, b) => a.localeCompare(b, "ko"));
+  const places = [...new Set(state.items.filter((item) => item.status !== "completed").map((item) => item.foundPlace))].sort((a, b) => a.localeCompare(b, "ko"));
   select.innerHTML = `<option value="전체">모든 장소</option>${places.map((place) => `<option value="${escapeHtml(place)}">${escapeHtml(place)}</option>`).join("")}`;
   select.value = places.includes(state.place) ? state.place : "전체";
   if (select.value === "전체") state.place = "전체";
@@ -157,7 +172,8 @@ function render() {
   updateAdminUi();
   const items = filteredItems();
   list.innerHTML = items.map((item) => `
-    <button class="item-card ${item.claim ? "claimed" : ""}" type="button" data-item-id="${item.id}" aria-label="${escapeHtml(item.name)} 상세 보기">
+    <article class="item-card ${item.claim ? "claimed" : ""}">
+      <button class="card-open" type="button" data-item-id="${item.id}" aria-label="${escapeHtml(item.name)} 상세 보기">
       <div class="card-photo">${photoMarkup(item)}</div>
       <div class="card-body">
         <span class="category">${escapeHtml(item.category)}</span>${isRecent(item) ? '<span class="new-badge">NEW</span>' : ""}${item.claim ? '<span class="claim-badge">찾으러 가는 중</span>' : ""}${item.reporterMasked ? `<span class="reporter-badge">${escapeHtml(item.reporterMasked)}</span>` : ""}${item.postType === "found" && item.handoffType ? `<span class="handoff-badge">${item.handoffType === "box" ? "분실물함" : "직접 보관"}</span>` : ""}
@@ -167,13 +183,14 @@ function render() {
           <dt>${state.board === "lost" ? "분실 날짜" : "발견 날짜"}</dt><dd>${formatDate(item.foundDate)}</dd>
           ${state.board === "found" ? `<dt>보관 장소</dt><dd>${escapeHtml(item.storagePlace)}</dd>` : ""}
         </dl>
-      </div>
-    </button>`).join("");
+      </div></button>
+      ${state.student ? `<button class="favorite-button ${state.dashboard.favoriteIds.includes(item.id) ? "active" : ""}" type="button" data-favorite-id="${item.id}" aria-label="즐겨찾기">${state.dashboard.favoriteIds.includes(item.id) ? "★" : "☆"}</button>` : ""}
+    </article>`).join("");
   list.hidden = items.length === 0;
   emptyState.hidden = items.length !== 0;
   const isFiltered = state.query.trim() || state.category !== "전체" || state.place !== "전체";
   $("#result-count").textContent = isFiltered ? `검색 결과 ${items.length}개` : "";
-  $("#stored-count").textContent = state.items.filter((item) => (item.postType || "found") === state.board).length;
+  $("#stored-count").textContent = state.items.filter((item) => item.status !== "completed" && (item.postType || "found") === state.board).length;
   $("#page-title").textContent = state.board === "lost" ? "이 물건을 보신 적 있나요?" : "혹시 이 물건을 찾고 있나요?";
   $(".intro-copy").textContent = state.board === "lost" ? "잃어버린 물건을 등록하고 친구들의 제보를 기다려보세요." : "특징을 확인한 뒤 보관 장소에서 본인 물건임을 확인받고 수령하세요.";
   $(".list-heading h2").textContent = state.board === "lost" ? "찾고 있는 물건" : "최근 등록된 분실물";
@@ -182,7 +199,7 @@ function render() {
 }
 
 function similarItems(item) {
-  return state.items.filter((candidate) => candidate.id !== item.id && candidate.category === item.category).slice(0, 2);
+  return state.items.filter((candidate) => candidate.status !== "completed" && candidate.id !== item.id && candidate.category === item.category).slice(0, 2);
 }
 
 function openDetail(itemId) {
@@ -205,7 +222,7 @@ function openDetail(itemId) {
     ${item.claim ? `<div class="claim-info ${state.isAdmin ? "admin-view" : ""}"><strong>${state.isAdmin ? "수령 예정 학생" : "수령 예약됨"}</strong>${state.isAdmin ? `${escapeHtml(item.claim.studentId)} · ${escapeHtml(item.claim.studentName)}` : `${escapeHtml(maskStudentId(item.claim.studentId))} · ${escapeHtml(maskName(item.claim.studentName))}`} 학생이 찾으러 갈 예정입니다.${state.isAdmin && item.privateQuestion ? `<br>확인 질문: ${escapeHtml(item.privateQuestion)}<br>정답: ${escapeHtml(item.privateAnswer)}` : ""}</div>` : ""}
     ${related.length ? `<section class="similar-section"><h3>비슷한 분실물</h3><div class="similar-list">${related.map((candidate) => `<button class="similar-item" type="button" data-similar-id="${candidate.id}"><strong>${escapeHtml(candidate.name)}</strong><span>${escapeHtml(candidate.foundPlace)}</span></button>`).join("")}</div></section>` : ""}
     <div class="detail-actions">
-      ${state.isAdmin ? `<button class="secondary-button" type="button" data-edit-item="${item.id}">수정</button><button class="danger-button" type="button" data-delete-item="${item.id}">삭제</button><button class="primary-button" type="button" data-return-item="${item.id}">반환 완료</button>` : item.claim ? `<button class="secondary-button" type="button" data-close-detail>닫기</button><button class="danger-button" type="button" data-cancel-claim="${item.id}">예약 취소</button>` : `<button class="secondary-button" type="button" data-close-detail>닫기</button><button class="primary-button" type="button" data-claim-item="${item.id}">찾으러 갈게요</button>`}
+      ${state.isAdmin ? `<button class="secondary-button" type="button" data-edit-item="${item.id}">수정</button><button class="danger-button" type="button" data-delete-item="${item.id}">삭제</button><button class="primary-button" type="button" data-return-item="${item.id}">반환 완료</button>` : `<button class="secondary-button" type="button" data-favorite-id="${item.id}">${state.dashboard.favoriteIds.includes(item.id) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기"}</button>${item.status !== "completed" ? `<button class="primary-button" type="button" data-request-return="${item.id}">내 물건 같아요 / 반환 요청</button>` : ""}`}
     </div>`;
   detailDialog.showModal();
 }
@@ -319,6 +336,38 @@ function saveStudentSession(student) {
   render();
 }
 
+async function refreshStudentDashboard() {
+  if (!state.student || !serverEnabled) return;
+  state.dashboard = await loadStudentDashboard(state.student.token);
+  render();
+}
+
+function requireStudent(message = "먼저 학생 로그인이 필요해요.") {
+  if (state.student) return true;
+  $("#student-login-error").textContent = message;
+  studentLoginDialog.showModal();
+  return false;
+}
+
+function renderFavorites() {
+  $("#favorites-list").innerHTML = state.dashboard.favorites.length ? state.dashboard.favorites.map((item) => `
+    <article class="request-row"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span><span class="${item.status === "completed" ? "status-completed" : ""}">상태: ${item.status === "completed" ? "반환 완료" : "보관 중"}</span><button class="secondary-button" type="button" data-favorite-id="${item.id}">즐겨찾기 해제</button></article>`).join("") : '<div class="claims-empty">즐겨찾기한 물품이 없습니다.</div>';
+}
+
+function renderConditions() {
+  $("#conditions-list").innerHTML = state.dashboard.conditions.length ? state.dashboard.conditions.map((c) => `
+    <article class="request-row"><strong>${escapeHtml(c.category || "전체")} · ${escapeHtml(c.keyword || "키워드 없음")}</strong><span>${escapeHtml(c.color || "색상 전체")} · ${escapeHtml(c.place || "장소 전체")}</span><span>${c.date_from || "시작일 없음"} ~ ${c.date_to || "종료일 없음"}</span><button class="danger-button" type="button" data-delete-condition="${c.id}">삭제</button></article>`).join("") : '<div class="claims-empty">저장한 관심 조건이 없습니다.</div>';
+}
+
+function renderNotifications() {
+  $("#notifications-list").innerHTML = state.dashboard.notifications.length ? state.dashboard.notifications.map((n) => `<article class="request-row"><strong>${escapeHtml(n.message)}</strong><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.created_at))}</time></article>`).join("") : '<div class="claims-empty">새 알림이 없습니다.</div>';
+}
+
+function renderAdminReturnRequests(requests) {
+  const labels = { requested: "반환 요청", reviewing: "확인 중", approved: "반환 승인", completed: "반환 완료" };
+  $("#return-requests-list").innerHTML = requests.length ? requests.map((r) => `<article class="request-row"><strong>${escapeHtml(r.lost_items?.name || "삭제된 물품")}</strong><span>${escapeHtml(r.student_id)} · ${escapeHtml(r.student_name)}</span><p>${escapeHtml(r.confirmation)}</p><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(r.created_at))}</time><select data-request-status="${r.id}">${Object.entries(labels).map(([value,label]) => `<option value="${value}" ${value === r.status ? "selected" : ""}>${label}</option>`).join("")}</select></article>`).join("") : '<div class="claims-empty">접수된 반환 요청이 없습니다.</div>';
+}
+
 function findDuplicate(values) {
   const targetDate = values.foundDate ? new Date(`${values.foundDate}T00:00:00`).getTime() : null;
   return state.items.find((item) => item.id !== values.itemId && item.category === values.category &&
@@ -386,6 +435,9 @@ document.addEventListener("click", async (event) => {
   const claim = event.target.closest("[data-claim-item]");
   const cancelClaim = event.target.closest("[data-cancel-claim]");
   const adminOpenItem = event.target.closest("[data-admin-open-item]");
+  const favorite = event.target.closest("[data-favorite-id]");
+  const requestReturn = event.target.closest("[data-request-return]");
+  const deleteCondition = event.target.closest("[data-delete-condition]");
   if (event.target.closest("[data-open-form]")) { if (state.isAdmin) { resetFormForCreate("found"); formDialog.showModal(); } }
   if (event.target.closest("[data-close]")) formDialog.close();
   if (event.target.closest("[data-close-login]")) loginDialog.close();
@@ -395,14 +447,34 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-inquiries]")) inquiriesDialog.close();
   if (event.target.closest("[data-close-student-login]")) studentLoginDialog.close();
   if (event.target.closest("[data-close-student-accounts]")) studentAccountsDialog.close();
+  if (event.target.closest("[data-close-return-request]")) returnRequestDialog.close();
+  if (event.target.closest("[data-close-favorites]")) favoritesDialog.close();
+  if (event.target.closest("[data-close-conditions]")) conditionsDialog.close();
+  if (event.target.closest("[data-close-notifications]")) notificationsDialog.close();
+  if (event.target.closest("[data-close-return-requests]")) returnRequestsDialog.close();
   if (event.target.closest("[data-close-share]")) shareDialog.close();
   if (event.target.closest("[data-close-help]")) helpDialog.close();
   if (event.target.closest("[data-close-detail]")) detailDialog.close();
-  if (itemCard) openDetail(itemCard.dataset.itemId);
+  if (itemCard && !favorite) openDetail(itemCard.dataset.itemId);
   if (similar) { detailDialog.close(); openDetail(similar.dataset.similarId); }
   if (edit) openEditForm(edit.dataset.editItem);
   if (remove && state.isAdmin && confirm("이 게시물을 삭제할까요?")) await removeItem(remove.dataset.deleteItem, "게시물을 삭제했어요.");
-  if (returned && state.isAdmin && confirm("반환 완료 처리하면 게시물이 목록에서 삭제됩니다. 계속할까요?")) await removeItem(returned.dataset.returnItem, "반환 완료 처리했어요.");
+  if (returned && state.isAdmin && confirm("반환 완료 처리하면 일반 목록에서 숨겨집니다. 계속할까요?")) {
+    if (serverEnabled) { await completeServerItem(returned.dataset.returnItem); await refreshFromServer(); }
+    else { const item=state.items.find((x)=>x.id===returned.dataset.returnItem); if(item) item.status="completed"; ItemRepository.save(state.items); }
+    detailDialog.close(); render(); showToast("반환 완료 처리했어요.");
+  }
+  if (favorite) {
+    event.preventDefault(); event.stopPropagation(); if (!requireStudent("즐겨찾기를 사용하려면 로그인해 주세요.")) return;
+    try { await toggleFavorite(state.student.token, favorite.dataset.favoriteId); await refreshStudentDashboard(); renderFavorites(); showToast("관심목록을 업데이트했어요."); } catch (error) { showToast(error.message); }
+  }
+  if (requestReturn) {
+    if (!requireStudent("반환 요청을 보내려면 로그인해 주세요.")) return;
+    $("#return-request-form").reset(); $("#return-request-form").elements.itemId.value=requestReturn.dataset.requestReturn; $("#return-request-error").textContent=""; detailDialog.close(); returnRequestDialog.showModal();
+  }
+  if (deleteCondition) {
+    try { await deleteInterestCondition(state.student.token, deleteCondition.dataset.deleteCondition); await refreshStudentDashboard(); renderConditions(); } catch(error) { showToast(error.message); }
+  }
   if (claim) {
     const item = state.items.find((candidate) => candidate.id === claim.dataset.claimItem);
     const claimForm = $("#claim-form");
@@ -432,6 +504,7 @@ $("#student-access-button").addEventListener("click", async () => {
     if (!confirm(`${state.student.studentId} ${state.student.studentName} 계정에서 로그아웃할까요?`)) return;
     try { if (serverEnabled) await signOutStudent(state.student.token); } catch { /* 로컬 세션은 항상 정리 */ }
     state.student = null;
+    state.dashboard = { favorites: [], favoriteIds: [], conditions: [], notifications: [] };
     localStorage.removeItem(STUDENT_SESSION_KEY);
     render();
     showToast("로그아웃했어요.");
@@ -454,6 +527,7 @@ async function handleStudentAccess(mode) {
       ? await createStudentAccount(values.studentId.trim(), values.studentName.trim(), values.password)
       : await signInStudent(values.studentId.trim(), values.studentName.trim(), values.password);
     saveStudentSession(student);
+    await refreshStudentDashboard();
     showToast(mode === "signup" ? "회원가입과 로그인이 완료됐어요." : "로그인했어요.");
   } catch (error) { $("#student-login-error").textContent = error.message; }
 }
@@ -466,6 +540,38 @@ $("#student-accounts-button").addEventListener("click", async () => {
     renderStudentAccounts(serverEnabled ? await loadAdminStudentAccounts() : []);
     studentAccountsDialog.showModal();
   } catch (error) { showToast(error.message); }
+});
+
+$("#return-request-form").addEventListener("submit", async (event) => {
+  event.preventDefault(); const values=Object.fromEntries(new FormData(event.currentTarget));
+  try { await createReturnRequest(state.student.token, values.itemId, values.confirmation); returnRequestDialog.close(); await refreshStudentDashboard(); showToast("반환 요청이 접수됐어요."); }
+  catch(error) { $("#return-request-error").textContent=error.message; }
+});
+
+$("#favorites-button").addEventListener("click", async () => {
+  if (!requireStudent("관심목록을 보려면 로그인해 주세요.")) return;
+  try { await refreshStudentDashboard(); renderFavorites(); favoritesDialog.showModal(); } catch(error) { showToast(error.message); }
+});
+
+$("#notifications-button").addEventListener("click", async () => {
+  if (!requireStudent("알림을 보려면 로그인해 주세요.")) return;
+  try { await refreshStudentDashboard(); renderNotifications(); notificationsDialog.showModal(); } catch(error) { showToast(error.message); }
+});
+
+$("#open-conditions-button").addEventListener("click", () => { favoritesDialog.close(); renderConditions(); conditionsDialog.showModal(); });
+$("#condition-form").addEventListener("submit", async (event) => {
+  event.preventDefault(); const values=Object.fromEntries(new FormData(event.currentTarget));
+  if (!Object.values(values).some(Boolean)) return showToast("관심 조건을 하나 이상 입력해 주세요.");
+  try { await saveInterestCondition(state.student.token, values); event.currentTarget.reset(); await refreshStudentDashboard(); renderConditions(); showToast("관심 조건을 저장했어요."); } catch(error) { showToast(error.message); }
+});
+
+$("#return-requests-button").addEventListener("click", async () => {
+  try { renderAdminReturnRequests(await loadAdminReturnRequests()); returnRequestsDialog.showModal(); } catch(error) { showToast(error.message); }
+});
+
+$("#return-requests-list").addEventListener("change", async (event) => {
+  const select=event.target.closest("[data-request-status]"); if(!select) return;
+  try { await updateReturnRequestStatus(select.dataset.requestStatus,select.value); renderAdminReturnRequests(await loadAdminReturnRequests()); await refreshFromServer(); showToast("반환 요청 상태를 변경했어요."); } catch(error) { showToast(error.message); }
 });
 
 $("#admin-access-button").addEventListener("click", () => {
@@ -690,7 +796,7 @@ form.addEventListener("submit", async (event) => {
   } catch (error) { showToast(error.message); }
 });
 
-[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, shareDialog, helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, returnRequestsDialog, shareDialog, helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
 
 let installPrompt;
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -727,6 +833,7 @@ async function initializeApp() {
     if (serverEnabled) {
       state.items = await loadServerItems();
       state.isAdmin = Boolean(await getAdminSession());
+      if (state.student) await refreshStudentDashboard();
       subscribeToItems(async () => {
         try { await refreshFromServer(); } catch { /* 다음 새로고침에서 다시 시도 */ }
       });

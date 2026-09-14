@@ -22,6 +22,8 @@ function toItem(row) {
     reporterMasked: row.reporter_masked || "",
     handoffType: row.handoff_type || "",
     returnLocation: row.return_location || "",
+    status: row.item_status || "active",
+    completedAt: row.completed_at || null,
     claim: row.claimed ? {
       studentId: masked[0] || "예약됨",
       studentName: masked[1] || "",
@@ -189,6 +191,52 @@ export async function loadAdminStudentAccounts() {
   const { data, error } = await supabase.from("student_accounts").select("student_id, student_name, created_at").order("created_at", { ascending: false });
   throwIfError(error);
   return data;
+}
+
+export async function createReturnRequest(sessionToken, itemId, confirmation) {
+  const { error } = await supabase.rpc("student_create_return_request", { p_session_token: sessionToken, p_item_id: itemId, p_confirmation: confirmation.trim() });
+  throwIfError(error);
+}
+
+export async function toggleFavorite(sessionToken, itemId) {
+  const { data, error } = await supabase.rpc("student_toggle_favorite", { p_session_token: sessionToken, p_item_id: itemId });
+  throwIfError(error);
+  return data;
+}
+
+export async function loadStudentDashboard(sessionToken) {
+  const { data, error } = await supabase.rpc("student_dashboard", { p_session_token: sessionToken });
+  throwIfError(error);
+  return data;
+}
+
+export async function saveInterestCondition(sessionToken, condition) {
+  const { error } = await supabase.rpc("student_save_interest_condition", {
+    p_session_token: sessionToken, p_category: condition.category || null, p_keyword: condition.keyword || null,
+    p_color: condition.color || null, p_place: condition.place || null, p_date_from: condition.dateFrom || null, p_date_to: condition.dateTo || null
+  });
+  throwIfError(error);
+}
+
+export async function deleteInterestCondition(sessionToken, conditionId) {
+  const { error } = await supabase.rpc("student_delete_interest_condition", { p_session_token: sessionToken, p_condition_id: conditionId });
+  throwIfError(error);
+}
+
+export async function loadAdminReturnRequests() {
+  const { data, error } = await supabase.from("return_requests").select("id,item_id,student_id,student_name,confirmation,status,created_at,updated_at,lost_items(name)").order("created_at", { ascending: false });
+  throwIfError(error);
+  return data;
+}
+
+export async function updateReturnRequestStatus(requestId, status) {
+  const { error } = await supabase.from("return_requests").update({ status }).eq("id", requestId);
+  throwIfError(error);
+}
+
+export async function completeServerItem(itemId) {
+  const { error } = await supabase.from("lost_items").update({ item_status: "completed", completed_at: new Date().toISOString() }).eq("id", itemId);
+  throwIfError(error);
 }
 
 export function subscribeToItems(onChange) {
