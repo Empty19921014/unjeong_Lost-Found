@@ -35,7 +35,7 @@ const seedItems = [
   { id: "item-006", name: "흰색 보조배터리", category: "전자기기", foundPlace: "4층 자율학습실", foundDate: "2026-08-29", feature: "옆면에 연두색 테이프가 한 줄 붙어 있어요.", storagePlace: "3학년 교무실", photoUrl: "", createdAt: "2026-08-29T18:30:00" }
 ];
 
-const categoryIcons = { 전자기기: "🎧", 학용품: "✏️", 의류: "🧥", 기타: "📦" };
+const categoryIcons = { 전자기기: "🎧", 학용품: "✏️", 의류: "🧥", 카드: "💳", 기타: "📦" };
 const ItemRepository = {
   load() {
     try {
