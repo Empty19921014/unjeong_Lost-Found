@@ -39,7 +39,6 @@ import {
 const STORAGE_KEY = "school-lost-and-found-v2";
 const ADMIN_SESSION_KEY = "school-lost-and-found-admin";
 const STUDENT_SESSION_KEY = "school-lost-and-found-student";
-const DEMO_ADMIN_PASSWORD = "1234";
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
 const seedItems = [
@@ -617,9 +616,7 @@ $("#login-form").addEventListener("submit", async (event) => {
   try {
     if (serverEnabled) {
       await signInAdmin(event.currentTarget.elements.password.value);
-    } else if (event.currentTarget.elements.password.value !== DEMO_ADMIN_PASSWORD) {
-      throw new Error("비밀번호가 맞지 않아요.");
-    }
+    } else throw new Error("서버가 연결된 배포 사이트에서 이용해 주세요.");
     state.isAdmin = true;
     if (!serverEnabled) sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
     loginDialog.close();
@@ -861,9 +858,7 @@ if ("serviceWorker" in navigator) {
 
 async function initializeApp() {
   try { state.student = JSON.parse(localStorage.getItem(STUDENT_SESSION_KEY) || "null"); } catch { localStorage.removeItem(STUDENT_SESSION_KEY); }
-  $("#password-hint").innerHTML = serverEnabled
-    ? "관리자 공용 비밀번호를 입력하세요."
-    : '서버 미연결 데모 모드 · 비밀번호: <strong>1234</strong>';
+  $("#password-hint").textContent = "등록된 관리자 비밀번호를 입력하세요.";
   try {
     if (serverEnabled) {
       state.items = await loadServerItems();
