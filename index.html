@@ -30,6 +30,10 @@
     </header>
 
     <main>
+      <div class="board-tabs" role="tablist" aria-label="게시판 선택">
+        <button class="board-tab active" type="button" role="tab" aria-selected="true" data-board="lost"><strong>LOST</strong><span>잃어버린 물건</span></button>
+        <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="found"><strong>FOUND</strong><span>습득한 물건</span></button>
+      </div>
       <section class="intro" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">운정고등학교 분실물 센터</p>
@@ -99,9 +103,8 @@
 
     <button id="favorites-button" type="button" hidden>내 관심목록</button>
 
-    <nav class="bottom-nav" aria-label="게시판 네비게이션">
-      <button class="bottom-nav-button active" type="button" data-board="lost" aria-selected="true"><span aria-hidden="true">⌕</span><strong>LOST</strong><small>잃어버린 물건</small></button>
-      <button class="bottom-nav-button" type="button" data-board="found" aria-selected="false"><span aria-hidden="true">◇</span><strong>FOUND</strong><small>습득한 물건</small></button>
+    <nav class="bottom-nav" aria-label="개인 메뉴 네비게이션">
+      <button class="bottom-nav-button" id="chat-nav-button" type="button" aria-selected="false"><span aria-hidden="true">◌</span><strong>채팅</strong><small>내 대화</small></button>
       <button class="bottom-nav-button" id="my-page-button" type="button" aria-selected="false"><span aria-hidden="true">○</span><strong>마이페이지</strong><small>내 활동</small></button>
     </nav>
 
@@ -280,8 +283,8 @@
         <div class="help-flow" aria-label="반환 이용 순서"><strong>반환 이용 순서</strong><p>게시물 확인 → 반환 요청 → 작성자 수락 → 1:1 채팅 → 반환 약속 → 반환 완료</p></div>
         <div class="help-grid">
           <article><span>01</span><div><strong>회원가입과 로그인</strong><p>상단의 ‘학생 로그인’에서 자신의 학번·이름·비밀번호로 가입하세요. 게시물 등록, 반환 요청, 채팅과 문의는 로그인 후 이용할 수 있습니다.</p></div></article>
-          <article><span>02</span><div><strong>LOST · 잃어버린 물건</strong><p>하단 LOST 탭에서 잃어버린 물건을 찾아달라는 게시물을 등록하세요. 이름, 사진, 분실 장소·날짜와 특징을 자세히 적으면 찾기 쉬워집니다.</p></div></article>
-          <article><span>03</span><div><strong>FOUND · 습득한 물건</strong><p>하단 FOUND 탭에서 주운 물건을 등록하세요. 직접 보관 중인지 분실물함에 두었는지 선택하고 돌려줄 위치를 정확히 표시하세요.</p></div></article>
+          <article><span>02</span><div><strong>LOST · 잃어버린 물건</strong><p>화면 위 LOST 탭에서 잃어버린 물건을 찾아달라는 게시물을 등록하세요. 이름, 사진, 분실 장소·날짜와 특징을 자세히 적으면 찾기 쉬워집니다.</p></div></article>
+          <article><span>03</span><div><strong>FOUND · 습득한 물건</strong><p>화면 위 FOUND 탭에서 주운 물건을 등록하세요. 직접 보관 중인지 분실물함에 두었는지 선택하고 돌려줄 위치를 정확히 표시하세요.</p></div></article>
           <article><span>04</span><div><strong>검색과 필터</strong><p>검색창에 물건 이름·장소·특징을 입력하거나 카테고리와 장소 필터를 사용하세요. 새 게시물은 목록 위쪽에 표시됩니다.</p></div></article>
           <article><span>05</span><div><strong>내 물건 같아요</strong><p>상세 화면에서 ‘내 물건 같아요 / 반환 요청’을 누르고 본인만 아는 특징을 적으세요. 같은 물건에는 한 번만 요청할 수 있습니다.</p></div></article>
           <article><span>06</span><div><strong>요청 수락과 1:1 채팅</strong><p>게시물 작성자가 요청을 수락하면 두 학생만 참여하는 채팅방이 열립니다. 외부 연락처 대신 채팅에서 특징과 반환 방법을 확인하세요.</p></div></article>
