@@ -65,7 +65,7 @@ export function setupPwa({ showToast }) {
     event.preventDefault(); event.stopImmediatePropagation(); showToast(OFFLINE_MESSAGE);
   }, true);
   document.addEventListener("click", (event) => {
-    if (navigator.onLine || !event.target.closest("[data-favorite-id],[data-delete-condition],[data-return-action],[data-owner-delete],[data-owner-complete],[data-delete-item],[data-return-item]")) return;
+    if (navigator.onLine || !event.target.closest("[data-favorite-id],[data-delete-condition],[data-return-action],[data-owner-delete],[data-owner-complete],[data-delete-item],[data-return-item],[data-student-status]")) return;
     event.preventDefault(); event.stopImmediatePropagation(); showToast(OFFLINE_MESSAGE);
   }, true);
   document.addEventListener("change", (event) => {

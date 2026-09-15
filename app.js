@@ -12,12 +12,14 @@ import {
   loadAdminClaims,
   subscribeToItems
   ,saveLostReport
+  ,saveStudentItem
   ,submitInquiry
   ,loadAdminInquiries
   ,createStudentAccount
   ,signInStudent
   ,signOutStudent
   ,loadAdminStudentAccounts
+  ,updateStudentAccountStatus
   ,createReturnRequest
   ,toggleFavorite
   ,loadStudentDashboard
@@ -334,8 +336,9 @@ function renderStudentAccounts(accounts) {
   $("#student-accounts-list").innerHTML = accounts.length ? accounts.map((account) => `
     <div class="claim-row">
       <strong>${escapeHtml(account.student_id)}</strong>
-      <span>${escapeHtml(account.student_name)}</span>
-      <time datetime="${escapeHtml(account.created_at)}">${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(new Date(account.created_at))}</time>
+      <span>${escapeHtml(account.student_name)} · ${account.account_status === "approved" ? "승인됨" : account.account_status === "rejected" ? "이용 제한" : "승인 대기"}</span>
+      ${account.account_status === "pending" ? `<button class="primary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인</button>` : ""}
+      ${account.account_status !== "rejected" ? `<button class="danger-button" type="button" data-student-status="rejected" data-student-id="${escapeHtml(account.student_id)}">제한</button>` : `<button class="secondary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인 복구</button>`}
     </div>`).join("") : '<div class="claims-empty">가입한 학생 계정이 없습니다.</div>';
 }
 
@@ -474,7 +477,7 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-conditions]")) conditionsDialog.close();
   if (event.target.closest("[data-close-notifications]")) notificationsDialog.close();
   if (event.target.closest("[data-close-return-requests]")) returnRequestsDialog.close();
-  if(event.target.closest("[data-close-my-page]")){myPageDialog.hidden=true;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.remove("active"));document.querySelector(`[data-board="${state.board}"]`)?.classList.add("active");}if(event.target.closest("[data-close-profile]"))profileDialog.close();if(event.target.closest("[data-close-chat]"))chatDialog.close();
+  if(event.target.closest("[data-close-my-page]")){myPageDialog.hidden=true;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id==="home-nav-button"));document.querySelector(`[data-board="${state.board}"]`)?.classList.add("active");}if(event.target.closest("[data-close-profile]"))profileDialog.close();if(event.target.closest("[data-close-chat]"))chatDialog.close();
   if (event.target.closest("[data-close-help]")) helpDialog.close();
   if (event.target.closest("[data-close-detail]")) detailDialog.close();
   if (itemCard && !favorite) openDetail(itemCard.dataset.itemId);
@@ -556,9 +559,15 @@ async function handleStudentAccess(mode) {
     if (!serverEnabled) throw new Error("학생 계정은 서버에 연결된 사이트에서 이용할 수 있어요.");
     if (mode === "signup" && !values.passwordConfirm) throw new Error("비밀번호 확인을 입력해 주세요.");
     if (mode === "signup" && values.password !== values.passwordConfirm) throw new Error("비밀번호가 서로 일치하지 않아요.");
+    if (mode === "signup" && !values.privacyConsent) throw new Error("개인정보 수집·이용 안내에 동의해 주세요.");
     const student = mode === "signup"
       ? await createStudentAccount(values.studentId.trim(), values.studentName.trim(), values.password)
       : await signInStudent(values.studentId.trim(), values.studentName.trim(), values.password);
+    if (mode === "signup" && student?.pending) {
+      studentLoginDialog.close();
+      showToast("회원가입 신청이 완료됐어요. 관리자 승인 후 로그인할 수 있어요.");
+      return;
+    }
     saveStudentSession(student);
     await refreshStudentDashboard();
     showToast(mode === "signup" ? "회원가입과 로그인이 완료됐어요." : "로그인했어요.");
@@ -572,6 +581,16 @@ $("#student-accounts-button").addEventListener("click", async () => {
   try {
     renderStudentAccounts(serverEnabled ? await loadAdminStudentAccounts() : []);
     studentAccountsDialog.showModal();
+  } catch (error) { showToast(error.message); }
+});
+
+$("#student-accounts-list").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-student-status]");
+  if (!button) return;
+  try {
+    await updateStudentAccountStatus(button.dataset.studentId, button.dataset.studentStatus);
+    renderStudentAccounts(await loadAdminStudentAccounts());
+    showToast(button.dataset.studentStatus === "approved" ? "학생 계정을 승인했어요." : "학생 계정 이용을 제한했어요.");
   } catch (error) { showToast(error.message); }
 });
 
@@ -610,6 +629,7 @@ $("#return-requests-list").addEventListener("change", async (event) => {
 async function openStudentPage(focusChats=false){if(!requireStudent(focusChats?"채팅을 보려면 로그인해 주세요.":"마이페이지를 보려면 로그인해 주세요."))return;try{await refreshPortal();renderMyPage();myPageDialog.hidden=false;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id===(focusChats?"chat-nav-button":"my-page-button")));if(focusChats)requestAnimationFrame(()=>$("#my-chat-section")?.scrollIntoView({behavior:"smooth",block:"start"}));else myPageDialog.scrollTop=0;}catch(error){showToast(error.message);}}
 $("#my-page-button").addEventListener("click",()=>openStudentPage(false));
 $("#chat-nav-button").addEventListener("click",()=>openStudentPage(true));
+$("#home-nav-button").addEventListener("click",()=>{myPageDialog.hidden=true;document.querySelectorAll(".bottom-nav-button").forEach(button=>{const active=button.id==="home-nav-button";button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});window.scrollTo({top:0,behavior:"smooth"});});
 $("#profile-form").addEventListener("submit",async event=>{event.preventDefault();try{await updateStudentProfile(state.student.token,Object.fromEntries(new FormData(event.currentTarget)));await refreshPortal();renderMyPage();profileDialog.close();showToast("프로필을 저장했어요.");}catch(error){showToast(error.message);}});
 $("#chat-form").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;try{await sendChatMessage(state.student.token,f.elements.chatId.value,f.elements.message.value);const id=f.elements.chatId.value,name=$("#chat-title").textContent;f.elements.message.value="";await openChat(id,name);}catch(error){showToast(error.message);}});
 $("#report-chat-button").addEventListener("click",async()=>{const reason=prompt("신고 사유를 입력해 주세요. 신고 시 상대방도 차단됩니다.");if(!reason)return;try{await reportChat(state.student.token,$("#chat-form").elements.chatId.value,reason,true);chatDialog.close();showToast("신고하고 사용자를 차단했어요.");}catch(error){showToast(error.message);}});
@@ -783,7 +803,7 @@ form.addEventListener("submit", async (event) => {
     const itemId = values.itemId || crypto.randomUUID();
     const publicSubmission = !state.isAdmin;
     const photoFolder = publicSubmission || isLostReport ? `missing/${itemId}` : itemId;
-    const photoUrl = serverEnabled && selectedPhoto ? await uploadItemPhoto(selectedPhoto, photoFolder) : selectedPhoto || values.existingPhoto || "";
+    const photoUrl = serverEnabled && selectedPhoto ? await uploadItemPhoto(selectedPhoto, photoFolder, state.student?.token || null) : selectedPhoto || values.existingPhoto || "";
     const itemData = {
       id: itemId,
       name: values.name, category: values.category, foundPlace: values.foundPlace,
@@ -803,7 +823,7 @@ form.addEventListener("submit", async (event) => {
       await updateStudentOwnItem(state.student.token, itemData);
       await refreshFromServer();
     } else if (serverEnabled && (isLostReport || !state.isAdmin)) {
-      await saveLostReport(itemData);
+      await saveStudentItem(itemData, state.student.token);
       await refreshFromServer();
     } else if (serverEnabled) {
       await saveServerItem(itemData, values.privateAnswer.trim(), Boolean(values.itemId));
@@ -858,7 +878,7 @@ document.querySelectorAll("[data-board]").forEach((tab) => tab.addEventListener(
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", String(active));
   });
-  document.querySelectorAll(".bottom-nav-button").forEach((button)=>button.classList.remove("active"));
+  document.querySelectorAll(".bottom-nav-button").forEach((button)=>button.classList.toggle("active",button.id==="home-nav-button"));
   state.place = "전체";
   render();
 }));

@@ -101,14 +101,27 @@ export async function saveLostReport(item) {
   throwIfError(error);
 }
 
+export async function saveStudentItem(item, sessionToken) {
+  const { data, error } = await supabase.rpc("student_create_item", {
+    p_session_token: sessionToken, p_name: item.name, p_category: item.category,
+    p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature,
+    p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null,
+    p_post_type: item.postType, p_reporter_anonymous: Boolean(item.reporterAnonymous),
+    p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null
+  });
+  throwIfError(error);
+  return data;
+}
+
 export async function signOutAdmin() {
   if (serverEnabled) await supabase.auth.signOut();
 }
 
-export async function uploadItemPhoto(dataUrl, itemId) {
+export async function uploadItemPhoto(dataUrl, itemId, studentSessionToken = null) {
   if (!serverEnabled || !dataUrl?.startsWith("data:")) return dataUrl || "";
   const blob = await fetch(dataUrl).then((response) => response.blob());
-  const path = `${itemId}/${crypto.randomUUID()}.jpg`;
+  const ownerFolder = studentSessionToken ? await sha256(studentSessionToken) : "admin";
+  const path = `${ownerFolder}/${itemId}/${crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from("lost-item-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
   throwIfError(error);
   return supabase.storage.from("lost-item-photos").getPublicUrl(path).data.publicUrl;
@@ -188,9 +201,14 @@ export async function loadAdminInquiries() {
 }
 
 export async function loadAdminStudentAccounts() {
-  const { data, error } = await supabase.from("student_accounts").select("student_id, student_name, created_at").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("student_accounts").select("student_id, student_name, account_status, created_at").order("created_at", { ascending: false });
   throwIfError(error);
   return data;
+}
+
+export async function updateStudentAccountStatus(studentId, accountStatus) {
+  const { error } = await supabase.from("student_accounts").update({ account_status: accountStatus }).eq("student_id", studentId);
+  throwIfError(error);
 }
 
 export async function createReturnRequest(sessionToken, itemId, confirmation) {
