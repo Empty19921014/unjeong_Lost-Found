@@ -211,6 +211,19 @@ export async function updateStudentAccountStatus(studentId, accountStatus) {
   throwIfError(error);
 }
 
+export async function resetStudentPassword(studentId, newPassword) {
+  const { error } = await supabase.rpc("admin_reset_student_password", { p_student_id: studentId, p_new_password: newPassword });
+  throwIfError(error);
+}
+
+export async function loadAdminChats() {
+  const { data, error } = await supabase.from("chat_rooms")
+    .select("id,status,created_at,requester_id,owner_id,lost_items(name),chat_messages(id,sender_id,message,created_at)")
+    .order("created_at", { ascending: false });
+  throwIfError(error);
+  return data.map((room) => ({ ...room, chat_messages: [...(room.chat_messages || [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)) }));
+}
+
 export async function createReturnRequest(sessionToken, itemId, confirmation) {
   const { error } = await supabase.rpc("student_create_return_request", { p_session_token: sessionToken, p_item_id: itemId, p_confirmation: confirmation.trim() });
   throwIfError(error);

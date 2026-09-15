@@ -59,7 +59,7 @@ export function setupPwa({ showToast }) {
   updateConnectivity();
   if (isiOS || !hasStudentSession()) showInstallChoice();
 
-  const offlineForms = new Set(["item-form", "return-request-form", "condition-form", "profile-form", "chat-form", "claim-form", "cancel-claim-form", "inquiry-form", "student-login-form", "login-form"]);
+  const offlineForms = new Set(["item-form", "return-request-form", "condition-form", "profile-form", "chat-form", "claim-form", "cancel-claim-form", "inquiry-form", "student-login-form", "login-form", "password-reset-form"]);
   document.addEventListener("submit", (event) => {
     if (navigator.onLine || !offlineForms.has(event.target.id)) return;
     event.preventDefault(); event.stopImmediatePropagation(); showToast(OFFLINE_MESSAGE);

@@ -26,9 +26,6 @@
         <button class="nav-button" id="student-access-button" type="button">학생 로그인</button>
         <button class="nav-button notification-button" id="notifications-button" type="button" aria-label="알림" title="알림"><span aria-hidden="true">🔔</span><b id="notification-count" hidden>0</b></button>
         <button class="nav-button" id="admin-access-button" type="button">관리자</button>
-        <button class="primary-button desktop-add" type="button" data-open-form hidden>
-          <span aria-hidden="true">＋</span> 분실물 등록
-        </button>
       </nav>
     </header>
 
@@ -78,17 +75,6 @@
         </div>
       </section>
 
-      <section class="admin-toolbar" id="admin-toolbar" hidden>
-        <div><strong>관리자 모드</strong><span>게시물을 등록하거나 상세 화면에서 수정할 수 있어요.</span></div>
-        <div class="admin-toolbar-actions">
-          <button class="secondary-button" id="claims-list-button" type="button">수령 예약 <strong id="claims-count">0</strong></button>
-          <button class="secondary-button" id="inquiries-list-button" type="button">문의 <strong id="inquiries-count">0</strong></button>
-          <button class="secondary-button" id="student-accounts-button" type="button">학생 계정</button>
-          <button class="secondary-button" id="return-requests-button" type="button">반환 요청</button>
-          <button class="secondary-button" id="admin-logout-button" type="button">관리자 나가기</button>
-        </div>
-      </section>
-
       <div class="list-heading">
         <h2>최근 등록된 분실물</h2>
         <span id="result-count" aria-live="polite"></span>
@@ -104,7 +90,7 @@
         <div><p class="eyebrow">문의하기 <small class="creator-credit">제작: 21017 권현빈</small></p><h2 id="contact-title">사이트 이용 중 궁금한 점이 있나요?</h2></div>
         <form id="inquiry-form" class="contact-form">
           <label class="sr-only" for="inquiry-message">문의 내용</label>
-          <textarea id="inquiry-message" name="message" required maxlength="500" rows="2" placeholder="문의 내용을 입력해 주세요. 개인정보는 적지 마세요."></textarea>
+          <textarea id="inquiry-message" name="message" required maxlength="500" rows="2" placeholder="문의 내용을 입력해 주세요"></textarea>
           <button class="primary-button" type="submit">문의하기</button>
         </form>
       </section>
@@ -116,6 +102,7 @@
       <button class="bottom-nav-button" id="chat-nav-button" type="button" aria-selected="false"><span aria-hidden="true">◌</span><strong>채팅</strong><small>내 대화</small></button>
       <button class="bottom-nav-button active" id="home-nav-button" type="button" aria-selected="true"><span aria-hidden="true">⌂</span><strong>홈</strong><small>분실물</small></button>
       <button class="bottom-nav-button" id="my-page-button" type="button" aria-selected="false"><span aria-hidden="true">○</span><strong>마이페이지</strong><small>내 활동</small></button>
+      <button class="bottom-nav-button" id="admin-page-button" type="button" aria-selected="false" hidden><span aria-hidden="true">◇</span><strong>관리자</strong><small>관리 도구</small></button>
     </nav>
 
     <button class="floating-add" type="button" data-open-form aria-label="분실물 등록" hidden>＋</button>
@@ -247,6 +234,26 @@
       </section>
     </dialog>
 
+    <dialog id="password-reset-dialog" class="modal small-modal">
+      <form id="password-reset-form" class="modal-panel login-panel">
+        <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>학생 비밀번호 초기화</h2></div><button class="icon-button" type="button" data-close-password-reset aria-label="닫기">×</button></div>
+        <p class="login-copy" id="password-reset-student"></p>
+        <input name="studentId" type="hidden" />
+        <label class="password-field"><span>새 임시 비밀번호</span><input name="newPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" /></label>
+        <label class="password-field"><span>새 비밀번호 확인</span><input name="newPasswordConfirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password" /></label>
+        <p class="form-error" id="password-reset-error" role="alert"></p>
+        <button class="primary-button submit-button" type="submit">비밀번호 초기화</button>
+      </form>
+    </dialog>
+
+    <dialog id="admin-chats-dialog" class="modal">
+      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>학생 채팅 열람</h2></div><button class="icon-button" type="button" data-close-admin-chats aria-label="닫기">×</button></div><p class="login-copy">분실물 반환 과정의 안전 확인과 신고 처리를 위해서만 열람하세요.</p><div class="claims-list" id="admin-chats-list"></div></section>
+    </dialog>
+
+    <dialog id="admin-chat-detail-dialog" class="modal">
+      <section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">관리자 열람</p><h2 id="admin-chat-title">채팅 내용</h2></div><button class="icon-button" type="button" data-close-admin-chat-detail aria-label="닫기">×</button></div><div class="chat-messages admin-chat-messages" id="admin-chat-messages"></div></section>
+    </dialog>
+
     <dialog id="return-request-dialog" class="modal small-modal">
       <form id="return-request-form" class="modal-panel login-panel">
         <div class="modal-header"><div><p class="eyebrow">내 물건 같아요</p><h2>반환 요청</h2></div><button class="icon-button" type="button" data-close-return-request aria-label="닫기">×</button></div>
@@ -285,6 +292,21 @@
     <section id="my-page-dialog" class="my-page-view" hidden aria-label="마이페이지">
       <div class="my-page-surface"><div class="modal-header"><div><p class="eyebrow">MY PAGE</p><h2>마이페이지</h2></div><button class="icon-button" type="button" data-close-my-page aria-label="닫기">×</button></div><div id="my-page-content"></div></div>
     </section>
+    <section id="admin-page" class="my-page-view" hidden aria-label="관리자 페이지">
+      <div class="my-page-surface admin-page-surface">
+        <div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>관리자 페이지</h2></div><button class="icon-button" type="button" data-close-admin-page aria-label="닫기">×</button></div>
+        <p class="admin-page-copy">학생 계정과 게시물, 반환 과정 및 문의를 한곳에서 관리합니다.</p>
+        <div class="admin-actions-grid">
+          <button class="primary-button" type="button" data-open-form><span>＋</span><strong>분실물 등록</strong></button>
+          <button class="secondary-button" id="claims-list-button" type="button"><span>✓</span><strong>수령 예약</strong><small id="claims-count">0</small></button>
+          <button class="secondary-button" id="inquiries-list-button" type="button"><span>?</span><strong>문의</strong><small id="inquiries-count">0</small></button>
+          <button class="secondary-button" id="student-accounts-button" type="button"><span>○</span><strong>학생 계정</strong></button>
+          <button class="secondary-button" id="return-requests-button" type="button"><span>↗</span><strong>반환 요청</strong></button>
+          <button class="secondary-button" id="admin-chats-button" type="button"><span>◌</span><strong>학생 채팅</strong></button>
+        </div>
+        <button class="danger-button admin-logout-wide" id="admin-logout-button" type="button">관리자 모드 나가기</button>
+      </div>
+    </section>
     <dialog id="profile-dialog" class="modal small-modal"><form id="profile-form" class="modal-panel login-panel"><div class="modal-header"><h2>프로필 편집</h2><button class="icon-button" type="button" data-close-profile>×</button></div><label class="password-field"><span>프로필 이미지 URL</span><input name="profileImage" type="url" /></label><label class="password-field"><span>닉네임 *</span><input name="nickname" required maxlength="20" /></label><label class="password-field"><span>한 줄 소개</span><input name="bio" maxlength="80" /></label><div class="form-grid"><label><span>학년(선택)</span><input name="grade" maxlength="2" /></label><label><span>반(선택)</span><input name="classNumber" maxlength="2" /></label></div><button class="primary-button submit-button">저장</button></form></dialog>
     <dialog id="chat-dialog" class="modal"><section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">안전한 1:1 대화</p><h2 id="chat-title">채팅</h2></div><button class="icon-button" type="button" data-close-chat>×</button></div><div id="chat-item-context" class="chat-item-context"></div><div class="chat-messages" id="chat-messages"></div><p id="chat-closed-note" class="chat-closed-note" hidden>반환이 완료되어 종료된 채팅입니다. 대화 내용은 확인만 할 수 있어요.</p><form id="chat-form" class="contact-form"><input name="chatId" type="hidden"/><input name="message" required maxlength="500" placeholder="메시지를 입력하세요"/><button class="primary-button">전송</button></form><div class="chat-safety"><button class="secondary-button" type="button" data-close-chat>채팅방 나가기</button><button class="danger-button" id="report-chat-button" type="button">신고 및 차단</button></div></section></dialog>
 
@@ -309,7 +331,7 @@
           <article><span>13</span><div><strong>홈 화면에 앱 설치</strong><p>Android는 ‘앱 설치하기’를 누르고, iPhone·iPad는 공유 버튼에서 ‘홈 화면에 추가’를 선택하세요. 앱스토어 없이 바로 설치할 수 있습니다.</p></div></article>
           <article><span>14</span><div><strong>오프라인과 업데이트</strong><p>연결이 끊겨도 이전에 열어 본 기본 화면은 확인할 수 있습니다. 등록·요청·채팅은 인터넷 연결 후 이용하고, 새 버전 안내가 뜨면 업데이트를 선택하세요.</p></div></article>
         </div>
-        <div class="help-admin"><strong>관리자 안내</strong><p>관리자는 게시물·학생 계정·문의·반환 요청을 확인하고 필요한 경우 게시물을 관리합니다. 반환 확인과 약속은 기본적으로 게시물 작성자와 요청자가 채팅으로 진행합니다.</p></div>
+        <div class="help-admin"><strong>관리자 안내</strong><p>관리자 로그인 후 하단의 관리자 탭에서 게시물·학생 계정·문의·반환 요청과 학생 채팅을 확인할 수 있습니다. 학생이 비밀번호를 잊은 경우 계정 목록에서 임시 비밀번호로 초기화할 수 있습니다.</p></div>
       </section>
     </dialog>
 

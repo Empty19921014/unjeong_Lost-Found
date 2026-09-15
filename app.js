@@ -20,6 +20,8 @@ import {
   ,signOutStudent
   ,loadAdminStudentAccounts
   ,updateStudentAccountStatus
+  ,resetStudentPassword
+  ,loadAdminChats
   ,createReturnRequest
   ,toggleFavorite
   ,loadStudentDashboard
@@ -45,14 +47,7 @@ const ADMIN_SESSION_KEY = "school-lost-and-found-admin";
 const STUDENT_SESSION_KEY = "school-lost-and-found-student";
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
-const seedItems = [
-  { id: "item-001", name: "검정색 무선 이어폰", category: "전자기기", foundPlace: "2층 도서관 앞", foundDate: "2026-09-07", feature: "검정색 충전 케이스에 작은 흰색 스티커가 붙어 있어요.", storagePlace: "학생안전부", photoUrl: "", createdAt: "2026-09-07T11:20:00" },
-  { id: "item-002", name: "남색 후드 집업", category: "의류", foundPlace: "체육관 관람석", foundDate: "2026-09-05", feature: "왼쪽 소매 끝에 영문 이니셜 자수가 있어요.", storagePlace: "체육교무실", photoUrl: "", createdAt: "2026-09-05T16:10:00" },
-  { id: "item-003", name: "투명 필통", category: "학용품", foundPlace: "1층 급식실", foundDate: "2026-09-03", feature: "검정 펜과 형광펜 세 자루가 들어 있어요.", storagePlace: "1층 행정실", photoUrl: "", createdAt: "2026-09-03T13:40:00" },
-  { id: "item-004", name: "은색 텀블러", category: "기타", foundPlace: "3층 과학실", foundDate: "2026-09-02", feature: "뚜껑이 검정색이고 옆면에 작은 흠집이 있어요.", storagePlace: "과학교무실", photoUrl: "", createdAt: "2026-09-02T15:05:00" },
-  { id: "item-005", name: "학생용 교통카드", category: "기타", foundPlace: "정문 벤치", foundDate: "2026-09-01", feature: "파란색 카드 케이스에 들어 있어요. 개인정보는 화면에 표시하지 않습니다.", storagePlace: "경비실", photoUrl: "", createdAt: "2026-09-01T08:25:00" },
-  { id: "item-006", name: "흰색 보조배터리", category: "전자기기", foundPlace: "4층 자율학습실", foundDate: "2026-08-29", feature: "옆면에 연두색 테이프가 한 줄 붙어 있어요.", storagePlace: "3학년 교무실", photoUrl: "", createdAt: "2026-08-29T18:30:00" }
-];
+const seedItems = [];
 
 const categoryIcons = { 전자기기: "🎧", 학용품: "✏️", 의류: "🧥", 카드: "💳", 기타: "📦" };
 const ItemRepository = {
@@ -94,7 +89,8 @@ const favoritesDialog = $("#favorites-dialog");
 const conditionsDialog = $("#conditions-dialog");
 const notificationsDialog = $("#notifications-dialog");
 const returnRequestsDialog = $("#return-requests-dialog");
-const myPageDialog = $("#my-page-dialog"); const profileDialog=$("#profile-dialog"); const chatDialog=$("#chat-dialog");
+const myPageDialog = $("#my-page-dialog"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const chatDialog=$("#chat-dialog");
+const passwordResetDialog=$("#password-reset-dialog"); const adminChatsDialog=$("#admin-chats-dialog"); const adminChatDetailDialog=$("#admin-chat-detail-dialog");
 const helpDialog = $("#help-dialog");
 const form = $("#item-form");
 const photoInput = $("#photo-file");
@@ -170,8 +166,10 @@ function updatePlaceOptions() {
 
 function updateAdminUi() {
   $("#admin-badge").hidden = !state.isAdmin;
-  $("#admin-toolbar").hidden = !state.isAdmin;
   $("#admin-access-button").textContent = state.isAdmin ? "관리 중" : "관리자";
+  $("#admin-page-button").hidden = !state.isAdmin;
+  document.body.classList.toggle("admin-mode", state.isAdmin);
+  if (!state.isAdmin) adminPage.hidden = true;
   $("#student-access-button").textContent = state.student ? "로그아웃" : "학생 로그인";
   const unread=visibleNotifications().filter(n=>!n.is_read).length; const count=$("#notification-count");count.textContent=unread;count.hidden=!unread;
   document.querySelectorAll("[data-open-form]").forEach((button) => { button.hidden = !state.isAdmin; });
@@ -338,8 +336,26 @@ function renderStudentAccounts(accounts) {
       <strong>${escapeHtml(account.student_id)}</strong>
       <span>${escapeHtml(account.student_name)} · ${account.account_status === "approved" ? "승인됨" : account.account_status === "rejected" ? "이용 제한" : "승인 대기"}</span>
       ${account.account_status === "pending" ? `<button class="primary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인</button>` : ""}
+      <button class="secondary-button" type="button" data-reset-password="${escapeHtml(account.student_id)}" data-student-name="${escapeHtml(account.student_name)}">비밀번호 초기화</button>
       ${account.account_status !== "rejected" ? `<button class="danger-button" type="button" data-student-status="rejected" data-student-id="${escapeHtml(account.student_id)}">제한</button>` : `<button class="secondary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인 복구</button>`}
     </div>`).join("") : '<div class="claims-empty">가입한 학생 계정이 없습니다.</div>';
+}
+
+function renderAdminChats(rooms) {
+  $("#admin-chats-list").innerHTML = rooms.length ? rooms.map((room, index) => `
+    <button class="admin-chat-row" type="button" data-admin-chat-index="${index}">
+      <strong>${escapeHtml(room.lost_items?.name || "삭제된 분실물")}</strong>
+      <span>${escapeHtml(room.requester_id)} ↔ ${escapeHtml(room.owner_id)}</span>
+      <small>${room.chat_messages.length}개 메시지 · ${room.status === "closed" ? "종료됨" : "진행 중"}</small>
+    </button>`).join("") : '<div class="claims-empty">생성된 학생 채팅이 없습니다.</div>';
+  $("#admin-chats-list").dataset.rooms = JSON.stringify(rooms);
+}
+
+function openAdminChat(room) {
+  $("#admin-chat-title").textContent = room.lost_items?.name || "채팅 내용";
+  $("#admin-chat-messages").innerHTML = room.chat_messages.length ? room.chat_messages.map((message) => `
+    <div class="chat-message"><strong>${escapeHtml(message.sender_id)}</strong><p>${escapeHtml(message.message)}</p><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "short" }).format(new Date(message.created_at))}</time></div>`).join("") : '<p class="claims-empty">아직 메시지가 없습니다.</p>';
+  adminChatDetailDialog.showModal();
 }
 
 function saveStudentSession(student) {
@@ -462,6 +478,7 @@ document.addEventListener("click", async (event) => {
   const requestReturn = event.target.closest("[data-request-return]");
   const deleteCondition = event.target.closest("[data-delete-condition]");
   const returnAction=event.target.closest("[data-return-action]"); const openChatButton=event.target.closest("[data-open-chat]");
+  const resetPassword=event.target.closest("[data-reset-password]"); const adminChatRow=event.target.closest("[data-admin-chat-index]");
   const ownerEdit=event.target.closest("[data-owner-edit]"); const ownerDelete=event.target.closest("[data-owner-delete]"); const ownerComplete=event.target.closest("[data-owner-complete]"); const chatItem=event.target.closest("[data-chat-item]");
   if (event.target.closest("[data-open-form]")) { if (state.isAdmin) { resetFormForCreate("found"); formDialog.showModal(); } }
   if (event.target.closest("[data-close]")) formDialog.close();
@@ -472,6 +489,10 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-inquiries]")) inquiriesDialog.close();
   if (event.target.closest("[data-close-student-login]")) studentLoginDialog.close();
   if (event.target.closest("[data-close-student-accounts]")) studentAccountsDialog.close();
+  if (event.target.closest("[data-close-password-reset]")) passwordResetDialog.close();
+  if (event.target.closest("[data-close-admin-chats]")) adminChatsDialog.close();
+  if (event.target.closest("[data-close-admin-chat-detail]")) adminChatDetailDialog.close();
+  if (event.target.closest("[data-close-admin-page]")) { adminPage.hidden=true; document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id==="home-nav-button")); }
   if (event.target.closest("[data-close-return-request]")) returnRequestDialog.close();
   if (event.target.closest("[data-close-favorites]")) favoritesDialog.close();
   if (event.target.closest("[data-close-conditions]")) conditionsDialog.close();
@@ -503,6 +524,8 @@ document.addEventListener("click", async (event) => {
   if(returnAction){try{await returnRequestAction(state.student.token,returnAction.dataset.requestId,returnAction.dataset.returnAction);await refreshPortal();renderMyPage();await refreshStudentDashboard();showToast("상태를 변경했어요.");}catch(error){showToast(error.message);}}
   if(openChatButton){try{await openChat(openChatButton.dataset.openChat,openChatButton.dataset.chatName,openChatButton.dataset.chatStatus);}catch(error){showToast(error.message);}}
   if(chatItem){chatDialog.close();openDetail(chatItem.dataset.chatItem);}
+  if(resetPassword){const form=$("#password-reset-form");form.reset();form.elements.studentId.value=resetPassword.dataset.resetPassword;$("#password-reset-student").textContent=`${resetPassword.dataset.resetPassword} · ${resetPassword.dataset.studentName}`;$("#password-reset-error").textContent="";studentAccountsDialog.close();passwordResetDialog.showModal();}
+  if(adminChatRow){const rooms=JSON.parse($("#admin-chats-list").dataset.rooms||"[]");openAdminChat(rooms[Number(adminChatRow.dataset.adminChatIndex)]);}
   if(ownerEdit){myPageDialog.hidden=true;openEditForm(ownerEdit.dataset.ownerEdit,true);}
   if(ownerDelete&&confirm("내 게시물을 삭제할까요?")){try{await manageStudentOwnItem(state.student.token,ownerDelete.dataset.ownerDelete,"delete");await refreshFromServer();await refreshPortal();renderMyPage();showToast("게시물을 삭제했어요.");}catch(error){showToast(error.message);}}
   if(ownerComplete&&confirm("반환 완료 처리하면 게시물이 일반 목록에서 숨겨집니다. 계속할까요?")){try{await manageStudentOwnItem(state.student.token,ownerComplete.dataset.ownerComplete,"complete");await refreshFromServer();await refreshPortal();renderMyPage();showToast("반환 완료 처리했어요.");}catch(error){showToast(error.message);}}
@@ -626,17 +649,19 @@ $("#return-requests-list").addEventListener("change", async (event) => {
   try { await updateReturnRequestStatus(select.dataset.requestStatus,select.value); renderAdminReturnRequests(await loadAdminReturnRequests()); await refreshFromServer(); showToast("반환 요청 상태를 변경했어요."); } catch(error) { showToast(error.message); }
 });
 
-async function openStudentPage(focusChats=false){if(!requireStudent(focusChats?"채팅을 보려면 로그인해 주세요.":"마이페이지를 보려면 로그인해 주세요."))return;try{await refreshPortal();renderMyPage();myPageDialog.hidden=false;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id===(focusChats?"chat-nav-button":"my-page-button")));if(focusChats)requestAnimationFrame(()=>$("#my-chat-section")?.scrollIntoView({behavior:"smooth",block:"start"}));else myPageDialog.scrollTop=0;}catch(error){showToast(error.message);}}
+async function openStudentPage(focusChats=false){if(!requireStudent(focusChats?"채팅을 보려면 로그인해 주세요.":"마이페이지를 보려면 로그인해 주세요."))return;try{await refreshPortal();renderMyPage();adminPage.hidden=true;myPageDialog.hidden=false;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id===(focusChats?"chat-nav-button":"my-page-button")));if(focusChats)requestAnimationFrame(()=>$("#my-chat-section")?.scrollIntoView({behavior:"smooth",block:"start"}));else myPageDialog.scrollTop=0;}catch(error){showToast(error.message);}}
 $("#my-page-button").addEventListener("click",()=>openStudentPage(false));
 $("#chat-nav-button").addEventListener("click",()=>openStudentPage(true));
-$("#home-nav-button").addEventListener("click",()=>{myPageDialog.hidden=true;document.querySelectorAll(".bottom-nav-button").forEach(button=>{const active=button.id==="home-nav-button";button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});window.scrollTo({top:0,behavior:"smooth"});});
+$("#home-nav-button").addEventListener("click",()=>{myPageDialog.hidden=true;adminPage.hidden=true;document.querySelectorAll(".bottom-nav-button").forEach(button=>{const active=button.id==="home-nav-button";button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});window.scrollTo({top:0,behavior:"smooth"});});
+$("#admin-page-button").addEventListener("click",()=>{if(!state.isAdmin)return;myPageDialog.hidden=true;adminPage.hidden=false;adminPage.scrollTop=0;document.querySelectorAll(".bottom-nav-button").forEach(button=>{const active=button.id==="admin-page-button";button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});});
 $("#profile-form").addEventListener("submit",async event=>{event.preventDefault();try{await updateStudentProfile(state.student.token,Object.fromEntries(new FormData(event.currentTarget)));await refreshPortal();renderMyPage();profileDialog.close();showToast("프로필을 저장했어요.");}catch(error){showToast(error.message);}});
 $("#chat-form").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;try{await sendChatMessage(state.student.token,f.elements.chatId.value,f.elements.message.value);const id=f.elements.chatId.value,name=$("#chat-title").textContent;f.elements.message.value="";await openChat(id,name);}catch(error){showToast(error.message);}});
 $("#report-chat-button").addEventListener("click",async()=>{const reason=prompt("신고 사유를 입력해 주세요. 신고 시 상대방도 차단됩니다.");if(!reason)return;try{await reportChat(state.student.token,$("#chat-form").elements.chatId.value,reason,true);chatDialog.close();showToast("신고하고 사용자를 차단했어요.");}catch(error){showToast(error.message);}});
+$("#password-reset-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const studentId=form.elements.studentId.value;const password=form.elements.newPassword.value;const confirmation=form.elements.newPasswordConfirm.value;$("#password-reset-error").textContent="";if(password!==confirmation){$("#password-reset-error").textContent="비밀번호가 서로 일치하지 않습니다.";return;}try{await resetStudentPassword(studentId,password);passwordResetDialog.close();showToast("학생 비밀번호를 초기화했어요. 기존 로그인은 모두 종료됩니다.");}catch(error){$("#password-reset-error").textContent=error.message;}});
 setInterval(async()=>{if(!state.student||!chatDialog.open)return;const id=$("#chat-form").elements.chatId.value;const chat=state.portal?.chats?.find(c=>c.id===id);try{await openChat(id,$("#chat-title").textContent,chat?.status||"active");}catch{/* 다음 갱신 때 다시 시도 */}},4000);
 
 $("#admin-access-button").addEventListener("click", () => {
-  if (state.isAdmin) document.querySelector("#admin-toolbar").scrollIntoView({ behavior: "smooth", block: "center" });
+  if (state.isAdmin) $("#admin-page-button").click();
   else { $("#login-error").textContent = ""; $("#login-form").reset(); loginDialog.showModal(); }
 });
 
@@ -660,6 +685,7 @@ $("#login-form").addEventListener("submit", async (event) => {
 $("#admin-logout-button").addEventListener("click", async () => {
   await signOutAdmin();
   state.isAdmin = false;
+  adminPage.hidden = true;
   sessionStorage.removeItem(ADMIN_SESSION_KEY);
   render();
   showToast("일반 보기로 돌아왔어요.");
@@ -722,6 +748,8 @@ $("#inquiries-list-button").addEventListener("click", async () => {
     inquiriesDialog.showModal();
   } catch (error) { showToast(error.message); }
 });
+
+$("#admin-chats-button").addEventListener("click",async()=>{try{renderAdminChats(await loadAdminChats());adminChatsDialog.showModal();}catch(error){showToast(error.message);}});
 
 $("#inquiry-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -843,7 +871,7 @@ form.addEventListener("submit", async (event) => {
   } catch (error) { showToast(error.message); }
 });
 
-[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
 
 setupPwa({ showToast });
 
@@ -872,6 +900,7 @@ initializeApp();
 
 document.querySelectorAll("[data-board]").forEach((tab) => tab.addEventListener("click", () => {
   myPageDialog.hidden=true;
+  adminPage.hidden=true;
   state.board = tab.dataset.board;
   document.querySelectorAll("[data-board]").forEach((button) => {
     const active = button === tab;

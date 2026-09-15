@@ -323,6 +323,7 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
 .notification-button { position: relative; width: 46px; min-width: 46px; padding: 0; display: grid; place-items: center; font-size: 1.05rem; }
 .notification-button b { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border: 2px solid white; border-radius: 999px; background: #d84b4b; color: white; font-size: .6875rem; line-height: 1; }
 .bottom-nav { position: fixed; z-index: 15; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); width: min(560px, calc(100% - 24px)); transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 7px; border: 1px solid rgba(189,204,219,.9); border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 12px 36px rgba(30,55,82,.2); backdrop-filter: blur(16px); }
+.admin-mode .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bottom-nav-button { min-width: 0; min-height: 58px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center; column-gap: 7px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); white-space: nowrap; writing-mode: horizontal-tb; }
 .bottom-nav-button > span { grid-row: 1 / 3; align-self: center; font-size: 1.15rem; }
 .bottom-nav-button strong { font-size: .875rem; line-height: 1.2; }
@@ -339,6 +340,18 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
 .notification-settings p { color: var(--muted); font-size: .875rem; }
 .notification-settings label { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #e1e8ef; font-size: .9375rem; }
 .notification-settings input { width: 22px; height: 22px; accent-color: var(--accent); }
+.admin-page-copy { margin: 0 0 18px; color: var(--muted); }
+.admin-actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.admin-actions-grid button { min-width: 0; min-height: 88px; display: grid; place-items: center; align-content: center; gap: 5px; padding: 12px; white-space: normal; word-break: keep-all; overflow-wrap: normal; line-height: 1.25; }
+.admin-actions-grid button span { font-size: 1.2rem; }
+.admin-actions-grid button strong { font-size: .9rem; }
+.admin-actions-grid button small { min-width: 24px; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.07); font-size: .75rem; }
+.admin-logout-wide { width: 100%; min-height: 48px; margin-top: 18px; }
+.claim-row { min-width: 0; }
+.claim-row > * { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.admin-chat-row { width: 100%; min-width: 0; display: grid; gap: 5px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fafafa; color: var(--text); text-align: left; word-break: keep-all; }
+.admin-chat-row span,.admin-chat-row small { color: var(--muted); }
+.admin-chat-messages .chat-message { max-width: 100%; }
 body { padding-bottom: 94px; }
 
 @media (max-width: 700px) {
@@ -350,8 +363,12 @@ body { padding-bottom: 94px; }
   .my-page-view { top: 64px; padding: 16px 14px 104px; }
   .my-page-surface { padding: 18px 14px; border-radius: 18px; }
   .my-shortcuts { grid-template-columns: 1fr 1fr; }
+  .admin-actions-grid { grid-template-columns: 1fr 1fr; }
   .bottom-nav { bottom: max(8px, env(safe-area-inset-bottom)); width: calc(100% - 16px); }
   .bottom-nav-button { min-height: 56px; }
+  .admin-mode .bottom-nav-button { column-gap: 4px; }
+  .admin-mode .bottom-nav-button strong { font-size: .78rem; }
+  .admin-mode .bottom-nav-button small { display: none; }
 }
 
 /* Graphite monochrome theme: bright surfaces with deep gray emphasis. */
