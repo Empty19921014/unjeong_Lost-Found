@@ -35,11 +35,12 @@ import {
   ,updateStudentOwnItem
   ,manageStudentOwnItem
 } from "./backend.js";
+import { filterInternalNotifications, getNotificationSettings, saveNotificationSetting } from "./notifications.js";
+import { setupPwa } from "./pwa.js";
 
 const STORAGE_KEY = "school-lost-and-found-v2";
 const ADMIN_SESSION_KEY = "school-lost-and-found-admin";
 const STUDENT_SESSION_KEY = "school-lost-and-found-student";
-const NOTIFICATION_SETTINGS_KEY = "unjeong-notification-settings";
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
 const seedItems = [
@@ -379,8 +380,8 @@ function renderAdminReturnRequests(requests) {
 }
 
 const requestLabels={requested:"반환 요청",accepted:"요청 수락",chatting:"채팅 중",meeting:"반환 약속",completed:"반환 완료",rejected:"요청 거절",cancelled:"요청 취소"};
-function notificationSettings(){try{return{newItems:true,messages:true,returns:true,...JSON.parse(localStorage.getItem(NOTIFICATION_SETTINGS_KEY)||"{}")}}catch{return{newItems:true,messages:true,returns:true}}}
-function visibleNotifications(){const s=notificationSettings();return state.dashboard.notifications.filter(n=>{const m=n.message||"";if(m.includes("채팅")||m.includes("메시지"))return s.messages;if(m.includes("관심")||m.includes("비슷한"))return s.newItems;return s.returns;});}
+function notificationSettings(){return getNotificationSettings();}
+function visibleNotifications(){return filterInternalNotifications(state.dashboard.notifications);}
 async function refreshPortal(){ if(!state.student)return; state.portal=await loadStudentPortal(state.student.token); }
 function requestCard(r,received=false){return `<article class="request-row"><strong>${escapeHtml(state.items.find(i=>i.id===r.item_id)?.name||"분실물")}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><p>${escapeHtml(r.confirmation||"")}</p><div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&['chatting','meeting'].includes(r.status)?`<button class="primary-button" data-return-action="complete" data-request-id="${r.id}">반환 완료</button>`:""}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}</div></article>`}
 function renderMyPage(){const p=state.portal,pr=p.profile,s=p.stats,n=notificationSettings();$("#my-page-content").innerHTML=`<section class="profile-card"><div class="profile-avatar">${pr.profile_image?`<img src="${escapeHtml(pr.profile_image)}" alt="프로필">`:"👤"}</div><div><h3>${escapeHtml(pr.nickname)}</h3><p>${escapeHtml(pr.bio||"함께 분실물을 찾아주는 운정고 학생")}</p><small>${pr.grade?`${escapeHtml(pr.grade)}학년 ${escapeHtml(pr.class_number||"")}반 · `:""}가입 ${new Intl.DateTimeFormat('ko-KR').format(new Date(pr.created_at))}</small></div><button class="secondary-button" id="edit-profile-button">프로필 편집</button></section><section class="my-shortcuts" aria-label="마이페이지 메뉴"><button type="button" data-my-favorites><span>★</span><strong>내 관심목록</strong></button><button type="button" data-my-conditions><span>⌕</span><strong>관심 조건</strong></button><button type="button" data-my-notifications><span>🔔</span><strong>알림</strong></button><button type="button" data-edit-profile><span>○</span><strong>프로필 수정</strong></button></section><p class="contribution">${s.returns}개의 분실물이 주인에게 돌아가도록 도왔어요.</p><section class="stats-grid"><div><strong>${s.allPosts}</strong><span>전체 게시물</span></div><div><strong>${s.foundPosts}</strong><span>습득 제보</span></div><div><strong>${s.lostPosts}</strong><span>분실 신고</span></div><div><strong>${s.sentRequests}</strong><span>보낸 요청</span></div><div><strong>${s.receivedRequests}</strong><span>받은 요청</span></div><div><strong>${s.returns}</strong><span>반환 성공</span></div><div><strong>${s.favorites}</strong><span>즐겨찾기</span></div><div><strong>${s.conditions}</strong><span>관심 조건</span></div></section><section class="notification-settings"><h3>알림 설정</h3><p>이 기기에서 확인할 알림을 선택하세요.</p><label><span>관심 조건과 비슷한 새 물품</span><input type="checkbox" data-notification-setting="newItems" ${n.newItems?'checked':''}></label><label><span>새 채팅 메시지</span><input type="checkbox" data-notification-setting="messages" ${n.messages?'checked':''}></label><label><span>반환 요청과 상태 변경</span><input type="checkbox" data-notification-setting="returns" ${n.returns?'checked':''}></label></section><div class="activity-grid"><section><h3>내 게시물</h3>${p.myPosts.length?p.myPosts.map(i=>`<article class="request-row"><strong>${escapeHtml(i.name)}</strong><span>${i.postType==='found'?'습득물':'분실 신고'} · ${i.status==='completed'?'반환 완료':'게시 중'}</span>${i.status==='active'?`<div class="detail-actions"><button class="secondary-button" data-owner-edit="${i.id}">수정</button><button class="secondary-button" data-owner-complete="${i.id}">반환 완료</button><button class="danger-button" data-owner-delete="${i.id}">삭제</button></div>`:''}</article>`).join(''):'<p>작성한 게시물이 없습니다.</p>'}</section><section><h3>보낸 반환 요청</h3>${p.sent.length?p.sent.map(r=>requestCard(r)).join(''):'<p>보낸 요청이 없습니다.</p>'}</section><section><h3>받은 반환 요청</h3>${p.received.length?p.received.map(r=>requestCard(r,true)).join(''):'<p>받은 요청이 없습니다.</p>'}</section><section id="my-chat-section"><h3>채팅</h3>${p.chats.length?p.chats.map(c=>`<button class="chat-list-item" data-open-chat="${c.id}" data-chat-name="${escapeHtml(c.itemName)}" data-chat-status="${c.status}"><strong>${escapeHtml(c.itemName)}</strong><span>${escapeHtml(c.lastMessage||'대화를 시작해보세요')} ${c.unread?`<b>${c.unread}</b>`:''}</span></button>`).join(''):'<p>채팅이 없습니다.</p>'}</section></div>`;}
@@ -822,31 +823,7 @@ form.addEventListener("submit", async (event) => {
 
 [formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
 
-let installPrompt;
-window.addEventListener("beforeinstallprompt", (event) => {
-  event.preventDefault();
-  installPrompt = event;
-  $("#install-button").hidden = false;
-});
-$("#install-button").addEventListener("click", async () => {
-  if (!installPrompt) return;
-  installPrompt.prompt();
-  await installPrompt.userChoice;
-  installPrompt = null;
-  $("#install-button").hidden = true;
-});
-if ("serviceWorker" in navigator) {
-  const isLocalPreview = ["localhost", "127.0.0.1"].includes(location.hostname);
-  if (isLocalPreview) {
-    // 개발 중 이전 파일이 남아 화면과 스크립트가 어긋나는 일을 막는다.
-    navigator.serviceWorker.getRegistrations().then((registrations) => {
-      registrations.forEach((registration) => registration.unregister());
-    });
-    if ("caches" in window) caches.keys().then((keys) => keys.forEach((key) => caches.delete(key)));
-  } else {
-    navigator.serviceWorker.register("/service-worker.js");
-  }
-}
+setupPwa({ showToast });
 
 async function initializeApp() {
   try { state.student = JSON.parse(localStorage.getItem(STUDENT_SESSION_KEY) || "null"); } catch { localStorage.removeItem(STUDENT_SESSION_KEY); }
@@ -884,7 +861,7 @@ document.querySelectorAll("[data-board]").forEach((tab) => tab.addEventListener(
   render();
 }));
 
-document.addEventListener("change",(event)=>{const input=event.target.closest("[data-notification-setting]");if(!input)return;const settings=notificationSettings();settings[input.dataset.notificationSetting]=input.checked;localStorage.setItem(NOTIFICATION_SETTINGS_KEY,JSON.stringify(settings));showToast("알림 설정을 저장했어요.");});
+document.addEventListener("change",(event)=>{const input=event.target.closest("[data-notification-setting]");if(!input)return;saveNotificationSetting(input.dataset.notificationSetting,input.checked);showToast("알림 설정을 저장했어요.");});
 
 $("#lost-submit-button").addEventListener("click", () => {
   if (!state.student && !state.isAdmin) {

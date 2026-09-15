@@ -404,3 +404,10 @@ body {
 .my-page-view { background: linear-gradient(180deg, #eff0f1, var(--bg)); }
 .my-shortcuts button, .notification-settings { border-color: #d4d6d9; background: #f6f7f7; }
 .notification-settings label { border-color: #dedfe1; }
+.offline-banner { margin: 0 0 16px; padding: 13px 16px; border: 1px solid #b9bcc1; border-radius: 14px; background: #3d4045; color: #fff; font-size: .875rem; font-weight: 700; }
+.install-card { position: relative; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; margin: 0 0 24px; padding: 16px 18px; border: 1px solid #c7c9cd; border-radius: 16px; background: linear-gradient(135deg, #fff, #eceeef); box-shadow: 0 9px 24px rgba(31,34,39,.08); }
+.install-card[hidden] { display: none; }
+.install-card strong { display: block; font-size: .9375rem; }
+.install-card p { margin: 3px 0 0; color: var(--muted); font-size: .8125rem; }
+.install-card .icon-button { position: static; }
+@media (max-width: 580px) { .install-card { grid-template-columns: 1fr auto; padding: 15px; } .install-card .secondary-button { grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 46px; } .install-card .icon-button { grid-column: 2; grid-row: 1; } }

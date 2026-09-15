@@ -6,7 +6,10 @@
     <meta name="description" content="운정고등학교 교내 분실물을 빠르게 확인하는 모바일 웹앱" />
     <meta name="theme-color" content="#24272c" />
     <title>운정 Lost &amp; Found — 교내 분실물 게시판</title>
-    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="분실물 알림" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=3" />
   </head>
@@ -30,10 +33,16 @@
     </header>
 
     <main>
+      <aside class="offline-banner" id="offline-banner" role="status" hidden>현재 인터넷 연결을 확인할 수 없습니다. 이전에 불러온 정보는 계속 확인할 수 있습니다.</aside>
       <div class="board-tabs" role="tablist" aria-label="게시판 선택">
         <button class="board-tab active" type="button" role="tab" aria-selected="true" data-board="lost"><strong>LOST</strong><span>잃어버린 물건</span></button>
         <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="found"><strong>FOUND</strong><span>습득한 물건</span></button>
       </div>
+      <aside class="install-card" id="install-card" hidden>
+        <div><strong>홈 화면에서 앱처럼 사용하세요</strong><p id="install-guide">설치하면 더 빠르게 분실물을 확인할 수 있어요.</p></div>
+        <button class="secondary-button" id="install-card-button" type="button">앱 설치하기</button>
+        <button class="icon-button" id="install-card-close" type="button" aria-label="설치 안내 닫기">×</button>
+      </aside>
       <section class="intro" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">운정고등학교 분실물 센터</p>
@@ -294,12 +303,14 @@
           <article><span>10</span><div><strong>알림과 알림 설정</strong><p>상단 🔔에서 반환 요청, 새 메시지와 상태 변경을 확인하세요. 마이페이지에서 받고 싶은 알림 종류를 기기별로 선택할 수 있습니다.</p></div></article>
           <article><span>11</span><div><strong>프로필과 개인정보</strong><p>닉네임, 소개와 선택적인 학년·반만 표시합니다. 이름은 게시물에서 가려지며 전화번호·SNS·이메일을 공개하지 않아도 됩니다.</p></div></article>
           <article><span>12</span><div><strong>문의와 안전한 이용</strong><p>문제가 있으면 로그인 후 화면 아래의 문의하기를 이용하세요. 채팅에서는 사용자를 신고·차단할 수 있으며 개인정보 공유는 피해주세요.</p></div></article>
+          <article><span>13</span><div><strong>홈 화면에 앱 설치</strong><p>Android는 ‘앱 설치하기’를 누르고, iPhone·iPad는 공유 버튼에서 ‘홈 화면에 추가’를 선택하세요. 앱스토어 없이 바로 설치할 수 있습니다.</p></div></article>
+          <article><span>14</span><div><strong>오프라인과 업데이트</strong><p>연결이 끊겨도 이전에 열어 본 기본 화면은 확인할 수 있습니다. 등록·요청·채팅은 인터넷 연결 후 이용하고, 새 버전 안내가 뜨면 업데이트를 선택하세요.</p></div></article>
         </div>
         <div class="help-admin"><strong>관리자 안내</strong><p>관리자는 게시물·학생 계정·문의·반환 요청을 확인하고 필요한 경우 게시물을 관리합니다. 반환 확인과 약속은 기본적으로 게시물 작성자와 요청자가 채팅으로 진행합니다.</p></div>
       </section>
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=4"></script>
+    <script type="module" src="/app.js?v=5"></script>
   </body>
 </html>
