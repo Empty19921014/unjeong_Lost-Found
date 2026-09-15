@@ -5,20 +5,23 @@ export function setupPwa({ showToast }) {
   const installButton = document.querySelector("#install-button");
   const installCard = document.querySelector("#install-card");
   const installCardButton = document.querySelector("#install-card-button");
+  const installCardClose = document.querySelector("#install-card-close");
   const installGuide = document.querySelector("#install-guide");
   const offlineBanner = document.querySelector("#offline-banner");
   let installPrompt = null;
   let refreshing = false;
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const dismissed = sessionStorage.getItem(INSTALL_DISMISSED_KEY) === "true";
+  const hasStudentSession = () => Boolean(localStorage.getItem("school-lost-and-found-student"));
 
   function updateConnectivity() {
     offlineBanner.hidden = navigator.onLine;
     document.documentElement.classList.toggle("is-offline", !navigator.onLine);
   }
   function showInstallChoice() {
-    if (standalone || dismissed) return;
+    const loggedIn = hasStudentSession();
+    installCardClose.hidden = !loggedIn;
+    if (standalone || (loggedIn && sessionStorage.getItem(INSTALL_DISMISSED_KEY) === "true")) return;
     installCard.hidden = false;
     if (isiOS && !installPrompt) {
       installGuide.textContent = "공유 버튼 → 홈 화면에 추가를 선택하면 앱처럼 사용할 수 있습니다.";
@@ -42,11 +45,19 @@ export function setupPwa({ showToast }) {
   window.addEventListener("appinstalled", () => { installPrompt = null; installButton.hidden = true; installCard.hidden = true; showToast("앱 설치가 완료됐어요."); });
   installButton.addEventListener("click", requestInstall);
   installCardButton.addEventListener("click", requestInstall);
-  document.querySelector("#install-card-close").addEventListener("click", () => { installCard.hidden = true; sessionStorage.setItem(INSTALL_DISMISSED_KEY, "true"); });
+  installCardClose.addEventListener("click", () => {
+    if (!hasStudentSession()) return;
+    installCard.hidden = true;
+    sessionStorage.setItem(INSTALL_DISMISSED_KEY, "true");
+  });
+  window.addEventListener("unjeong:student-session", () => {
+    sessionStorage.removeItem(INSTALL_DISMISSED_KEY);
+    showInstallChoice();
+  });
   window.addEventListener("online", updateConnectivity);
   window.addEventListener("offline", updateConnectivity);
   updateConnectivity();
-  if (isiOS) showInstallChoice();
+  if (isiOS || !hasStudentSession()) showInstallChoice();
 
   const offlineForms = new Set(["item-form", "return-request-form", "condition-form", "profile-form", "chat-form", "claim-form", "cancel-claim-form", "inquiry-form", "student-login-form", "login-form"]);
   document.addEventListener("submit", (event) => {

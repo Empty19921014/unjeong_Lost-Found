@@ -342,6 +342,7 @@ function renderStudentAccounts(accounts) {
 function saveStudentSession(student) {
   state.student = student;
   localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(student));
+  window.dispatchEvent(new Event("unjeong:student-session"));
   studentLoginDialog.close();
   render();
 }
@@ -537,6 +538,7 @@ $("#student-access-button").addEventListener("click", async () => {
     state.student = null;
     state.dashboard = { favorites: [], favoriteIds: [], conditions: [], notifications: [] };
     localStorage.removeItem(STUDENT_SESSION_KEY);
+    window.dispatchEvent(new Event("unjeong:student-session"));
     render();
     showToast("로그아웃했어요.");
     return;
