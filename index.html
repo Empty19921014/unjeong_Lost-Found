@@ -100,7 +100,7 @@
     <button id="favorites-button" type="button" hidden>내 관심목록</button>
 
     <nav class="bottom-nav" aria-label="개인 메뉴 네비게이션">
-      <button class="bottom-nav-button" id="chat-nav-button" type="button" aria-selected="false"><span aria-hidden="true">◌</span><strong>채팅</strong><small>내 대화</small></button>
+      <button class="bottom-nav-button" id="chat-nav-button" type="button" aria-selected="false"><span class="paper-plane-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 3 9.8 14.2M21 3l-7.1 18-4.1-6.8L3 10.1 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>채팅</strong><small>내 대화</small></button>
       <button class="bottom-nav-button active" id="home-nav-button" type="button" aria-selected="true"><span aria-hidden="true">⌂</span><strong>홈</strong><small>분실물</small></button>
       <button class="bottom-nav-button" id="my-page-button" type="button" aria-selected="false"><span aria-hidden="true">○</span><strong>마이페이지</strong><small>내 활동</small></button>
       <button class="bottom-nav-button" id="admin-page-button" type="button" aria-selected="false" hidden><span aria-hidden="true">◇</span><strong>관리자</strong><small>관리 도구</small></button>
@@ -291,6 +291,12 @@
 
     <section id="my-page-dialog" class="my-page-view" hidden aria-label="마이페이지">
       <div class="my-page-surface"><div class="modal-header"><div><p class="eyebrow">MY PAGE</p><h2>마이페이지</h2></div><button class="icon-button" type="button" data-close-my-page aria-label="닫기">×</button></div><div id="my-page-content"></div></div>
+    </section>
+    <section id="chat-page" class="my-page-view chat-page-view" hidden aria-label="채팅">
+      <div class="my-page-surface chat-inbox-surface">
+        <div class="chat-inbox-header"><div><p class="eyebrow">MESSAGES</p><h2>채팅</h2><p>반환 요청이 승인되면 안전한 1:1 대화가 시작됩니다.</p></div><button class="icon-button" type="button" data-close-chat-page aria-label="닫기">×</button></div>
+        <div id="chat-inbox-list" class="chat-inbox-list"></div>
+      </div>
     </section>
     <section id="admin-page" class="my-page-view" hidden aria-label="관리자 페이지">
       <div class="my-page-surface admin-page-surface">

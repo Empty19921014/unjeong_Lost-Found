@@ -335,11 +335,34 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
 .admin-mode .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bottom-nav-button { min-width: 0; min-height: 58px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center; column-gap: 7px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); white-space: nowrap; writing-mode: horizontal-tb; }
 .bottom-nav-button > span { grid-row: 1 / 3; align-self: center; font-size: 1.15rem; }
+.bottom-nav-button .paper-plane-icon { width: 23px; height: 23px; display: grid; place-items: center; }
+.paper-plane-icon svg { width: 100%; height: 100%; }
 .bottom-nav-button strong { font-size: .875rem; line-height: 1.2; }
 .bottom-nav-button small { font-size: .75rem; line-height: 1.2; }
 .bottom-nav-button.active { background: linear-gradient(135deg,#e7f1fb,#e8f5f2); color: #315f8e; }
 .my-page-view { position: fixed; z-index: 12; inset: 72px 0 0; overflow-y: auto; padding: 26px max(24px, calc((100vw - 900px) / 2)) 110px; background: var(--bg); }
 .my-page-surface { padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: white; box-shadow: var(--shadow); }
+.chat-inbox-surface { width: min(720px, 100%); margin: 0 auto; min-height: min(720px, calc(100vh - 130px)); }
+.chat-inbox-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.chat-inbox-header h2 { margin: 0; font-size: 1.75rem; }
+.chat-inbox-header p:not(.eyebrow) { margin: 7px 0 0; color: var(--muted); font-size: .875rem; }
+.chat-inbox-list { display: grid; margin-top: 8px; }
+.chat-thread { width: 100%; min-width: 0; display: grid; grid-template-columns: 48px minmax(0,1fr) auto; align-items: center; gap: 13px; padding: 15px 10px; border: 0; border-bottom: 1px solid #e5e6e8; background: transparent; color: var(--text); text-align: left; }
+.chat-thread:hover { background: #f5f6f7; }
+.chat-thread-avatar { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg,#373a3f,#676b72); color: #fff; font-weight: 800; }
+.chat-thread-copy { min-width: 0; display: grid; gap: 4px; }
+.chat-thread-copy strong, .chat-thread-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-thread-copy span { color: var(--muted); font-size: .875rem; }
+.chat-thread-meta { display: grid; justify-items: end; gap: 7px; color: var(--muted); font-size: .75rem; }
+.chat-thread-meta b { min-width: 21px; height: 21px; display: grid; place-items: center; padding: 0 6px; border-radius: 999px; background: #3d4045; color: #fff; font-size: .7rem; }
+.chat-inbox-empty { padding: 72px 20px; text-align: center; color: var(--muted); }
+.chat-inbox-empty .paper-plane-icon { width: 44px; height: 44px; display: block; margin: 0 auto 14px; color: #777b81; }
+#my-chat-section { display: none; }
+.chat-panel { display: flex; flex-direction: column; height: min(760px, calc(100vh - 28px)); }
+.chat-panel .chat-messages { flex: 1; min-height: 260px; max-height: none; margin-top: 10px; }
+.chat-panel .contact-form { margin-top: 12px; }
+.chat-panel .contact-form input { min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 12px 16px; background: #f4f5f6; }
+.chat-panel .contact-form button { border-radius: 999px; }
 .my-shortcuts { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 18px 0; }
 .my-shortcuts button { min-height: 76px; display: grid; place-items: center; align-content: center; gap: 5px; border: 1px solid #d8e3ed; border-radius: 15px; background: #f8fbfd; color: var(--text); }
 .my-shortcuts button span { font-size: 1.25rem; }
@@ -372,6 +395,10 @@ body { padding-bottom: 94px; }
   .refresh-button { width: 42px; min-width: 42px; }
   .my-page-view { top: 64px; padding: 16px 14px 104px; }
   .my-page-surface { padding: 18px 14px; border-radius: 18px; }
+  .chat-inbox-surface { min-height: calc(100vh - 104px); }
+  .chat-thread { padding-inline: 4px; }
+  #chat-dialog { width: 100%; max-width: none; max-height: 100dvh; margin: 0; }
+  #chat-dialog .chat-panel { height: 100dvh; border-radius: 0; padding: 18px 14px calc(18px + env(safe-area-inset-bottom)); }
   .my-shortcuts { grid-template-columns: 1fr 1fr; }
   .admin-actions-grid { grid-template-columns: 1fr 1fr; }
   .bottom-nav { bottom: max(8px, env(safe-area-inset-bottom)); width: calc(100% - 16px); }

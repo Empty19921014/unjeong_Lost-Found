@@ -94,7 +94,7 @@ const favoritesDialog = $("#favorites-dialog");
 const conditionsDialog = $("#conditions-dialog");
 const notificationsDialog = $("#notifications-dialog");
 const returnRequestsDialog = $("#return-requests-dialog");
-const myPageDialog = $("#my-page-dialog"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const chatDialog=$("#chat-dialog");
+const myPageDialog = $("#my-page-dialog"); const chatPage=$("#chat-page"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const chatDialog=$("#chat-dialog");
 const passwordResetDialog=$("#password-reset-dialog"); const adminChatsDialog=$("#admin-chats-dialog"); const adminChatDetailDialog=$("#admin-chat-detail-dialog");
 const helpDialog = $("#help-dialog");
 const form = $("#item-form");
@@ -448,6 +448,11 @@ function requestCard(r,received=false){return `<article class="request-row"><str
 function renderMyPage(){const p=state.portal,pr=p.profile,s=p.stats,n=notificationSettings();$("#my-page-content").innerHTML=`<section class="profile-card"><div class="profile-avatar">${pr.profile_image?`<img src="${escapeHtml(pr.profile_image)}" alt="프로필">`:"👤"}</div><div><h3>${escapeHtml(pr.nickname)}</h3><p>${escapeHtml(pr.bio||"함께 분실물을 찾아주는 운정고 학생")}</p><small>${pr.grade?`${escapeHtml(pr.grade)}학년 ${escapeHtml(pr.class_number||"")}반 · `:""}가입 ${new Intl.DateTimeFormat('ko-KR').format(new Date(pr.created_at))}</small></div><button class="secondary-button" id="edit-profile-button">프로필 편집</button></section><section class="my-shortcuts" aria-label="마이페이지 메뉴"><button type="button" data-my-favorites><span>★</span><strong>내 관심목록</strong></button><button type="button" data-my-conditions><span>⌕</span><strong>관심 조건</strong></button><button type="button" data-my-notifications><span>🔔</span><strong>알림</strong></button><button type="button" data-edit-profile><span>○</span><strong>프로필 수정</strong></button></section><p class="contribution">${s.returns}개의 분실물이 주인에게 돌아가도록 도왔어요.</p><section class="stats-grid"><div><strong>${s.allPosts}</strong><span>전체 게시물</span></div><div><strong>${s.foundPosts}</strong><span>습득 제보</span></div><div><strong>${s.lostPosts}</strong><span>분실 신고</span></div><div><strong>${s.sentRequests}</strong><span>보낸 요청</span></div><div><strong>${s.receivedRequests}</strong><span>받은 요청</span></div><div><strong>${s.returns}</strong><span>반환 성공</span></div><div><strong>${s.favorites}</strong><span>즐겨찾기</span></div><div><strong>${s.conditions}</strong><span>관심 조건</span></div></section><section class="notification-settings"><h3>알림 설정</h3><p>이 기기에서 확인할 알림을 선택하세요.</p><label><span>관심 조건과 비슷한 새 물품</span><input type="checkbox" data-notification-setting="newItems" ${n.newItems?'checked':''}></label><label><span>새 채팅 메시지</span><input type="checkbox" data-notification-setting="messages" ${n.messages?'checked':''}></label><label><span>반환 요청과 상태 변경</span><input type="checkbox" data-notification-setting="returns" ${n.returns?'checked':''}></label></section><div class="activity-grid"><section><h3>내 게시물</h3>${p.myPosts.length?p.myPosts.map(i=>`<article class="request-row"><strong>${escapeHtml(i.name)}</strong><span>${i.postType==='found'?'습득물':'분실 신고'} · ${i.status==='completed'?'반환 완료':'게시 중'}</span>${i.status==='active'?`<div class="detail-actions"><button class="secondary-button" data-owner-edit="${i.id}">수정</button><button class="secondary-button" data-owner-complete="${i.id}">반환 완료</button><button class="danger-button" data-owner-delete="${i.id}">삭제</button></div>`:''}</article>`).join(''):'<p>작성한 게시물이 없습니다.</p>'}</section><section><h3>보낸 반환 요청</h3>${p.sent.length?p.sent.map(r=>requestCard(r)).join(''):'<p>보낸 요청이 없습니다.</p>'}</section><section><h3>받은 반환 요청</h3>${p.received.length?p.received.map(r=>requestCard(r,true)).join(''):'<p>받은 요청이 없습니다.</p>'}</section><section id="my-chat-section"><h3>채팅</h3>${p.chats.length?p.chats.map(c=>`<button class="chat-list-item" data-open-chat="${c.id}" data-chat-name="${escapeHtml(c.itemName)}" data-chat-status="${c.status}"><strong>${escapeHtml(c.itemName)}</strong><span>${escapeHtml(c.lastMessage||'대화를 시작해보세요')} ${c.unread?`<b>${c.unread}</b>`:''}</span></button>`).join(''):'<p>채팅이 없습니다.</p>'}</section></div>`;}
 async function openChat(id,name,status='active'){const messages=await loadChatMessages(state.student.token,id);const item=state.items.find(i=>i.id===state.portal?.chats?.find(c=>c.id===id)?.itemId);$("#chat-title").textContent=name;$("#chat-item-context").innerHTML=item?`<button type="button" data-chat-item="${item.id}"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span></button>`:'';const chatForm=$("#chat-form");chatForm.elements.chatId.value=id;chatForm.hidden=status==='closed';$("#chat-closed-note").hidden=status!=='closed';$("#chat-messages").innerHTML=messages.length?messages.map(m=>`<div class="chat-message ${m.mine?'mine':''} ${m.sentAsAdmin?'admin-message':''}">${m.sentAsAdmin?'<strong>관리자</strong>':''}<p>${escapeHtml(m.message)}</p><time>${new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(m.createdAt))}</time></div>`).join(''):'<p class="claims-empty">아직 메시지가 없습니다.</p>';if(!chatDialog.open)chatDialog.showModal();$("#chat-messages").scrollTop=$("#chat-messages").scrollHeight;}
 
+function renderChatInbox(){
+  const chats=state.portal?.chats||[];
+  $("#chat-inbox-list").innerHTML=chats.length?chats.map((chat)=>`<button class="chat-thread" type="button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}"><span class="chat-thread-avatar">${escapeHtml((chat.itemName||"?").trim().slice(0,1))}</span><span class="chat-thread-copy"><strong>${escapeHtml(chat.itemName)}</strong><span>${escapeHtml(chat.lastMessage||"대화를 시작해보세요")}</span></span><span class="chat-thread-meta"><span>${chat.status==='closed'?'종료됨':'1:1 대화'}</span>${chat.unread?`<b>${chat.unread}</b>`:''}</span></button>`).join(''):`<div class="chat-inbox-empty"><span class="paper-plane-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 3 9.8 14.2M21 3l-7.1 18-4.1-6.8L3 10.1 21 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>아직 대화가 없습니다.</strong><p>반환 요청이 승인되면 이곳에 채팅방이 표시됩니다.</p></div>`;
+}
+
 function findDuplicate(values) {
   const targetDate = values.foundDate ? new Date(`${values.foundDate}T00:00:00`).getTime() : null;
   return state.items.find((item) => item.id !== values.itemId && item.category === values.category &&
@@ -539,7 +544,7 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-conditions]")) conditionsDialog.close();
   if (event.target.closest("[data-close-notifications]")) notificationsDialog.close();
   if (event.target.closest("[data-close-return-requests]")) returnRequestsDialog.close();
-  if(event.target.closest("[data-close-my-page]")){myPageDialog.hidden=true;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id==="home-nav-button"));document.querySelector(`[data-board="${state.board}"]`)?.classList.add("active");}if(event.target.closest("[data-close-profile]"))profileDialog.close();if(event.target.closest("[data-close-chat]"))chatDialog.close();
+  if(event.target.closest("[data-close-my-page]")){myPageDialog.hidden=true;selectBottomNav("home-nav-button");document.querySelector(`[data-board="${state.board}"]`)?.classList.add("active");}if(event.target.closest("[data-close-chat-page]")){chatPage.hidden=true;selectBottomNav("home-nav-button");}if(event.target.closest("[data-close-profile]"))profileDialog.close();if(event.target.closest("[data-close-chat]"))chatDialog.close();
   if (event.target.closest("[data-close-help]")) helpDialog.close();
   if (event.target.closest("[data-close-detail]")) detailDialog.close();
   if (itemCard && !favorite) openDetail(itemCard.dataset.itemId);
@@ -681,11 +686,13 @@ $("#return-requests-list").addEventListener("change", async (event) => {
   try { await updateReturnRequestStatus(select.dataset.requestStatus,select.value,studentAdminToken()); renderAdminReturnRequests(await loadAdminReturnRequests(studentAdminToken())); await refreshFromServer(); showToast("반환 요청 상태를 변경했어요."); } catch(error) { showToast(error.message); }
 });
 
-async function openStudentPage(focusChats=false){if(!requireStudent(focusChats?"채팅을 보려면 로그인해 주세요.":"마이페이지를 보려면 로그인해 주세요."))return;try{await refreshPortal();renderMyPage();adminPage.hidden=true;myPageDialog.hidden=false;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id===(focusChats?"chat-nav-button":"my-page-button")));if(focusChats)requestAnimationFrame(()=>$("#my-chat-section")?.scrollIntoView({behavior:"smooth",block:"start"}));else myPageDialog.scrollTop=0;}catch(error){showToast(error.message);}}
-$("#my-page-button").addEventListener("click",()=>openStudentPage(false));
-$("#chat-nav-button").addEventListener("click",()=>openStudentPage(true));
-$("#home-nav-button").addEventListener("click",()=>{myPageDialog.hidden=true;adminPage.hidden=true;document.querySelectorAll(".bottom-nav-button").forEach(button=>{const active=button.id==="home-nav-button";button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});window.scrollTo({top:0,behavior:"smooth"});});
-$("#admin-page-button").addEventListener("click",()=>{if(!state.isAdmin)return;myPageDialog.hidden=true;adminPage.hidden=false;adminPage.scrollTop=0;document.querySelectorAll(".bottom-nav-button").forEach(button=>{const active=button.id==="admin-page-button";button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});});
+function selectBottomNav(id){document.querySelectorAll(".bottom-nav-button").forEach((button)=>{const active=button.id===id;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});}
+async function openStudentPage(){if(!requireStudent("마이페이지를 보려면 로그인해 주세요."))return;try{await refreshPortal();renderMyPage();chatPage.hidden=true;adminPage.hidden=true;myPageDialog.hidden=false;myPageDialog.scrollTop=0;selectBottomNav("my-page-button");}catch(error){showToast(error.message);}}
+async function openChatPage(){if(!requireStudent("채팅을 보려면 로그인해 주세요."))return;try{await refreshPortal();renderChatInbox();myPageDialog.hidden=true;adminPage.hidden=true;chatPage.hidden=false;chatPage.scrollTop=0;selectBottomNav("chat-nav-button");}catch(error){showToast(error.message);}}
+$("#my-page-button").addEventListener("click",openStudentPage);
+$("#chat-nav-button").addEventListener("click",openChatPage);
+$("#home-nav-button").addEventListener("click",()=>{myPageDialog.hidden=true;chatPage.hidden=true;adminPage.hidden=true;selectBottomNav("home-nav-button");window.scrollTo({top:0,behavior:"smooth"});});
+$("#admin-page-button").addEventListener("click",()=>{if(!state.isAdmin)return;myPageDialog.hidden=true;chatPage.hidden=true;adminPage.hidden=false;adminPage.scrollTop=0;selectBottomNav("admin-page-button");});
 $("#profile-form").addEventListener("submit",async event=>{event.preventDefault();try{await updateStudentProfile(state.student.token,Object.fromEntries(new FormData(event.currentTarget)));await refreshPortal();renderMyPage();profileDialog.close();showToast("프로필을 저장했어요.");}catch(error){showToast(error.message);}});
 $("#chat-form").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;try{await sendChatMessage(state.student.token,f.elements.chatId.value,f.elements.message.value);const id=f.elements.chatId.value,name=$("#chat-title").textContent;f.elements.message.value="";await openChat(id,name);}catch(error){showToast(error.message);}});
 $("#report-chat-button").addEventListener("click",async()=>{const reason=prompt("신고 사유를 입력해 주세요. 신고 시 상대방도 차단됩니다.");if(!reason)return;try{await reportChat(state.student.token,$("#chat-form").elements.chatId.value,reason,true);chatDialog.close();showToast("신고하고 사용자를 차단했어요.");}catch(error){showToast(error.message);}});
@@ -837,6 +844,10 @@ $("#refresh-button").addEventListener("click", async () => {
         if (!myPageDialog.hidden) {
           await refreshPortal();
           renderMyPage();
+        }
+        if (!chatPage.hidden) {
+          await refreshPortal();
+          renderChatInbox();
         }
       }
     }
@@ -1033,6 +1044,7 @@ setInterval(async () => {
 
 document.querySelectorAll("[data-board]").forEach((tab) => tab.addEventListener("click", () => {
   myPageDialog.hidden=true;
+  chatPage.hidden=true;
   adminPage.hidden=true;
   state.board = tab.dataset.board;
   document.querySelectorAll("[data-board]").forEach((button) => {
