@@ -18,6 +18,7 @@ import {
   ,createStudentAccount
   ,signInStudent
   ,signOutStudent
+  ,refreshStudentSession
   ,loadAdminStudentAccounts
   ,updateStudentAccountStatus
   ,resetStudentPassword
@@ -366,6 +367,20 @@ function saveStudentSession(student) {
   render();
 }
 
+function clearStudentSession() {
+  state.student = null;
+  state.dashboard = { favorites: [], favoriteIds: [], conditions: [], notifications: [] };
+  state.portal = null;
+  localStorage.removeItem(STUDENT_SESSION_KEY);
+  myPageDialog.hidden = true;
+  window.dispatchEvent(new Event("unjeong:student-session"));
+  render();
+}
+
+function isExpiredStudentSession(error) {
+  return /로그인이 만료|세션.*만료/i.test(error?.message || "");
+}
+
 async function refreshStudentDashboard() {
   if (!state.student || !serverEnabled) return;
   state.dashboard = await loadStudentDashboard(state.student.token);
@@ -561,11 +576,7 @@ $("#student-access-button").addEventListener("click", async () => {
   if (state.student) {
     if (!confirm(`${state.student.studentId} ${state.student.studentName} 계정에서 로그아웃할까요?`)) return;
     try { if (serverEnabled) await signOutStudent(state.student.token); } catch { /* 로컬 세션은 항상 정리 */ }
-    state.student = null;
-    state.dashboard = { favorites: [], favoriteIds: [], conditions: [], notifications: [] };
-    localStorage.removeItem(STUDENT_SESSION_KEY);
-    window.dispatchEvent(new Event("unjeong:student-session"));
-    render();
+    clearStudentSession();
     showToast("로그아웃했어요.");
     return;
   }
@@ -875,6 +886,13 @@ form.addEventListener("submit", async (event) => {
 
 setupPwa({ showToast });
 
+window.addEventListener("unjeong:student-session-expired", () => {
+  if (!state.student) return;
+  clearStudentSession();
+  $("#student-login-error").textContent = "로그인이 만료됐어요. 다시 로그인해 주세요.";
+  if (!studentLoginDialog.open) studentLoginDialog.showModal();
+});
+
 async function initializeApp() {
   try { state.student = JSON.parse(localStorage.getItem(STUDENT_SESSION_KEY) || "null"); } catch { localStorage.removeItem(STUDENT_SESSION_KEY); }
   $("#password-hint").textContent = "등록된 관리자 비밀번호를 입력하세요.";
@@ -882,7 +900,21 @@ async function initializeApp() {
     if (serverEnabled) {
       state.items = await loadServerItems();
       state.isAdmin = Boolean(await getAdminSession());
-      if (state.student) await refreshStudentDashboard();
+      if (state.student) {
+        try {
+          const sessionActive = await refreshStudentSession(state.student.token);
+          if (!sessionActive) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+          await refreshStudentDashboard();
+        } catch (error) {
+          if (isExpiredStudentSession(error)) {
+            clearStudentSession();
+            $("#student-login-error").textContent = "로그인이 만료됐어요. 다시 로그인해 주세요.";
+            if (!studentLoginDialog.open) studentLoginDialog.showModal();
+          } else {
+            showToast(`학생 정보를 불러오지 못했어요: ${error.message}`);
+          }
+        }
+      }
       subscribeToItems(async () => {
         try { await refreshFromServer(); } catch { /* 다음 새로고침에서 다시 시도 */ }
       });
@@ -897,6 +929,14 @@ async function initializeApp() {
 }
 
 initializeApp();
+
+setInterval(async () => {
+  if (!serverEnabled || !state.student || !navigator.onLine) return;
+  try {
+    const sessionActive = await refreshStudentSession(state.student.token);
+    if (!sessionActive) window.dispatchEvent(new Event("unjeong:student-session-expired"));
+  } catch { /* 다음 앱 실행 또는 주기에서 다시 확인 */ }
+}, 6 * 60 * 60 * 1000);
 
 document.querySelectorAll("[data-board]").forEach((tab) => tab.addEventListener("click", () => {
   myPageDialog.hidden=true;

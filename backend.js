@@ -63,7 +63,15 @@ async function sha256(value) {
 }
 
 function throwIfError(error) {
-  if (error) throw new Error(error.message || "서버 요청에 실패했습니다.");
+  if (!error) return;
+  const message = error.message || "서버 요청에 실패했습니다.";
+  if (typeof window !== "undefined" && /로그인이 만료|세션.*만료/i.test(message)) {
+    window.dispatchEvent(new CustomEvent("unjeong:student-session-expired", { detail: { message } }));
+  }
+  if (/failed to fetch|networkerror|load failed/i.test(message)) {
+    throw new Error("서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.");
+  }
+  throw new Error(message);
 }
 
 export async function loadServerItems() {
@@ -187,6 +195,13 @@ export async function signOutStudent(sessionToken) {
   if (!sessionToken) return;
   const { error } = await supabase.rpc("student_sign_out", { p_session_token: sessionToken });
   throwIfError(error);
+}
+
+export async function refreshStudentSession(sessionToken) {
+  if (!sessionToken) return false;
+  const { data, error } = await supabase.rpc("student_refresh_session", { p_session_token: sessionToken });
+  throwIfError(error);
+  return Boolean(data);
 }
 
 export async function submitInquiry(message, sessionToken) {
