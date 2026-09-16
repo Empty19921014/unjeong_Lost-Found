@@ -321,6 +321,9 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
 .top-actions { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .top-actions::-webkit-scrollbar { display: none; }
 .notification-button { position: relative; width: 46px; min-width: 46px; padding: 0; display: grid; place-items: center; font-size: 1.05rem; }
+.refresh-button { width: 46px; min-width: 46px; padding: 0; display: grid; place-items: center; font-size: 1.35rem; }
+.refresh-button.refreshing span { animation: refresh-spin .7s linear infinite; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
 .notification-button b { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border: 2px solid white; border-radius: 999px; background: #d84b4b; color: white; font-size: .6875rem; line-height: 1; }
 .bottom-nav { position: fixed; z-index: 15; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); width: min(560px, calc(100% - 24px)); transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 7px; border: 1px solid rgba(189,204,219,.9); border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 12px 36px rgba(30,55,82,.2); backdrop-filter: blur(16px); }
 .admin-mode .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -360,6 +363,7 @@ body { padding-bottom: 94px; }
   .top-actions { gap: 6px; }
   .nav-button { min-height: 42px; padding: 8px 10px; font-size: .8125rem; }
   .notification-button { width: 42px; min-width: 42px; }
+  .refresh-button { width: 42px; min-width: 42px; }
   .my-page-view { top: 64px; padding: 16px 14px 104px; }
   .my-page-surface { padding: 18px 14px; border-radius: 18px; }
   .my-shortcuts { grid-template-columns: 1fr 1fr; }

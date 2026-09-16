@@ -785,6 +785,43 @@ $("#inquiry-form").addEventListener("submit", async (event) => {
 
 $("#help-button").addEventListener("click", () => helpDialog.showModal());
 
+$("#refresh-button").addEventListener("click", async () => {
+  const button = $("#refresh-button");
+  if (button.disabled) return;
+  button.disabled = true;
+  button.classList.add("refreshing");
+  try {
+    const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (registration) {
+      await registration.update();
+      if (registration.waiting) {
+        registration.waiting.postMessage({ type: "SKIP_WAITING" });
+        return;
+      }
+    }
+    if (serverEnabled) {
+      await refreshFromServer();
+      state.isAdmin = Boolean(await getAdminSession());
+      if (state.student) {
+        const sessionActive = await refreshStudentSession(state.student.token);
+        if (!sessionActive) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+        await refreshStudentDashboard();
+        if (!myPageDialog.hidden) {
+          await refreshPortal();
+          renderMyPage();
+        }
+      }
+    }
+    render();
+    showToast("최신 정보로 새로고침했어요.");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.classList.remove("refreshing");
+  }
+});
+
 $("#category-filters").addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
