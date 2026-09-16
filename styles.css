@@ -128,12 +128,13 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .modal-header h2 { margin: 0; font-size: 25px; letter-spacing: -.035em; }
 .icon-button { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 23px; color: #5c6169; }
 .privacy-note { border-radius: 12px; padding: 11px 13px; margin: 20px 0; background: var(--soft); color: #60656c; font-size: 13px; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
-.form-grid label { display: grid; gap: 8px; color: #4f545b; font-size: 13px; font-weight: 700; }
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 17px; }
+.form-grid label { min-width: 0; display: grid; gap: 8px; color: #4f545b; font-size: 13px; font-weight: 700; }
 .form-grid [hidden] { display: none !important; }
 .form-grid .wide { grid-column: 1 / -1; }
 .photo-field { display: grid; gap: 8px; color: #4f545b; font-size: 13px; font-weight: 700; }
 .form-grid input, .form-grid select, .form-grid textarea { width: 100%; border: 1px solid var(--line); border-radius: 11px; background: #fafafa; color: var(--text); padding: 12px; outline: 0; font-size: 14px; }
+.form-grid input[type="date"] { min-width: 0; max-width: 100%; }
 .form-grid textarea { resize: vertical; }
 .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: #8d9299; box-shadow: 0 0 0 3px #edeef0; }
 .date-unknown-field, .place-unknown-field { align-content: end; }

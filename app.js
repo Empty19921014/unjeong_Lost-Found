@@ -907,7 +907,19 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   if (!serverEnabled && !state.isAdmin && !isLostReport) return;
+  const requiredChecks = [
+    [form.elements.name, "물건 종류를 입력해 주세요."],
+    [form.elements.feature, "물건의 특징을 입력해 주세요."],
+    [form.elements.foundPlace, isLostReport ? "분실 의심 장소를 입력하거나 장소 미상을 선택해 주세요." : "발견 장소를 입력해 주세요.", isLostReport && form.elements.placeUnknown.checked],
+    [form.elements.foundDate, `${isLostReport ? "분실" : "발견"} 날짜를 입력하거나 날짜 미상을 선택해 주세요.`, form.elements.dateUnknown.checked],
+    [form.elements.returnLocation, "돌려줄 위치 또는 넣어둔 위치를 입력해 주세요.", isLostReport]
+  ];
+  const missing = requiredChecks.find(([input,, skipped]) => !skipped && !input.value.trim());
+  if (missing) { showToast(missing[1]); missing[0].focus(); return; }
   const values = Object.fromEntries(new FormData(form));
+  const submitButton = $("#form-submit-button");
+  submitButton.disabled = true;
+  submitButton.textContent = values.itemId ? "저장 중…" : "등록 중…";
   try {
     const existingItem = values.itemId ? state.items.find((item) => item.id === values.itemId) : null;
     const selectedPhoto = await fileToDataUrl(form.elements.photoFile.files[0]);
@@ -949,6 +961,7 @@ form.addEventListener("submit", async (event) => {
     render();
     showToast(values.itemId ? "수정 내용을 저장했어요." : "분실물을 등록했어요.");
   } catch (error) { showToast(error.message); }
+  finally { submitButton.disabled = false; submitButton.textContent = values.itemId ? "수정 내용 저장" : "등록하기"; }
 });
 
 [formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
