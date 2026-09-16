@@ -943,11 +943,19 @@ form.addEventListener("submit", async (event) => {
     const duplicate = findDuplicate({ ...values, foundPlace: itemData.foundPlace, foundDate: itemData.foundDate });
     if (duplicate && !confirm(`비슷한 게시물 “${duplicate.name}”이 이미 있어요. 그래도 저장할까요?`)) return;
     if (serverEnabled) {
+      let createdId = null;
       if (values.itemId && state.student?.isAdmin && state.isAdmin) await updateStudentAdminItem(state.student.token, itemData);
       else if (values.itemId && state.student) await updateStudentOwnItem(state.student.token, itemData);
-      else if (state.student) await saveStudentItem(itemData, state.student.token);
+      else if (state.student) createdId = await saveStudentItem(itemData, state.student.token);
       else await saveServerItem(itemData, values.privateAnswer?.trim() || "", Boolean(values.itemId));
-      await refreshFromServer();
+      if (createdId) itemData.id = createdId;
+      try {
+        await refreshFromServer();
+      } catch {
+        const index = state.items.findIndex((item) => item.id === itemData.id);
+        if (index >= 0) state.items[index] = { ...state.items[index], ...itemData };
+        else state.items.unshift({ ...itemData, status: "active" });
+      }
     } else if (values.itemId) {
       const index = state.items.findIndex((item) => item.id === values.itemId);
       if (index !== -1) state.items[index] = { ...state.items[index], ...itemData, privateAnswer: values.privateAnswer?.trim() || state.items[index].privateAnswer || "" };

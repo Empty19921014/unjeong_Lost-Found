@@ -123,17 +123,15 @@ export async function saveLostReport(item) {
 }
 
 export async function saveStudentItem(item, sessionToken) {
-  return withNetworkRetry(async () => {
-    const { data, error } = await supabase.rpc("student_create_item", {
-      p_session_token: sessionToken, p_name: item.name, p_category: item.category,
-      p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature,
-      p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null,
-      p_post_type: item.postType, p_reporter_anonymous: Boolean(item.reporterAnonymous),
-      p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null
-    });
-    throwIfError(error);
-    return data;
+  const { data, error } = await supabase.rpc("student_create_item", {
+    p_session_token: sessionToken, p_name: item.name, p_category: item.category,
+    p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature,
+    p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null,
+    p_post_type: item.postType, p_reporter_anonymous: Boolean(item.reporterAnonymous),
+    p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null
   });
+  throwIfError(error);
+  return data;
 }
 
 export async function signOutAdmin() {
