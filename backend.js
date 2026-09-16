@@ -74,11 +74,24 @@ function throwIfError(error) {
   throw new Error(message);
 }
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const isNetworkFailure = (error) => /failed to fetch|networkerror|load failed|서버에 연결하지 못했어요/i.test(error?.message || "");
+async function withNetworkRetry(task) {
+  try { return await task(); }
+  catch (error) {
+    if (!isNetworkFailure(error)) throw error;
+    await wait(900);
+    return task();
+  }
+}
+
 export async function loadServerItems() {
   if (!serverEnabled) return null;
-  const { data, error } = await supabase.from("lost_items_public").select("*").order("created_at", { ascending: false });
-  throwIfError(error);
-  return data.map(toItem);
+  return withNetworkRetry(async () => {
+    const { data, error } = await supabase.from("lost_items_public").select("*").order("created_at", { ascending: false });
+    throwIfError(error);
+    return data.map(toItem);
+  });
 }
 
 export async function getAdminSession() {
@@ -110,15 +123,17 @@ export async function saveLostReport(item) {
 }
 
 export async function saveStudentItem(item, sessionToken) {
-  const { data, error } = await supabase.rpc("student_create_item", {
-    p_session_token: sessionToken, p_name: item.name, p_category: item.category,
-    p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature,
-    p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null,
-    p_post_type: item.postType, p_reporter_anonymous: Boolean(item.reporterAnonymous),
-    p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null
+  return withNetworkRetry(async () => {
+    const { data, error } = await supabase.rpc("student_create_item", {
+      p_session_token: sessionToken, p_name: item.name, p_category: item.category,
+      p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature,
+      p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null,
+      p_post_type: item.postType, p_reporter_anonymous: Boolean(item.reporterAnonymous),
+      p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null
+    });
+    throwIfError(error);
+    return data;
   });
-  throwIfError(error);
-  return data;
 }
 
 export async function signOutAdmin() {
@@ -130,8 +145,10 @@ export async function uploadItemPhoto(dataUrl, itemId, studentSessionToken = nul
   const blob = await fetch(dataUrl).then((response) => response.blob());
   const ownerFolder = studentSessionToken ? await sha256(studentSessionToken) : "admin";
   const path = `${ownerFolder}/${itemId}/${crypto.randomUUID()}.jpg`;
-  const { error } = await supabase.storage.from("lost-item-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
-  throwIfError(error);
+  await withNetworkRetry(async () => {
+    const { error } = await supabase.storage.from("lost-item-photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+    if (error && !/already exists|duplicate/i.test(error.message || "")) throwIfError(error);
+  });
   return supabase.storage.from("lost-item-photos").getPublicUrl(path).data.publicUrl;
 }
 

@@ -150,10 +150,8 @@
           <label class="handoff-field" hidden><span>돌려줄 위치 / 넣어둔 위치 *</span><input name="returnLocation" maxlength="100" placeholder="예: 2층 교무실 앞 분실물함" /></label>
           <label><span>물건 종류 *</span><input name="name" required maxlength="30" placeholder="예: 검정색 무선 이어폰" /></label>
           <label><span>카테고리 *</span><select name="category" required><option value="전자기기">전자기기</option><option value="학용품">학용품</option><option value="의류">의류</option><option value="카드">카드</option><option value="기타">기타</option></select></label>
-          <label><span id="place-label">발견 장소 *</span><input name="foundPlace" required maxlength="40" placeholder="예: 2층 도서관 앞" /></label>
-          <label class="place-unknown-field" hidden><span><input name="placeUnknown" type="checkbox" /> 장소 미상</span></label>
-          <label class="date-field"><span id="date-label">발견 날짜 *</span><input name="foundDate" type="date" required /></label>
-          <label class="date-unknown-field"><span><input name="dateUnknown" type="checkbox" /> 날짜 미상</span></label>
+          <div class="field-with-option place-field-group"><label><span id="place-label">발견 장소 *</span><input name="foundPlace" required maxlength="40" placeholder="예: 2층 도서관 앞" /></label><label class="inline-unknown-field place-unknown-field" hidden><input name="placeUnknown" type="checkbox" /><span>장소 미상</span></label></div>
+          <div class="field-with-option date-field-group"><label class="date-field"><span id="date-label">발견 날짜 *</span><input name="foundDate" type="date" required /></label><label class="inline-unknown-field date-unknown-field"><input name="dateUnknown" type="checkbox" /><span>날짜 미상</span></label></div>
           <label class="wide"><span>특징 *</span><textarea name="feature" required maxlength="120" rows="3" placeholder="색상, 무늬 등 주인이 알아볼 수 있는 특징"></textarea></label>
           <label class="wide found-only"><span>본인 확인 질문</span><input name="privateQuestion" maxlength="80" placeholder="예: 케이스 안쪽 스티커 색깔은? (선택)" /></label>
           <label class="wide found-only"><span>확인 정답</span><input name="privateAnswer" maxlength="40" placeholder="정답은 학생 화면에 공개되지 않아요" /></label>

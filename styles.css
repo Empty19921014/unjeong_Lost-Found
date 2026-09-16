@@ -134,12 +134,14 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .form-grid .wide { grid-column: 1 / -1; }
 .photo-field { display: grid; gap: 8px; color: #4f545b; font-size: 13px; font-weight: 700; }
 .form-grid input, .form-grid select, .form-grid textarea { width: 100%; border: 1px solid var(--line); border-radius: 11px; background: #fafafa; color: var(--text); padding: 12px; outline: 0; font-size: 14px; }
+.form-grid input, .form-grid select { min-height: 48px; }
 .form-grid input[type="date"] { min-width: 0; max-width: 100%; }
 .form-grid textarea { resize: vertical; }
 .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: #8d9299; box-shadow: 0 0 0 3px #edeef0; }
-.date-unknown-field, .place-unknown-field { align-content: end; }
-.date-unknown-field span, .place-unknown-field span { min-height: 43px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: #fafafa; }
-.date-unknown-field input, .place-unknown-field input { width: auto !important; margin: 0; accent-color: #4d78a8; }
+.field-with-option { min-width: 0; display: grid; align-content: start; gap: 8px; }
+.field-with-option > label:first-child { min-width: 0; }
+.form-grid .inline-unknown-field { display: flex; align-items: center; width: fit-content; min-height: 32px; gap: 8px; padding: 2px 4px; color: var(--muted); font-size: .875rem; font-weight: 700; cursor: pointer; }
+.form-grid .inline-unknown-field input { width: 20px !important; min-height: 20px; margin: 0; padding: 0; accent-color: #4d78a8; }
 .upload-zone { min-height: 132px; border: 1px dashed #b9bdc3; border-radius: 14px; background: #f7f8f9; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 5px !important; padding: 18px; text-align: center; transition: border-color .18s ease, background .18s ease; }
 .upload-zone:hover, .upload-zone.dragging { border-color: var(--accent); background: var(--accent-soft); }
 .upload-zone input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
