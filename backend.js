@@ -154,7 +154,11 @@ export async function saveServerItem(item, privateAnswer, isUpdate = false) {
   }
 }
 
-export async function deleteServerItem(item) {
+export async function deleteServerItem(item, studentAdminToken = null) {
+  if (studentAdminToken) {
+    await rpc("student_admin_action", { p_session_token: studentAdminToken, p_action: "delete-item", p_target: item.id, p_value: null });
+    return;
+  }
   const { error } = await supabase.from("lost_items").delete().eq("id", item.id);
   throwIfError(error);
   if (item.photoUrl?.includes("/lost-item-photos/")) {
@@ -173,7 +177,8 @@ export async function cancelServerClaim(itemId, studentId, studentName) {
   throwIfError(error);
 }
 
-export async function loadAdminClaims() {
+export async function loadAdminClaims(studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "claims" });
   const { data, error } = await supabase.from("claim_requests").select("item_id, student_id, student_name, created_at, expires_at").gt("expires_at", new Date().toISOString()).order("created_at");
   throwIfError(error);
   return data;
@@ -198,10 +203,10 @@ export async function signOutStudent(sessionToken) {
 }
 
 export async function refreshStudentSession(sessionToken) {
-  if (!sessionToken) return false;
+  if (!sessionToken) return null;
   const { data, error } = await supabase.rpc("student_refresh_session", { p_session_token: sessionToken });
   throwIfError(error);
-  return Boolean(data);
+  return data || null;
 }
 
 export async function submitInquiry(message, sessionToken) {
@@ -209,29 +214,34 @@ export async function submitInquiry(message, sessionToken) {
   throwIfError(error);
 }
 
-export async function loadAdminInquiries() {
+export async function loadAdminInquiries(studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "inquiries" });
   const { data, error } = await supabase.from("inquiries").select("id, message, student_id, student_name, created_at").order("created_at", { ascending: false });
   throwIfError(error);
   return data;
 }
 
-export async function loadAdminStudentAccounts() {
+export async function loadAdminStudentAccounts(studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "accounts" });
   const { data, error } = await supabase.from("student_accounts").select("student_id, student_name, account_status, created_at").order("created_at", { ascending: false });
   throwIfError(error);
   return data;
 }
 
-export async function updateStudentAccountStatus(studentId, accountStatus) {
+export async function updateStudentAccountStatus(studentId, accountStatus, studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_action", { p_session_token: studentAdminToken, p_action: "account-status", p_target: studentId, p_value: accountStatus });
   const { error } = await supabase.from("student_accounts").update({ account_status: accountStatus }).eq("student_id", studentId);
   throwIfError(error);
 }
 
-export async function resetStudentPassword(studentId, newPassword) {
+export async function resetStudentPassword(studentId, newPassword, studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_action", { p_session_token: studentAdminToken, p_action: "reset-password", p_target: studentId, p_value: newPassword });
   const { error } = await supabase.rpc("admin_reset_student_password", { p_student_id: studentId, p_new_password: newPassword });
   throwIfError(error);
 }
 
-export async function loadAdminChats() {
+export async function loadAdminChats(studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "chats" });
   const { data, error } = await supabase.from("chat_rooms")
     .select("id,status,created_at,requester_id,owner_id,lost_items(name),chat_messages(id,sender_id,message,created_at)")
     .order("created_at", { ascending: false });
@@ -269,18 +279,21 @@ export async function deleteInterestCondition(sessionToken, conditionId) {
   throwIfError(error);
 }
 
-export async function loadAdminReturnRequests() {
+export async function loadAdminReturnRequests(studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "returns" });
   const { data, error } = await supabase.from("return_requests").select("id,item_id,student_id,student_name,confirmation,status,created_at,updated_at,lost_items(name)").order("created_at", { ascending: false });
   throwIfError(error);
   return data;
 }
 
-export async function updateReturnRequestStatus(requestId, status) {
+export async function updateReturnRequestStatus(requestId, status, studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_action", { p_session_token: studentAdminToken, p_action: "return-status", p_target: requestId, p_value: status });
   const { error } = await supabase.from("return_requests").update({ status }).eq("id", requestId);
   throwIfError(error);
 }
 
-export async function completeServerItem(itemId) {
+export async function completeServerItem(itemId, studentAdminToken = null) {
+  if (studentAdminToken) return rpc("student_admin_action", { p_session_token: studentAdminToken, p_action: "complete-item", p_target: itemId, p_value: null });
   const { error } = await supabase.from("lost_items").update({ item_status: "completed", completed_at: new Date().toISOString() }).eq("id", itemId);
   throwIfError(error);
 }
@@ -290,6 +303,8 @@ export const loadStudentPortal = (token) => rpc("student_portal", { p_session_to
 export const returnRequestAction = (token, requestId, action) => rpc("student_return_action", { p_session_token: token, p_request_id: requestId, p_action: action });
 export const loadChatMessages = (token, chatId) => rpc("student_chat_messages", { p_session_token: token, p_chat_id: chatId });
 export const sendChatMessage = (token, chatId, message) => rpc("student_send_message", { p_session_token: token, p_chat_id: chatId, p_message: message });
+export const sendAdminChatMessage = (token, chatId, message) => rpc("student_admin_send_message", { p_session_token: token, p_chat_id: chatId, p_message: message });
+export const updateStudentAdminItem = (token, item) => rpc("student_admin_update_item", { p_session_token: token, p_item_id: item.id, p_name: item.name, p_category: item.category, p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature, p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null, p_post_type: item.postType, p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null });
 export const updateStudentProfile = (token, profile) => rpc("student_profile_update", { p_session_token: token, p_nickname: profile.nickname, p_profile_image: profile.profileImage || null, p_bio: profile.bio || null, p_grade: profile.grade || null, p_class_number: profile.classNumber || null });
 export const reportChat = (token, chatId, reason, block = true) => rpc("student_report_chat", { p_session_token: token, p_chat_id: chatId, p_message_id: null, p_reason: reason, p_block: block });
 export const updateStudentOwnItem = (token, item) => rpc("student_update_own_item", { p_session_token: token, p_item_id: item.id, p_name: item.name, p_category: item.category, p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature, p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null, p_reporter_anonymous: item.reporterAnonymous, p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null });

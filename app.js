@@ -35,6 +35,8 @@ import {
   ,returnRequestAction
   ,loadChatMessages
   ,sendChatMessage
+  ,sendAdminChatMessage
+  ,updateStudentAdminItem
   ,updateStudentProfile
   ,reportChat
   ,updateStudentOwnItem
@@ -69,6 +71,7 @@ const state = {
   query: "",
   board: "lost",
   isAdmin: false,
+  authAdmin: false,
   student: null,
   dashboard: { favorites: [], favoriteIds: [], conditions: [], notifications: [] }, portal: null
 };
@@ -166,6 +169,7 @@ function updatePlaceOptions() {
 }
 
 function updateAdminUi() {
+  state.isAdmin = state.authAdmin || Boolean(state.student?.isAdmin);
   $("#admin-badge").hidden = !state.isAdmin;
   $("#admin-access-button").textContent = state.isAdmin ? "관리 중" : "관리자";
   $("#admin-page-button").hidden = !state.isAdmin;
@@ -176,6 +180,8 @@ function updateAdminUi() {
   document.querySelectorAll("[data-open-form]").forEach((button) => { button.hidden = !state.isAdmin; });
   $("#claims-count").textContent = state.items.filter((item) => item.claim).length;
 }
+
+const studentAdminToken = () => state.student?.isAdmin ? state.student.token : null;
 
 function render() {
   if (!serverEnabled) expireClaims();
@@ -335,10 +341,9 @@ function renderStudentAccounts(accounts) {
   $("#student-accounts-list").innerHTML = accounts.length ? accounts.map((account) => `
     <div class="claim-row">
       <strong>${escapeHtml(account.student_id)}</strong>
-      <span>${escapeHtml(account.student_name)} · ${account.account_status === "approved" ? "승인됨" : account.account_status === "rejected" ? "이용 제한" : "승인 대기"}</span>
+      <span>${escapeHtml(account.student_name)} · ${account.is_student_admin ? "학생 관리자" : account.account_status === "approved" ? "이용 중" : "이용 제한"}</span>
       ${account.account_status === "pending" ? `<button class="primary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인</button>` : ""}
-      <button class="secondary-button" type="button" data-reset-password="${escapeHtml(account.student_id)}" data-student-name="${escapeHtml(account.student_name)}">비밀번호 초기화</button>
-      ${account.account_status !== "rejected" ? `<button class="danger-button" type="button" data-student-status="rejected" data-student-id="${escapeHtml(account.student_id)}">제한</button>` : `<button class="secondary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인 복구</button>`}
+      ${account.is_student_admin ? "" : `<button class="secondary-button" type="button" data-reset-password="${escapeHtml(account.student_id)}" data-student-name="${escapeHtml(account.student_name)}">비밀번호 초기화</button>${account.account_status !== "rejected" ? `<button class="danger-button" type="button" data-student-status="rejected" data-student-id="${escapeHtml(account.student_id)}">제한</button>` : `<button class="secondary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">이용 복구</button>`}`}
     </div>`).join("") : '<div class="claims-empty">가입한 학생 계정이 없습니다.</div>';
 }
 
@@ -353,9 +358,10 @@ function renderAdminChats(rooms) {
 }
 
 function openAdminChat(room) {
+  $("#admin-chat-form").elements.chatId.value = room.id;
   $("#admin-chat-title").textContent = room.lost_items?.name || "채팅 내용";
   $("#admin-chat-messages").innerHTML = room.chat_messages.length ? room.chat_messages.map((message) => `
-    <div class="chat-message"><strong>${escapeHtml(message.sender_id)}</strong><p>${escapeHtml(message.message)}</p><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "short" }).format(new Date(message.created_at))}</time></div>`).join("") : '<p class="claims-empty">아직 메시지가 없습니다.</p>';
+    <div class="chat-message"><strong>${message.sent_as_admin ? "관리자" : escapeHtml(message.sender_id)}</strong><p>${escapeHtml(message.message)}</p><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "short" }).format(new Date(message.created_at))}</time></div>`).join("") : '<p class="claims-empty">아직 메시지가 없습니다.</p>';
   adminChatDetailDialog.showModal();
 }
 
@@ -371,6 +377,7 @@ function clearStudentSession() {
   state.student = null;
   state.dashboard = { favorites: [], favoriteIds: [], conditions: [], notifications: [] };
   state.portal = null;
+  state.isAdmin = state.authAdmin;
   localStorage.removeItem(STUDENT_SESSION_KEY);
   myPageDialog.hidden = true;
   window.dispatchEvent(new Event("unjeong:student-session"));
@@ -420,7 +427,7 @@ function visibleNotifications(){return filterInternalNotifications(state.dashboa
 async function refreshPortal(){ if(!state.student)return; state.portal=await loadStudentPortal(state.student.token); }
 function requestCard(r,received=false){return `<article class="request-row"><strong>${escapeHtml(state.items.find(i=>i.id===r.item_id)?.name||"분실물")}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><p>${escapeHtml(r.confirmation||"")}</p><div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&['chatting','meeting'].includes(r.status)?`<button class="primary-button" data-return-action="complete" data-request-id="${r.id}">반환 완료</button>`:""}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}</div></article>`}
 function renderMyPage(){const p=state.portal,pr=p.profile,s=p.stats,n=notificationSettings();$("#my-page-content").innerHTML=`<section class="profile-card"><div class="profile-avatar">${pr.profile_image?`<img src="${escapeHtml(pr.profile_image)}" alt="프로필">`:"👤"}</div><div><h3>${escapeHtml(pr.nickname)}</h3><p>${escapeHtml(pr.bio||"함께 분실물을 찾아주는 운정고 학생")}</p><small>${pr.grade?`${escapeHtml(pr.grade)}학년 ${escapeHtml(pr.class_number||"")}반 · `:""}가입 ${new Intl.DateTimeFormat('ko-KR').format(new Date(pr.created_at))}</small></div><button class="secondary-button" id="edit-profile-button">프로필 편집</button></section><section class="my-shortcuts" aria-label="마이페이지 메뉴"><button type="button" data-my-favorites><span>★</span><strong>내 관심목록</strong></button><button type="button" data-my-conditions><span>⌕</span><strong>관심 조건</strong></button><button type="button" data-my-notifications><span>🔔</span><strong>알림</strong></button><button type="button" data-edit-profile><span>○</span><strong>프로필 수정</strong></button></section><p class="contribution">${s.returns}개의 분실물이 주인에게 돌아가도록 도왔어요.</p><section class="stats-grid"><div><strong>${s.allPosts}</strong><span>전체 게시물</span></div><div><strong>${s.foundPosts}</strong><span>습득 제보</span></div><div><strong>${s.lostPosts}</strong><span>분실 신고</span></div><div><strong>${s.sentRequests}</strong><span>보낸 요청</span></div><div><strong>${s.receivedRequests}</strong><span>받은 요청</span></div><div><strong>${s.returns}</strong><span>반환 성공</span></div><div><strong>${s.favorites}</strong><span>즐겨찾기</span></div><div><strong>${s.conditions}</strong><span>관심 조건</span></div></section><section class="notification-settings"><h3>알림 설정</h3><p>이 기기에서 확인할 알림을 선택하세요.</p><label><span>관심 조건과 비슷한 새 물품</span><input type="checkbox" data-notification-setting="newItems" ${n.newItems?'checked':''}></label><label><span>새 채팅 메시지</span><input type="checkbox" data-notification-setting="messages" ${n.messages?'checked':''}></label><label><span>반환 요청과 상태 변경</span><input type="checkbox" data-notification-setting="returns" ${n.returns?'checked':''}></label></section><div class="activity-grid"><section><h3>내 게시물</h3>${p.myPosts.length?p.myPosts.map(i=>`<article class="request-row"><strong>${escapeHtml(i.name)}</strong><span>${i.postType==='found'?'습득물':'분실 신고'} · ${i.status==='completed'?'반환 완료':'게시 중'}</span>${i.status==='active'?`<div class="detail-actions"><button class="secondary-button" data-owner-edit="${i.id}">수정</button><button class="secondary-button" data-owner-complete="${i.id}">반환 완료</button><button class="danger-button" data-owner-delete="${i.id}">삭제</button></div>`:''}</article>`).join(''):'<p>작성한 게시물이 없습니다.</p>'}</section><section><h3>보낸 반환 요청</h3>${p.sent.length?p.sent.map(r=>requestCard(r)).join(''):'<p>보낸 요청이 없습니다.</p>'}</section><section><h3>받은 반환 요청</h3>${p.received.length?p.received.map(r=>requestCard(r,true)).join(''):'<p>받은 요청이 없습니다.</p>'}</section><section id="my-chat-section"><h3>채팅</h3>${p.chats.length?p.chats.map(c=>`<button class="chat-list-item" data-open-chat="${c.id}" data-chat-name="${escapeHtml(c.itemName)}" data-chat-status="${c.status}"><strong>${escapeHtml(c.itemName)}</strong><span>${escapeHtml(c.lastMessage||'대화를 시작해보세요')} ${c.unread?`<b>${c.unread}</b>`:''}</span></button>`).join(''):'<p>채팅이 없습니다.</p>'}</section></div>`;}
-async function openChat(id,name,status='active'){const messages=await loadChatMessages(state.student.token,id);const item=state.items.find(i=>i.id===state.portal?.chats?.find(c=>c.id===id)?.itemId);$("#chat-title").textContent=name;$("#chat-item-context").innerHTML=item?`<button type="button" data-chat-item="${item.id}"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span></button>`:'';const chatForm=$("#chat-form");chatForm.elements.chatId.value=id;chatForm.hidden=status==='closed';$("#chat-closed-note").hidden=status!=='closed';$("#chat-messages").innerHTML=messages.length?messages.map(m=>`<div class="chat-message ${m.mine?'mine':''}"><p>${escapeHtml(m.message)}</p><time>${new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(m.createdAt))}</time></div>`).join(''):'<p class="claims-empty">아직 메시지가 없습니다.</p>';if(!chatDialog.open)chatDialog.showModal();$("#chat-messages").scrollTop=$("#chat-messages").scrollHeight;}
+async function openChat(id,name,status='active'){const messages=await loadChatMessages(state.student.token,id);const item=state.items.find(i=>i.id===state.portal?.chats?.find(c=>c.id===id)?.itemId);$("#chat-title").textContent=name;$("#chat-item-context").innerHTML=item?`<button type="button" data-chat-item="${item.id}"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span></button>`:'';const chatForm=$("#chat-form");chatForm.elements.chatId.value=id;chatForm.hidden=status==='closed';$("#chat-closed-note").hidden=status!=='closed';$("#chat-messages").innerHTML=messages.length?messages.map(m=>`<div class="chat-message ${m.mine?'mine':''} ${m.sentAsAdmin?'admin-message':''}">${m.sentAsAdmin?'<strong>관리자</strong>':''}<p>${escapeHtml(m.message)}</p><time>${new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(m.createdAt))}</time></div>`).join(''):'<p class="claims-empty">아직 메시지가 없습니다.</p>';if(!chatDialog.open)chatDialog.showModal();$("#chat-messages").scrollTop=$("#chat-messages").scrollHeight;}
 
 function findDuplicate(values) {
   const targetDate = values.foundDate ? new Date(`${values.foundDate}T00:00:00`).getTime() : null;
@@ -461,7 +468,7 @@ async function refreshFromServer() {
 async function removeItem(itemId, message) {
   const item = state.items.find((candidate) => candidate.id === itemId);
   if (serverEnabled) {
-    await deleteServerItem(item);
+    await deleteServerItem(item, studentAdminToken());
     await refreshFromServer();
   } else {
     state.items = state.items.filter((candidate) => candidate.id !== itemId);
@@ -521,7 +528,7 @@ document.addEventListener("click", async (event) => {
   if (edit) openEditForm(edit.dataset.editItem);
   if (remove && state.isAdmin && confirm("이 게시물을 삭제할까요?")) await removeItem(remove.dataset.deleteItem, "게시물을 삭제했어요.");
   if (returned && state.isAdmin && confirm("반환 완료 처리하면 일반 목록에서 숨겨집니다. 계속할까요?")) {
-    if (serverEnabled) { await completeServerItem(returned.dataset.returnItem); await refreshFromServer(); }
+    if (serverEnabled) { await completeServerItem(returned.dataset.returnItem, studentAdminToken()); await refreshFromServer(); }
     else { const item=state.items.find((x)=>x.id===returned.dataset.returnItem); if(item) item.status="completed"; ItemRepository.save(state.items); }
     detailDialog.close(); render(); showToast("반환 완료 처리했어요.");
   }
@@ -597,11 +604,6 @@ async function handleStudentAccess(mode) {
     const student = mode === "signup"
       ? await createStudentAccount(values.studentId.trim(), values.studentName.trim(), values.password)
       : await signInStudent(values.studentId.trim(), values.studentName.trim(), values.password);
-    if (mode === "signup" && student?.pending) {
-      studentLoginDialog.close();
-      showToast("회원가입 신청이 완료됐어요. 관리자 승인 후 로그인할 수 있어요.");
-      return;
-    }
     saveStudentSession(student);
     await refreshStudentDashboard();
     showToast(mode === "signup" ? "회원가입과 로그인이 완료됐어요." : "로그인했어요.");
@@ -613,7 +615,7 @@ $("#student-signup-button").addEventListener("click", async () => { await handle
 
 $("#student-accounts-button").addEventListener("click", async () => {
   try {
-    renderStudentAccounts(serverEnabled ? await loadAdminStudentAccounts() : []);
+    renderStudentAccounts(serverEnabled ? await loadAdminStudentAccounts(studentAdminToken()) : []);
     studentAccountsDialog.showModal();
   } catch (error) { showToast(error.message); }
 });
@@ -622,8 +624,8 @@ $("#student-accounts-list").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-student-status]");
   if (!button) return;
   try {
-    await updateStudentAccountStatus(button.dataset.studentId, button.dataset.studentStatus);
-    renderStudentAccounts(await loadAdminStudentAccounts());
+    await updateStudentAccountStatus(button.dataset.studentId, button.dataset.studentStatus, studentAdminToken());
+    renderStudentAccounts(await loadAdminStudentAccounts(studentAdminToken()));
     showToast(button.dataset.studentStatus === "approved" ? "학생 계정을 승인했어요." : "학생 계정 이용을 제한했어요.");
   } catch (error) { showToast(error.message); }
 });
@@ -652,12 +654,12 @@ $("#condition-form").addEventListener("submit", async (event) => {
 });
 
 $("#return-requests-button").addEventListener("click", async () => {
-  try { renderAdminReturnRequests(await loadAdminReturnRequests()); returnRequestsDialog.showModal(); } catch(error) { showToast(error.message); }
+  try { renderAdminReturnRequests(await loadAdminReturnRequests(studentAdminToken())); returnRequestsDialog.showModal(); } catch(error) { showToast(error.message); }
 });
 
 $("#return-requests-list").addEventListener("change", async (event) => {
   const select=event.target.closest("[data-request-status]"); if(!select) return;
-  try { await updateReturnRequestStatus(select.dataset.requestStatus,select.value); renderAdminReturnRequests(await loadAdminReturnRequests()); await refreshFromServer(); showToast("반환 요청 상태를 변경했어요."); } catch(error) { showToast(error.message); }
+  try { await updateReturnRequestStatus(select.dataset.requestStatus,select.value,studentAdminToken()); renderAdminReturnRequests(await loadAdminReturnRequests(studentAdminToken())); await refreshFromServer(); showToast("반환 요청 상태를 변경했어요."); } catch(error) { showToast(error.message); }
 });
 
 async function openStudentPage(focusChats=false){if(!requireStudent(focusChats?"채팅을 보려면 로그인해 주세요.":"마이페이지를 보려면 로그인해 주세요."))return;try{await refreshPortal();renderMyPage();adminPage.hidden=true;myPageDialog.hidden=false;document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id===(focusChats?"chat-nav-button":"my-page-button")));if(focusChats)requestAnimationFrame(()=>$("#my-chat-section")?.scrollIntoView({behavior:"smooth",block:"start"}));else myPageDialog.scrollTop=0;}catch(error){showToast(error.message);}}
@@ -668,7 +670,8 @@ $("#admin-page-button").addEventListener("click",()=>{if(!state.isAdmin)return;m
 $("#profile-form").addEventListener("submit",async event=>{event.preventDefault();try{await updateStudentProfile(state.student.token,Object.fromEntries(new FormData(event.currentTarget)));await refreshPortal();renderMyPage();profileDialog.close();showToast("프로필을 저장했어요.");}catch(error){showToast(error.message);}});
 $("#chat-form").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;try{await sendChatMessage(state.student.token,f.elements.chatId.value,f.elements.message.value);const id=f.elements.chatId.value,name=$("#chat-title").textContent;f.elements.message.value="";await openChat(id,name);}catch(error){showToast(error.message);}});
 $("#report-chat-button").addEventListener("click",async()=>{const reason=prompt("신고 사유를 입력해 주세요. 신고 시 상대방도 차단됩니다.");if(!reason)return;try{await reportChat(state.student.token,$("#chat-form").elements.chatId.value,reason,true);chatDialog.close();showToast("신고하고 사용자를 차단했어요.");}catch(error){showToast(error.message);}});
-$("#password-reset-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const studentId=form.elements.studentId.value;const password=form.elements.newPassword.value;const confirmation=form.elements.newPasswordConfirm.value;$("#password-reset-error").textContent="";if(password!==confirmation){$("#password-reset-error").textContent="비밀번호가 서로 일치하지 않습니다.";return;}try{await resetStudentPassword(studentId,password);passwordResetDialog.close();showToast("학생 비밀번호를 초기화했어요. 기존 로그인은 모두 종료됩니다.");}catch(error){$("#password-reset-error").textContent=error.message;}});
+$("#password-reset-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const studentId=form.elements.studentId.value;const password=form.elements.newPassword.value;const confirmation=form.elements.newPasswordConfirm.value;$("#password-reset-error").textContent="";if(password!==confirmation){$("#password-reset-error").textContent="비밀번호가 서로 일치하지 않습니다.";return;}try{await resetStudentPassword(studentId,password,studentAdminToken());passwordResetDialog.close();showToast("학생 비밀번호를 초기화했어요. 기존 로그인은 모두 종료됩니다.");}catch(error){$("#password-reset-error").textContent=error.message;}});
+$("#admin-chat-form").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;try{await sendAdminChatMessage(studentAdminToken(),f.elements.chatId.value,f.elements.message.value);f.elements.message.value="";const rooms=await loadAdminChats(studentAdminToken());renderAdminChats(rooms);const room=rooms.find(value=>value.id===f.elements.chatId.value);if(room)openAdminChat(room);showToast("관리자 이름으로 메시지를 보냈어요.");}catch(error){showToast(error.message);}});
 setInterval(async()=>{if(!state.student||!chatDialog.open)return;const id=$("#chat-form").elements.chatId.value;const chat=state.portal?.chats?.find(c=>c.id===id);try{await openChat(id,$("#chat-title").textContent,chat?.status||"active");}catch{/* 다음 갱신 때 다시 시도 */}},4000);
 
 $("#admin-access-button").addEventListener("click", () => {
@@ -683,6 +686,7 @@ $("#login-form").addEventListener("submit", async (event) => {
     if (serverEnabled) {
       await signInAdmin(event.currentTarget.elements.password.value);
     } else throw new Error("서버가 연결된 배포 사이트에서 이용해 주세요.");
+    state.authAdmin = true;
     state.isAdmin = true;
     if (!serverEnabled) sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
     loginDialog.close();
@@ -695,7 +699,8 @@ $("#login-form").addEventListener("submit", async (event) => {
 
 $("#admin-logout-button").addEventListener("click", async () => {
   await signOutAdmin();
-  state.isAdmin = false;
+  state.authAdmin = false;
+  state.isAdmin = Boolean(state.student?.isAdmin);
   adminPage.hidden = true;
   sessionStorage.removeItem(ADMIN_SESSION_KEY);
   render();
@@ -747,20 +752,20 @@ $("#cancel-claim-form").addEventListener("submit", async (event) => {
 
 $("#claims-list-button").addEventListener("click", async () => {
   try {
-    renderClaimsList(serverEnabled ? await loadAdminClaims() : null);
+    renderClaimsList(serverEnabled ? await loadAdminClaims(studentAdminToken()) : null);
     claimsDialog.showModal();
   } catch (error) { showToast(error.message); }
 });
 
 $("#inquiries-list-button").addEventListener("click", async () => {
   try {
-    const inquiries = serverEnabled ? await loadAdminInquiries() : JSON.parse(localStorage.getItem("school-inquiries") || "[]");
+    const inquiries = serverEnabled ? await loadAdminInquiries(studentAdminToken()) : JSON.parse(localStorage.getItem("school-inquiries") || "[]");
     renderInquiriesList(inquiries);
     inquiriesDialog.showModal();
   } catch (error) { showToast(error.message); }
 });
 
-$("#admin-chats-button").addEventListener("click",async()=>{try{renderAdminChats(await loadAdminChats());adminChatsDialog.showModal();}catch(error){showToast(error.message);}});
+$("#admin-chats-button").addEventListener("click",async()=>{try{renderAdminChats(await loadAdminChats(studentAdminToken()));adminChatsDialog.showModal();}catch(error){showToast(error.message);}});
 
 $("#inquiry-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -801,10 +806,12 @@ $("#refresh-button").addEventListener("click", async () => {
     }
     if (serverEnabled) {
       await refreshFromServer();
-      state.isAdmin = Boolean(await getAdminSession());
+      state.authAdmin = Boolean(await getAdminSession());
       if (state.student) {
-        const sessionActive = await refreshStudentSession(state.student.token);
-        if (!sessionActive) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+        const sessionInfo = await refreshStudentSession(state.student.token);
+        if (!sessionInfo) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+        state.student = { ...state.student, ...sessionInfo };
+        localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(state.student));
         await refreshStudentDashboard();
         if (!myPageDialog.hidden) {
           await refreshPortal();
@@ -902,7 +909,9 @@ form.addEventListener("submit", async (event) => {
       await saveStudentItem(itemData, state.student.token);
       await refreshFromServer();
     } else if (serverEnabled) {
-      await saveServerItem(itemData, values.privateAnswer.trim(), Boolean(values.itemId));
+      if (state.student?.isAdmin && values.itemId) await updateStudentAdminItem(state.student.token, itemData);
+      else if (state.student?.isAdmin) await saveStudentItem(itemData, state.student.token);
+      else await saveServerItem(itemData, values.privateAnswer.trim(), Boolean(values.itemId));
       await refreshFromServer();
     } else if (values.itemId) {
       const index = state.items.findIndex((item) => item.id === values.itemId);
@@ -936,11 +945,13 @@ async function initializeApp() {
   try {
     if (serverEnabled) {
       state.items = await loadServerItems();
-      state.isAdmin = Boolean(await getAdminSession());
+      state.authAdmin = Boolean(await getAdminSession());
       if (state.student) {
         try {
-          const sessionActive = await refreshStudentSession(state.student.token);
-          if (!sessionActive) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+          const sessionInfo = await refreshStudentSession(state.student.token);
+          if (!sessionInfo) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+          state.student = { ...state.student, ...sessionInfo };
+          localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(state.student));
           await refreshStudentDashboard();
         } catch (error) {
           if (isExpiredStudentSession(error)) {
@@ -956,7 +967,7 @@ async function initializeApp() {
         try { await refreshFromServer(); } catch { /* 다음 새로고침에서 다시 시도 */ }
       });
     } else {
-      state.isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+      state.authAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
       setInterval(() => { expireClaims(); render(); }, 60000);
     }
   } catch (error) {
@@ -970,8 +981,9 @@ initializeApp();
 setInterval(async () => {
   if (!serverEnabled || !state.student || !navigator.onLine) return;
   try {
-    const sessionActive = await refreshStudentSession(state.student.token);
-    if (!sessionActive) window.dispatchEvent(new Event("unjeong:student-session-expired"));
+    const sessionInfo = await refreshStudentSession(state.student.token);
+    if (!sessionInfo) window.dispatchEvent(new Event("unjeong:student-session-expired"));
+    else { state.student = { ...state.student, ...sessionInfo }; localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(state.student)); render(); }
   } catch { /* 다음 앱 실행 또는 주기에서 다시 확인 */ }
 }, 6 * 60 * 60 * 1000);
 

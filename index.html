@@ -252,7 +252,7 @@
     </dialog>
 
     <dialog id="admin-chat-detail-dialog" class="modal">
-      <section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">관리자 열람</p><h2 id="admin-chat-title">채팅 내용</h2></div><button class="icon-button" type="button" data-close-admin-chat-detail aria-label="닫기">×</button></div><div class="chat-messages admin-chat-messages" id="admin-chat-messages"></div></section>
+      <section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">관리자 채팅</p><h2 id="admin-chat-title">채팅 내용</h2></div><button class="icon-button" type="button" data-close-admin-chat-detail aria-label="닫기">×</button></div><div class="chat-messages admin-chat-messages" id="admin-chat-messages"></div><form class="chat-compose" id="admin-chat-form"><input name="chatId" type="hidden"><label><span class="sr-only">관리자 메시지</span><input name="message" maxlength="500" required placeholder="관리자 이름으로 메시지 보내기"></label><button class="primary-button" type="submit">전송</button></form></section>
     </dialog>
 
     <dialog id="return-request-dialog" class="modal small-modal">
