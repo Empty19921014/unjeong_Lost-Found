@@ -72,6 +72,7 @@ const state = {
   board: "lost",
   isAdmin: false,
   authAdmin: false,
+  studentAdminEnabled: true,
   student: null,
   dashboard: { favorites: [], favoriteIds: [], conditions: [], notifications: [] }, portal: null
 };
@@ -169,7 +170,7 @@ function updatePlaceOptions() {
 }
 
 function updateAdminUi() {
-  state.isAdmin = state.authAdmin || Boolean(state.student?.isAdmin);
+  state.isAdmin = state.authAdmin || Boolean(state.student?.isAdmin && state.studentAdminEnabled);
   $("#admin-badge").hidden = !state.isAdmin;
   $("#admin-access-button").textContent = state.isAdmin ? "관리 중" : "관리자";
   $("#admin-page-button").hidden = !state.isAdmin;
@@ -196,7 +197,7 @@ function render() {
         <span class="category">${escapeHtml(item.category)}</span>${isRecent(item) ? '<span class="new-badge">NEW</span>' : ""}${item.claim ? '<span class="claim-badge">찾으러 가는 중</span>' : ""}${item.reporterMasked ? `<span class="reporter-badge">${escapeHtml(item.reporterMasked)}</span>` : ""}${item.postType === "found" && item.handoffType ? `<span class="handoff-badge">${item.handoffType === "box" ? "분실물함" : "직접 보관"}</span>` : ""}
         <h3 class="card-title">${escapeHtml(item.name)}</h3>
         <dl class="meta">
-          <dt>${state.board === "lost" ? "분실 장소" : "발견 장소"}</dt><dd>${escapeHtml(item.foundPlace)}</dd>
+          <dt>${state.board === "lost" ? "분실 의심 장소" : "발견 장소"}</dt><dd>${escapeHtml(item.foundPlace)}</dd>
           <dt>${state.board === "lost" ? "분실 날짜" : "발견 날짜"}</dt><dd>${formatDate(item.foundDate)}</dd>
           ${state.board === "found" ? `<dt>보관 장소</dt><dd>${escapeHtml(item.storagePlace)}</dd>` : ""}
         </dl>
@@ -230,7 +231,7 @@ function openDetail(itemId) {
       <button class="icon-button" type="button" data-close-detail aria-label="닫기">×</button>
     </div>
     <div class="detail-meta">
-      <div><span>${item.postType === "lost" ? "분실 장소" : "발견 장소"}</span><strong>${escapeHtml(item.foundPlace)}</strong></div>
+      <div><span>${item.postType === "lost" ? "분실 의심 장소" : "발견 장소"}</span><strong>${escapeHtml(item.foundPlace)}</strong></div>
       <div><span>${item.postType === "lost" ? "분실 날짜" : "발견 날짜"}</span><strong>${formatDate(item.foundDate)}</strong></div>
       ${item.postType === "found" ? `<div><span>보관 장소</span><strong>${escapeHtml(item.storagePlace)}</strong></div>` : ""}
       <div class="wide"><span>물건 특징</span><strong>${escapeHtml(item.feature)}</strong></div>
@@ -258,7 +259,12 @@ function resetFormForCreate(postType = "found") {
   const isLost = postType === "lost";
   $("#form-title").textContent = isLost ? "잃어버린 물건 등록" : "습득한 물건 등록";
   $("#form-privacy-note").textContent = state.isAdmin ? "관리자 권한으로 게시물을 등록합니다." : `${state.student.studentId} ${state.student.studentName} 계정으로 등록합니다.`;
-  $("#place-label").textContent = isLost ? "분실 장소 *" : "발견 장소 *";
+  form.elements.placeUnknown.checked = false;
+  form.elements.foundPlace.disabled = false;
+  form.elements.foundPlace.required = true;
+  form.elements.foundPlace.placeholder = isLost ? "예: 체육관 또는 2층 복도" : "예: 2층 도서관 앞";
+  $("#place-label").textContent = isLost ? "분실 의심 장소 *" : "발견 장소 *";
+  $(".place-unknown-field").hidden = !isLost;
   $("#date-label").textContent = isLost ? "분실 날짜 *" : "발견 날짜 *";
   document.querySelectorAll(".reporter-field").forEach((field) => { field.hidden = false; });
   document.querySelectorAll(".handoff-field").forEach((field) => { field.hidden = isLost; });
@@ -274,9 +280,20 @@ function openEditForm(itemId, studentOwned = false) {
   form.reset();
   ["name", "category", "foundPlace", "foundDate", "feature", "storagePlace", "privateQuestion", "privateAnswer"].forEach((key) => { form.elements[key].value = item[key] || ""; });
   form.elements.dateUnknown.checked = !item.foundDate;
+  form.elements.placeUnknown.checked = item.postType === "lost" && item.foundPlace === "장소 미상";
+  form.elements.foundPlace.disabled = form.elements.placeUnknown.checked;
+  form.elements.foundPlace.required = !form.elements.placeUnknown.checked;
   form.elements.foundDate.disabled = !item.foundDate;
   form.elements.foundDate.required = Boolean(item.foundDate);
   form.elements.itemId.value = item.id;
+  form.elements.postType.value = item.postType || "found";
+  const isLost = item.postType === "lost";
+  $("#place-label").textContent = isLost ? "분실 의심 장소 *" : "발견 장소 *";
+  $(".place-unknown-field").hidden = !isLost;
+  document.querySelectorAll(".handoff-field").forEach((field) => { field.hidden = isLost; });
+  form.elements.returnLocation.required = !isLost;
+  document.querySelectorAll(".found-only").forEach((field) => { field.hidden = isLost || !state.isAdmin; });
+  form.elements.storagePlace.required = !isLost && state.isAdmin;
   form.elements.existingPhoto.value = item.photoUrl || "";
   form.elements.privateAnswer.placeholder = item.privateQuestion ? "기존 정답을 유지하려면 비워두세요" : "정답은 학생 화면에 공개되지 않아요";
   if (item.photoUrl) showPhotoPreview(item.photoUrl);
@@ -367,6 +384,7 @@ function openAdminChat(room) {
 
 function saveStudentSession(student) {
   state.student = student;
+  state.studentAdminEnabled = true;
   localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(student));
   window.dispatchEvent(new Event("unjeong:student-session"));
   studentLoginDialog.close();
@@ -377,6 +395,7 @@ function clearStudentSession() {
   state.student = null;
   state.dashboard = { favorites: [], favoriteIds: [], conditions: [], notifications: [] };
   state.portal = null;
+  state.studentAdminEnabled = false;
   state.isAdmin = state.authAdmin;
   localStorage.removeItem(STUDENT_SESSION_KEY);
   myPageDialog.hidden = true;
@@ -676,6 +695,7 @@ setInterval(async()=>{if(!state.student||!chatDialog.open)return;const id=$("#ch
 
 $("#admin-access-button").addEventListener("click", () => {
   if (state.isAdmin) $("#admin-page-button").click();
+  else if (state.student?.isAdmin) { state.studentAdminEnabled = true; render(); showToast("관리자 모드로 전환했어요."); }
   else { $("#login-error").textContent = ""; $("#login-form").reset(); loginDialog.showModal(); }
 });
 
@@ -698,9 +718,10 @@ $("#login-form").addEventListener("submit", async (event) => {
 });
 
 $("#admin-logout-button").addEventListener("click", async () => {
-  await signOutAdmin();
+  if (state.authAdmin) await signOutAdmin();
   state.authAdmin = false;
-  state.isAdmin = Boolean(state.student?.isAdmin);
+  state.studentAdminEnabled = false;
+  state.isAdmin = false;
   adminPage.hidden = true;
   sessionStorage.removeItem(ADMIN_SESSION_KEY);
   render();
@@ -869,6 +890,13 @@ form.elements.dateUnknown.addEventListener("change", () => {
   else if (!form.elements.foundDate.value) form.elements.foundDate.value = new Date().toISOString().slice(0, 10);
 });
 
+form.elements.placeUnknown.addEventListener("change", () => {
+  const unknown = form.elements.placeUnknown.checked;
+  form.elements.foundPlace.disabled = unknown;
+  form.elements.foundPlace.required = !unknown;
+  if (unknown) form.elements.foundPlace.value = "";
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const isLostReport = form.elements.postType.value === "lost";
@@ -889,9 +917,9 @@ form.addEventListener("submit", async (event) => {
     const photoUrl = serverEnabled && selectedPhoto ? await uploadItemPhoto(selectedPhoto, photoFolder, state.student?.token || null) : selectedPhoto || values.existingPhoto || "";
     const itemData = {
       id: itemId,
-      name: values.name, category: values.category, foundPlace: values.foundPlace,
+      name: values.name, category: values.category, foundPlace: values.placeUnknown === "on" ? "장소 미상" : values.foundPlace,
       foundDate: values.dateUnknown === "on" ? null : values.foundDate, feature: values.feature, storagePlace: isLostReport ? "" : values.storagePlace,
-      privateQuestion: values.privateQuestion.trim(),
+      privateQuestion: values.privateQuestion?.trim() || "",
       postType: isLostReport ? "lost" : "found",
       reporterStudentId: existingItem?.reporterStudentId || state.student?.studentId || null,
       reporterName: existingItem?.reporterName || state.student?.studentName || null,
@@ -900,24 +928,19 @@ form.addEventListener("submit", async (event) => {
       photoUrl,
       createdAt: values.itemId ? state.items.find((item) => item.id === values.itemId)?.createdAt : new Date().toISOString()
     };
-    const duplicate = findDuplicate({ ...values, foundDate: itemData.foundDate });
+    const duplicate = findDuplicate({ ...values, foundPlace: itemData.foundPlace, foundDate: itemData.foundDate });
     if (duplicate && !confirm(`비슷한 게시물 “${duplicate.name}”이 이미 있어요. 그래도 저장할까요?`)) return;
-    if (serverEnabled && values.itemId && !state.isAdmin) {
-      await updateStudentOwnItem(state.student.token, itemData);
-      await refreshFromServer();
-    } else if (serverEnabled && (isLostReport || !state.isAdmin)) {
-      await saveStudentItem(itemData, state.student.token);
-      await refreshFromServer();
-    } else if (serverEnabled) {
-      if (state.student?.isAdmin && values.itemId) await updateStudentAdminItem(state.student.token, itemData);
-      else if (state.student?.isAdmin) await saveStudentItem(itemData, state.student.token);
-      else await saveServerItem(itemData, values.privateAnswer.trim(), Boolean(values.itemId));
+    if (serverEnabled) {
+      if (values.itemId && state.student?.isAdmin && state.isAdmin) await updateStudentAdminItem(state.student.token, itemData);
+      else if (values.itemId && state.student) await updateStudentOwnItem(state.student.token, itemData);
+      else if (state.student) await saveStudentItem(itemData, state.student.token);
+      else await saveServerItem(itemData, values.privateAnswer?.trim() || "", Boolean(values.itemId));
       await refreshFromServer();
     } else if (values.itemId) {
       const index = state.items.findIndex((item) => item.id === values.itemId);
-      if (index !== -1) state.items[index] = { ...state.items[index], ...itemData, privateAnswer: values.privateAnswer.trim() || state.items[index].privateAnswer || "" };
+      if (index !== -1) state.items[index] = { ...state.items[index], ...itemData, privateAnswer: values.privateAnswer?.trim() || state.items[index].privateAnswer || "" };
     } else {
-      state.items.unshift({ ...itemData, privateAnswer: values.privateAnswer.trim() });
+      state.items.unshift({ ...itemData, privateAnswer: values.privateAnswer?.trim() || "" });
     }
     if (!serverEnabled) ItemRepository.save(state.items);
     state.sort = "newest";
