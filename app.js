@@ -29,6 +29,11 @@ import {
   ,saveInterestCondition
   ,deleteInterestCondition
   ,deleteStudentNotification
+  ,studentNotificationAction
+  ,renewStudentItem
+  ,reportContent
+  ,loadAdminOperations
+  ,runAdminOperation
   ,loadAdminReturnRequests
   ,updateReturnRequestStatus
   ,completeServerItem
@@ -99,6 +104,7 @@ const returnRequestsDialog = $("#return-requests-dialog");
 const myPageDialog = $("#my-page-dialog"); const chatPage=$("#chat-page"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const chatDialog=$("#chat-dialog");
 const passwordResetDialog=$("#password-reset-dialog"); const adminChatsDialog=$("#admin-chats-dialog"); const adminChatDetailDialog=$("#admin-chat-detail-dialog");
 const helpDialog = $("#help-dialog");
+const adminOperationsDialog = $("#admin-operations-dialog");
 const form = $("#item-form");
 const photoInput = $("#photo-file");
 const uploadZone = $("#upload-zone");
@@ -219,7 +225,7 @@ function render() {
 }
 
 function similarItems(item) {
-  return state.items.filter((candidate) => candidate.status !== "completed" && candidate.id !== item.id && candidate.category === item.category).slice(0, 2);
+  return state.items.filter((candidate) => candidate.status !== "completed" && candidate.id !== item.id && candidate.category === item.category && candidate.postType !== item.postType).slice(0, 3);
 }
 
 function openDetail(itemId) {
@@ -242,7 +248,7 @@ function openDetail(itemId) {
     ${item.claim ? `<div class="claim-info ${state.isAdmin ? "admin-view" : ""}"><strong>${state.isAdmin ? "수령 예정 학생" : "수령 예약됨"}</strong>${state.isAdmin ? `${escapeHtml(item.claim.studentId)} · ${escapeHtml(item.claim.studentName)}` : `${escapeHtml(maskStudentId(item.claim.studentId))} · ${escapeHtml(maskName(item.claim.studentName))}`} 학생이 찾으러 갈 예정입니다.${state.isAdmin && item.privateQuestion ? `<br>확인 질문: ${escapeHtml(item.privateQuestion)}<br>정답: ${escapeHtml(item.privateAnswer)}` : ""}</div>` : ""}
     ${related.length ? `<section class="similar-section"><h3>비슷한 분실물</h3><div class="similar-list">${related.map((candidate) => `<button class="similar-item" type="button" data-similar-id="${candidate.id}"><strong>${escapeHtml(candidate.name)}</strong><span>${escapeHtml(candidate.foundPlace)}</span></button>`).join("")}</div></section>` : ""}
     <div class="detail-actions">
-      ${state.isAdmin ? `<button class="secondary-button" type="button" data-edit-item="${item.id}">수정</button><button class="danger-button" type="button" data-delete-item="${item.id}">삭제</button><button class="primary-button" type="button" data-return-item="${item.id}">반환 완료</button>` : `<button class="secondary-button" type="button" data-favorite-id="${item.id}">${state.dashboard.favoriteIds.includes(item.id) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기"}</button>${item.status !== "completed" ? `<button class="primary-button" type="button" data-request-return="${item.id}">내 물건 같아요 / 반환 요청</button>` : ""}`}
+      ${state.isAdmin ? `<button class="secondary-button" type="button" data-edit-item="${item.id}">수정</button><button class="danger-button" type="button" data-delete-item="${item.id}">삭제</button><button class="primary-button" type="button" data-return-item="${item.id}">반환 완료</button>` : `<button class="secondary-button" type="button" data-favorite-id="${item.id}">${state.dashboard.favoriteIds.includes(item.id) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기"}</button>${item.status !== "completed" ? `<button class="primary-button" type="button" data-request-return="${item.id}">내 물건 같아요 / 반환 요청</button>` : ""}<button class="danger-button" type="button" data-report-item="${item.id}">게시물 신고</button>`}
     </div>`;
   detailDialog.showModal();
 }
@@ -376,6 +382,19 @@ function renderAdminChats(rooms) {
   $("#admin-chats-list").dataset.rooms = JSON.stringify(rooms);
 }
 
+async function openAdminOperations(){
+  const [metrics,reports]=await Promise.all([loadAdminOperations(studentAdminToken(),"metrics"),loadAdminOperations(studentAdminToken(),"reports")]);
+  $("#admin-metrics").innerHTML=`<div><strong>${metrics.todayPosts}</strong><span>오늘 등록</span></div><div><strong>${metrics.openReports}</strong><span>처리할 신고</span></div><div><strong>${metrics.expiredPosts}</strong><span>만료 게시물</span></div><div><strong>${metrics.pendingReturns}</strong><span>진행 중 반환</span></div>`;
+  $("#admin-reports-list").innerHTML=reports.length?reports.map(r=>`<article class="request-row"><strong>${escapeHtml(r.target_type)} 신고</strong><span>신고자 ${escapeHtml(r.reporter_id)} · ${r.status}</span><p>${escapeHtml(r.reason)}</p>${r.status==='open'?`<div class="detail-actions">${r.target_type==='item'?`<button class="danger-button" data-report-action="hide-item" data-report-id="${escapeHtml(r.target_id)}">게시물 숨김</button>`:''}<button class="primary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="resolved">처리 완료</button><button class="secondary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="dismissed">문제없음</button></div>`:''}</article>`).join(''):'<div class="claims-empty">접수된 신고가 없습니다.</div>';
+  if(!adminOperationsDialog.open)adminOperationsDialog.showModal();
+}
+
+function downloadOperationsCsv(){
+  const rows=[["종류","이름","상태","등록일"],...state.items.map(i=>[i.postType,i.name,i.status,i.createdAt])];
+  const csv='\ufeff'+rows.map(row=>row.map(value=>`"${String(value??'').replaceAll('"','""')}"`).join(',')).join('\n');
+  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));link.download=`unjeong-lost-found-${new Date().toISOString().slice(0,10)}.csv`;link.click();URL.revokeObjectURL(link.href);
+}
+
 function openAdminChat(room) {
   $("#admin-chat-form").elements.chatId.value = room.id;
   $("#admin-chat-title").textContent = room.lost_items?.name || "채팅 내용";
@@ -434,7 +453,7 @@ function renderConditions() {
 
 function renderNotifications() {
   const notifications=visibleNotifications();
-  $("#notifications-list").innerHTML = notifications.length ? notifications.map((n) => `<article class="request-row notification-row"><button type="button" class="notification-open" data-open-notification="${n.id}" data-notification-item="${n.item_id||""}"><strong>${escapeHtml(n.message)}</strong><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.created_at))}</time><span class="notification-link">관련 화면 보기 →</span></button><button type="button" class="notification-delete" data-delete-notification="${n.id}" aria-label="알림 삭제">삭제</button></article>`).join("") : '<div class="claims-empty">표시할 알림이 없습니다.</div>';
+  $("#notifications-list").innerHTML = notifications.length ? notifications.map((n) => `<article class="request-row notification-row ${n.is_read?'read':'unread'}"><button type="button" class="notification-open" data-open-notification="${n.id}" data-notification-item="${n.item_id||""}"><strong>${escapeHtml(n.message)}</strong><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.created_at))}</time><span class="notification-link">관련 화면 보기 →</span></button><button type="button" class="notification-delete" data-delete-notification="${n.id}" aria-label="알림 삭제">삭제</button></article>`).join("") : '<div class="claims-empty">표시할 알림이 없습니다.</div>';
 }
 
 function renderAdminReturnRequests(requests) {
@@ -448,12 +467,13 @@ function visibleNotifications(){return filterInternalNotifications(state.dashboa
 async function refreshPortal(){ if(!state.student)return; state.portal=await loadStudentPortal(state.student.token); }
 function requestItemName(r){return state.items.find(i=>i.id===r.item_id)?.name||state.portal?.myPosts?.find(i=>i.id===r.item_id)?.name||"분실물";}
 function requestChat(r){return state.portal?.chats?.find(c=>c.itemId===r.item_id);}
-function requestCard(r,received=false){const chat=requestChat(r);return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><p>${escapeHtml(r.confirmation||"")}</p><div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&['chatting','meeting','completed'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&['chatting','meeting'].includes(r.status)?`<button class="primary-button" data-return-action="complete" data-request-id="${r.id}">반환 완료</button>`:""}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}</div></article>`}
+function requestCard(r,received=false){const chat=requestChat(r);return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><p>${escapeHtml(r.confirmation||"")}</p><div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&['chatting','meeting','completed'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&['chatting','meeting'].includes(r.status)&&!r.owner_confirmed_at?`<button class="primary-button" data-return-action="confirm-delivery" data-request-id="${r.id}">전달 완료</button>`:""}${!received&&['chatting','meeting'].includes(r.status)&&!r.requester_confirmed_at?`<button class="primary-button" data-return-action="confirm-receipt" data-request-id="${r.id}">물건을 받았어요</button>`:""}${r.owner_confirmed_at&&!r.requester_confirmed_at?'<span class="status-chip">상대 확인 대기</span>':''}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}</div></article>`}
 function renderMyPage(){
   const p=state.portal,pr=p.profile,s=p.stats,n=notificationSettings();
   const activePosts=p.myPosts.filter(i=>i.status!=='completed');
   const activeReceived=p.received.filter(r=>r.status!=='completed');
   $("#my-page-content").innerHTML=`<section class="profile-card"><div class="profile-avatar">${pr.profile_image?`<img src="${escapeHtml(pr.profile_image)}" alt="프로필">`:"👤"}</div><div><h3>${escapeHtml(pr.nickname)}</h3><p>${escapeHtml(pr.bio||"함께 분실물을 찾아주는 운정고 학생")}</p><small>${pr.grade?`${escapeHtml(pr.grade)}학년 ${escapeHtml(pr.class_number||"")}반 · `:""}가입 ${new Intl.DateTimeFormat('ko-KR').format(new Date(pr.created_at))}</small></div><button class="secondary-button" id="edit-profile-button">프로필 편집</button></section><section class="my-shortcuts" aria-label="마이페이지 메뉴"><button type="button" data-my-favorites><span>★</span><strong>내 관심목록</strong></button><button type="button" data-my-conditions><span>⌕</span><strong>관심 조건</strong></button><button type="button" data-my-notifications><span>🔔</span><strong>알림</strong></button><button type="button" data-edit-profile><span>○</span><strong>프로필 수정</strong></button></section><p class="contribution">${s.returns}개의 분실물이 주인에게 돌아가도록 도왔어요.</p><section class="stats-grid"><div><strong>${s.allPosts}</strong><span>전체 게시물</span></div><div><strong>${s.foundPosts}</strong><span>습득 제보</span></div><div><strong>${s.lostPosts}</strong><span>분실 신고</span></div><div><strong>${s.sentRequests}</strong><span>보낸 요청</span></div><button type="button" data-open-received-history><strong>${s.receivedRequests}</strong><span>받은 요청</span><small>기록 보기</small></button><button type="button" data-open-return-history><strong>${s.returns}</strong><span>반환 성공</span><small>기록 보기</small></button><button type="button" data-my-favorites><strong>${s.favorites}</strong><span>즐겨찾기</span><small>목록 보기</small></button><div><strong>${s.conditions}</strong><span>관심 조건</span></div></section><section class="notification-settings"><h3>알림 설정</h3><p>이 기기에서 확인할 알림을 선택하세요.</p><label><span>관심 조건과 비슷한 새 물품</span><input type="checkbox" data-notification-setting="newItems" ${n.newItems?'checked':''}></label><label><span>새 채팅 메시지</span><input type="checkbox" data-notification-setting="messages" ${n.messages?'checked':''}></label><label><span>반환 요청과 상태 변경</span><input type="checkbox" data-notification-setting="returns" ${n.returns?'checked':''}></label></section><div class="activity-grid"><section><h3>내 게시물</h3>${activePosts.length?activePosts.map(i=>`<article class="request-row"><strong>${escapeHtml(i.name)}</strong><span>${i.postType==='found'?'습득물':'분실 신고'} · 게시 중</span><div class="detail-actions"><button class="secondary-button" data-owner-edit="${i.id}">수정</button><button class="secondary-button" data-owner-complete="${i.id}">반환 완료</button><button class="danger-button" data-owner-delete="${i.id}">삭제</button></div></article>`).join(''):'<p>게시 중인 물품이 없습니다.</p>'}</section><section><h3>보낸 반환 요청</h3>${p.sent.length?p.sent.map(r=>requestCard(r)).join(''):'<p>보낸 요청이 없습니다.</p>'}</section><section><h3>받은 반환 요청</h3>${activeReceived.length?activeReceived.map(r=>requestCard(r,true)).join(''):'<p>진행 중인 요청이 없습니다.</p>'}</section><section id="my-chat-section"><h3>채팅</h3>${p.chats.length?p.chats.map(c=>`<button class="chat-list-item" data-open-chat="${c.id}" data-chat-name="${escapeHtml(c.itemName)}" data-chat-status="${c.status}"><strong>${escapeHtml(c.itemName)}</strong><span>${escapeHtml(c.lastMessage||'대화를 시작해보세요')} ${c.unread?`<b>${c.unread}</b>`:''}</span></button>`).join(''):'<p>채팅이 없습니다.</p>'}</section></div>`;
+  document.querySelectorAll("[data-owner-edit]").forEach((button)=>button.insertAdjacentHTML("beforebegin",`<button class="secondary-button" data-renew-item="${button.dataset.ownerEdit}">30일 연장</button>`));
 }
 
 function openActivityHistory(type){
@@ -463,7 +483,7 @@ function openActivityHistory(type){
   $("#activity-history-list").innerHTML=rows.length?rows.map(r=>requestCard(r,true)).join(''):`<div class="claims-empty">${type==='returns'?"완료된 반환 기록이 없습니다.":"받은 요청 기록이 없습니다."}</div>`;
   activityHistoryDialog.showModal();
 }
-async function openChat(id,name,status='active'){const messages=await loadChatMessages(state.student.token,id);const item=state.items.find(i=>i.id===state.portal?.chats?.find(c=>c.id===id)?.itemId);$("#chat-title").textContent=name;$("#chat-item-context").innerHTML=item?`<button type="button" data-chat-item="${item.id}"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span></button>`:'';const chatForm=$("#chat-form");chatForm.elements.chatId.value=id;chatForm.hidden=status==='closed';$("#chat-closed-note").hidden=status!=='closed';$("#chat-messages").innerHTML=messages.length?messages.map(m=>`<div class="chat-message ${m.mine?'mine':''} ${m.sentAsAdmin?'admin-message':''}">${m.sentAsAdmin?'<strong>관리자</strong>':''}<p>${escapeHtml(m.message)}</p><time>${new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(m.createdAt))}</time></div>`).join(''):'<p class="claims-empty">아직 메시지가 없습니다.</p>';if(!chatDialog.open)chatDialog.showModal();$("#chat-messages").scrollTop=$("#chat-messages").scrollHeight;}
+async function openChat(id,name,status='active'){const messages=await loadChatMessages(state.student.token,id);const item=state.items.find(i=>i.id===state.portal?.chats?.find(c=>c.id===id)?.itemId);$("#chat-title").textContent=name;$("#chat-item-context").innerHTML=item?`<button type="button" data-chat-item="${item.id}"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span></button>`:'';const chatForm=$("#chat-form");chatForm.elements.chatId.value=id;chatForm.hidden=status==='closed';$("#chat-closed-note").hidden=status!=='closed';$("#chat-messages").innerHTML=messages.length?messages.map(m=>`<div class="chat-message ${m.mine?'mine':''} ${m.sentAsAdmin?'admin-message':''}">${m.sentAsAdmin?'<strong>관리자</strong>':''}<p>${escapeHtml(m.message)}</p><time>${new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(m.createdAt))}${m.mine&&m.readAt?' · 읽음':''}</time></div>`).join(''):'<p class="claims-empty">아직 메시지가 없습니다.</p>';if(!chatDialog.open)chatDialog.showModal();$("#chat-messages").scrollTop=$("#chat-messages").scrollHeight;}
 
 function renderChatInbox(){
   const chats=state.portal?.chats||[];
@@ -543,6 +563,8 @@ document.addEventListener("click", async (event) => {
   const returnAction=event.target.closest("[data-return-action]"); const openChatButton=event.target.closest("[data-open-chat]");
   const openNotification=event.target.closest("[data-open-notification]"); const favoriteOpen=event.target.closest("[data-favorite-open]");
   const deleteNotification=event.target.closest("[data-delete-notification]");
+  const notificationAction=event.target.closest("[data-notification-action]"); const reportItem=event.target.closest("[data-report-item]"); const renewItem=event.target.closest("[data-renew-item]");
+  const reportAction=event.target.closest("[data-report-action]");
   const resetPassword=event.target.closest("[data-reset-password]"); const adminChatRow=event.target.closest("[data-admin-chat-index]");
   const ownerEdit=event.target.closest("[data-owner-edit]"); const ownerDelete=event.target.closest("[data-owner-delete]"); const ownerComplete=event.target.closest("[data-owner-complete]"); const chatItem=event.target.closest("[data-chat-item]");
   if (event.target.closest("[data-open-form]")) { if (state.isAdmin) { resetFormForCreate("found"); formDialog.showModal(); } }
@@ -562,6 +584,7 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-favorites]")) favoritesDialog.close();
   if (event.target.closest("[data-close-conditions]")) conditionsDialog.close();
   if (event.target.closest("[data-close-notifications]")) notificationsDialog.close();
+  if (event.target.closest("[data-close-admin-operations]")) adminOperationsDialog.close();
   if (event.target.closest("[data-close-activity-history]")) activityHistoryDialog.close();
   if (event.target.closest("[data-close-return-requests]")) returnRequestsDialog.close();
   if(event.target.closest("[data-close-my-page]")){myPageDialog.hidden=true;selectBottomNav("home-nav-button");document.querySelector(`[data-board="${state.board}"]`)?.classList.add("active");}if(event.target.closest("[data-close-chat-page]")){chatPage.hidden=true;selectBottomNav("home-nav-button");}if(event.target.closest("[data-close-profile]"))profileDialog.close();if(event.target.closest("[data-close-chat]"))chatDialog.close();
@@ -591,6 +614,10 @@ document.addEventListener("click", async (event) => {
   if(openChatButton){try{await openChat(openChatButton.dataset.openChat,openChatButton.dataset.chatName,openChatButton.dataset.chatStatus);}catch(error){showToast(error.message);}}
   if(openNotification){await navigateFromNotification(openNotification.dataset.openNotification);}
   if(deleteNotification){try{await deleteStudentNotification(state.student.token,deleteNotification.dataset.deleteNotification);await refreshStudentDashboard();renderNotifications();showToast("알림을 삭제했어요.");}catch(error){showToast(error.message);}}
+  if(notificationAction){if(notificationAction.dataset.notificationAction==='delete-all'&&!confirm("모든 알림을 삭제할까요?"))return;try{await studentNotificationAction(state.student.token,notificationAction.dataset.notificationAction);await refreshStudentDashboard();renderNotifications();showToast(notificationAction.dataset.notificationAction==='read-all'?"모든 알림을 읽음 처리했어요.":"모든 알림을 삭제했어요.");}catch(error){showToast(error.message);}}
+  if(reportItem){if(!requireStudent("게시물을 신고하려면 로그인해 주세요."))return;const reason=prompt("게시물 신고 사유를 입력해 주세요.");if(reason){try{await reportContent(state.student.token,"item",reportItem.dataset.reportItem,reason);detailDialog.close();showToast("관리자에게 신고를 보냈어요.");}catch(error){showToast(error.message);}}}
+  if(renewItem){try{await renewStudentItem(state.student.token,renewItem.dataset.renewItem);showToast("게시 기간을 30일 연장했어요.");}catch(error){showToast(error.message);}}
+  if(reportAction){try{await runAdminOperation(studentAdminToken(),reportAction.dataset.reportAction,reportAction.dataset.reportId,reportAction.dataset.value||null);await openAdminOperations();showToast("신고를 처리했어요.");}catch(error){showToast(error.message);}}
   if(favoriteOpen&&!favoriteOpen.disabled){favoritesDialog.close();openDetail(favoriteOpen.dataset.favoriteOpen);}
   if(chatItem){chatDialog.close();openDetail(chatItem.dataset.chatItem);}
   if(resetPassword){const form=$("#password-reset-form");form.reset();form.elements.studentId.value=resetPassword.dataset.resetPassword;$("#password-reset-student").textContent=`${resetPassword.dataset.resetPassword} · ${resetPassword.dataset.studentName}`;$("#password-reset-error").textContent="";studentAccountsDialog.close();passwordResetDialog.showModal();}
@@ -717,6 +744,7 @@ async function openChatPage(){if(!requireStudent("채팅을 보려면 로그인�
 async function navigateFromNotification(notificationId){
   const notification=state.dashboard.notifications.find(n=>String(n.id)===String(notificationId));
   if(!notification)return;
+  if(!notification.is_read){try{await studentNotificationAction(state.student.token,"read",notification.id);notification.is_read=true;render();}catch{/* 이동은 계속 진행 */}}
   notificationsDialog.close();
   if(notification.message.includes("채팅")){
     await openChatPage();
@@ -840,6 +868,8 @@ $("#inquiries-list-button").addEventListener("click", async () => {
 });
 
 $("#admin-chats-button").addEventListener("click",async()=>{try{renderAdminChats(await loadAdminChats(studentAdminToken()));adminChatsDialog.showModal();}catch(error){showToast(error.message);}});
+$("#admin-operations-button").addEventListener("click",async()=>{try{await openAdminOperations();}catch(error){showToast(error.message);}});
+$("#admin-export-button").addEventListener("click",downloadOperationsCsv);
 
 $("#inquiry-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -1029,7 +1059,7 @@ form.addEventListener("submit", async (event) => {
   finally { submitButton.disabled = false; submitButton.textContent = values.itemId ? "수정 내용 저장" : "등록하기"; }
 });
 
-[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, adminOperationsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
 
 setupPwa({ showToast });
 

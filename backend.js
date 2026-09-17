@@ -208,6 +208,7 @@ export async function createStudentAccount(studentId, studentName, password) {
 export async function signInStudent(studentId, studentName, password) {
   const { data, error } = await supabase.rpc("student_sign_in", { p_student_id: studentId, p_student_name: studentName, p_password: password });
   throwIfError(error);
+  if (data?._error) throw new Error(data._error);
   return data;
 }
 
@@ -298,6 +299,12 @@ export async function deleteStudentNotification(sessionToken, notificationId) {
   const { error } = await supabase.rpc("student_delete_notification", { p_session_token: sessionToken, p_notification_id: notificationId });
   throwIfError(error);
 }
+
+export const studentNotificationAction = (token, action, notificationId = null) => rpc("student_notification_action", { p_session_token: token, p_action: action, p_notification_id: notificationId });
+export const renewStudentItem = (token, itemId) => rpc("student_renew_item", { p_session_token: token, p_item_id: itemId });
+export const reportContent = (token, targetType, targetId, reason) => rpc("student_report_content", { p_session_token: token, p_target_type: targetType, p_target_id: targetId, p_reason: reason });
+export const loadAdminOperations = (token, resource) => rpc("student_admin_operations_data", { p_session_token: token, p_resource: resource });
+export const runAdminOperation = (token, action, target, value = null) => rpc("student_admin_operations", { p_session_token: token, p_action: action, p_target: target, p_value: value });
 
 export async function loadAdminReturnRequests(studentAdminToken = null) {
   if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "returns" });

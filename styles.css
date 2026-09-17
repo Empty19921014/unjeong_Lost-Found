@@ -470,3 +470,8 @@ body {
 .install-card p { margin: 3px 0 0; color: var(--muted); font-size: .8125rem; }
 .install-card .icon-button { position: static; }
 @media (max-width: 580px) { .install-card { grid-template-columns: 1fr auto; padding: 15px; } .install-card .secondary-button { grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 46px; } .install-card .icon-button { grid-column: 2; grid-row: 1; } }
+.notification-toolbar { display:flex; justify-content:flex-end; gap:8px; margin-bottom:12px; }
+.notification-row.unread { border-left:4px solid #42484f; background:#f5f7f8; }
+.notification-row.read { opacity:.72; }
+.notification-toolbar button { min-height:40px; }
+.chat-message.mine time { display:block; text-align:right; }

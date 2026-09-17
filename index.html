@@ -282,7 +282,7 @@
     </dialog>
 
     <dialog id="notifications-dialog" class="modal">
-      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">학생 계정</p><h2>알림</h2></div><button class="icon-button" type="button" data-close-notifications aria-label="닫기">×</button></div><div class="claims-list" id="notifications-list"></div></section>
+      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">학생 계정</p><h2>알림</h2></div><button class="icon-button" type="button" data-close-notifications aria-label="닫기">×</button></div><div class="notification-toolbar"><button class="secondary-button" type="button" data-notification-action="read-all">모두 읽음</button><button class="danger-button" type="button" data-notification-action="delete-all">전체 삭제</button></div><div class="claims-list" id="notifications-list"></div></section>
     </dialog>
 
     <dialog id="activity-history-dialog" class="modal">
@@ -313,6 +313,8 @@
           <button class="secondary-button" id="student-accounts-button" type="button"><span>○</span><strong>학생 계정</strong></button>
           <button class="secondary-button" id="return-requests-button" type="button"><span>↗</span><strong>반환 요청</strong></button>
           <button class="secondary-button" id="admin-chats-button" type="button"><span>◌</span><strong>학생 채팅</strong></button>
+          <button class="secondary-button" id="admin-operations-button" type="button"><span>!</span><strong>신고·운영 현황</strong></button>
+          <button class="secondary-button" id="admin-export-button" type="button"><span>↓</span><strong>운영 자료 CSV</strong></button>
         </div>
         <button class="danger-button admin-logout-wide" id="admin-logout-button" type="button">관리자 모드 나가기</button>
       </div>
@@ -345,6 +347,7 @@
       </section>
     </dialog>
 
+    <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/app.js?v=5"></script>
   </body>
