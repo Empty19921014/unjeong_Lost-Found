@@ -305,6 +305,7 @@ export const renewStudentItem = (token, itemId) => rpc("student_renew_item", { p
 export const reportContent = (token, targetType, targetId, reason) => rpc("student_report_content", { p_session_token: token, p_target_type: targetType, p_target_id: targetId, p_reason: reason });
 export const loadAdminOperations = (token, resource) => rpc("student_admin_operations_data", { p_session_token: token, p_resource: resource });
 export const runAdminOperation = (token, action, target, value = null) => rpc("student_admin_operations", { p_session_token: token, p_action: action, p_target: target, p_value: value });
+export const studentAccountAction = (token, action, currentPassword = null, value = null) => rpc("student_account_action", { p_session_token: token, p_action: action, p_current_password: currentPassword, p_value: value });
 
 export async function loadAdminReturnRequests(studentAdminToken = null) {
   if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "returns" });
