@@ -15,7 +15,7 @@
   --success-bg: #e7f5ed;
   --shadow: 0 14px 36px rgba(42, 72, 108, 0.10);
   --radius: 20px;
-  font-family: Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -99,7 +99,7 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .photo-fallback { font-size: 44px; filter: saturate(.65); opacity: .82; }
 .card-body { padding: 18px; }
 .category { display: inline-block; padding: 3px 7px; border-radius: 6px; background: var(--teal-soft); color: var(--teal); font-size: 12px; font-weight: 750; }
-.new-badge { display: inline-block; margin-left: 6px; padding: 3px 6px; border-radius: 6px; background: #fff0d6; color: #a86212; font-size: 10px; font-weight: 850; vertical-align: 1px; }
+.new-badge { display: inline-block; margin-left: 6px; padding: 3px 6px; border-radius: 6px; background: #fff0d6; color: #a86212; font-size: 12px; font-weight: 850; vertical-align: 1px; }
 .claim-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 4px 8px; border: 1px solid #bfd0e9; border-radius: 999px; background: #eaf2ff; color: #315f9f; font-size: 11px; font-weight: 800; vertical-align: 1px; }
 .claim-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4679bf; }
 .card-title { margin: 7px 0 15px; font-size: 18px; letter-spacing: -.025em; }
@@ -183,7 +183,7 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .claims-empty { padding: 42px 18px; color: var(--muted); text-align: center; }
 .contact-section { display: grid; grid-template-columns: minmax(220px,.75fr) minmax(320px,1.25fr); align-items: center; gap: 28px; margin-top: 54px; padding: 24px; border: 1px solid #d5dce5; border-radius: 20px; background: linear-gradient(135deg,#f7f9fc,#edf3f8); }
 .contact-section h2 { margin: 4px 0 0; font-size: 20px; }
-.creator-credit { margin-left: 8px; color: #7d8792; font-size: 11px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.creator-credit { margin-left: 8px; color: #7d8792; font-size: 12px; font-weight: 650; letter-spacing: 0; text-transform: none; }
 .contact-form { display: flex; align-items: stretch; gap: 10px; }
 .contact-form textarea { flex: 1; min-width: 0; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: white; padding: 12px 13px; color: var(--text); font: inherit; line-height: 1.45; }
 .contact-form textarea:focus { outline: 0; border-color: #7897b5; box-shadow: 0 0 0 3px #dfeaf4; }
@@ -468,6 +468,15 @@ body {
 .install-card[hidden] { display: none; }
 .install-card strong { display: block; font-size: .9375rem; }
 .install-card p { margin: 3px 0 0; color: var(--muted); font-size: .8125rem; }
+
+/* Mobile readability: keep secondary Korean text legible on phones and tablets. */
+.stats-grid small,
+.chat-message time,
+.creator-credit,
+.new-badge,
+.claim-badge,
+.reporter-badge,
+.handoff-badge { font-size: .75rem; line-height: 1.4; }
 .install-card .icon-button { position: static; }
 @media (max-width: 580px) { .install-card { grid-template-columns: 1fr auto; padding: 15px; } .install-card .secondary-button { grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 46px; } .install-card .icon-button { grid-column: 2; grid-row: 1; } }
 .notification-toolbar { display:flex; justify-content:flex-end; gap:8px; margin-bottom:12px; }
