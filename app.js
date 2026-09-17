@@ -105,6 +105,7 @@ const returnRequestsDialog = $("#return-requests-dialog");
 const myPageDialog = $("#my-page-dialog"); const chatPage=$("#chat-page"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const chatDialog=$("#chat-dialog");
 const passwordResetDialog=$("#password-reset-dialog"); const adminChatsDialog=$("#admin-chats-dialog"); const adminChatDetailDialog=$("#admin-chat-detail-dialog");
 const helpDialog = $("#help-dialog");
+const qrDialog = $("#qr-dialog");
 const adminOperationsDialog = $("#admin-operations-dialog");
 const form = $("#item-form");
 const photoInput = $("#photo-file");
@@ -726,6 +727,17 @@ $("#notifications-button").addEventListener("click", async () => {
   try { await refreshStudentDashboard(); renderNotifications(); notificationsDialog.showModal(); } catch(error) { showToast(error.message); }
 });
 
+const publicSiteUrl = "https://unjeong-lost-and-found.been07250725.chatgpt.site/";
+$("#qr-button").addEventListener("click", () => qrDialog.showModal());
+$("#copy-site-link-button").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(publicSiteUrl); showToast("사이트 링크를 복사했어요."); }
+  catch { showToast("주소를 길게 눌러 복사해 주세요."); }
+});
+$("#share-site-button").addEventListener("click", async () => {
+  if (!navigator.share) return navigator.clipboard.writeText(publicSiteUrl).then(() => showToast("사이트 링크를 복사했어요.")).catch(() => showToast("공유 기능을 사용할 수 없어요."));
+  try { await navigator.share({ title: "운정 Lost & Found", text: "운정고 교내 분실물 게시판", url: publicSiteUrl }); } catch (error) { if (error.name !== "AbortError") showToast("공유하지 못했어요."); }
+});
+
 $("#open-conditions-button").addEventListener("click", () => { favoritesDialog.close(); renderConditions(); conditionsDialog.showModal(); });
 $("#condition-form").addEventListener("submit", async (event) => {
   event.preventDefault(); const values=Object.fromEntries(new FormData(event.currentTarget));
@@ -1063,7 +1075,9 @@ form.addEventListener("submit", async (event) => {
   finally { submitButton.disabled = false; submitButton.textContent = values.itemId ? "수정 내용 저장" : "등록하기"; }
 });
 
-[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, adminOperationsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, adminOperationsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog,qrDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+
+document.querySelectorAll("[data-close-qr]").forEach((button) => button.addEventListener("click", () => qrDialog.close()));
 
 setupPwa({ showToast });
 

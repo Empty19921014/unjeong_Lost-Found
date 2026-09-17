@@ -328,6 +328,15 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
 .top-actions::-webkit-scrollbar { display: none; }
 .notification-button { position: relative; width: 46px; min-width: 46px; padding: 0; display: grid; place-items: center; font-size: 1.05rem; }
 .refresh-button { width: 46px; min-width: 46px; padding: 0; display: grid; place-items: center; font-size: 1.35rem; }
+.qr-button { min-width: 58px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding-inline: 11px; }
+.qr-button > span { font-size: 1.2rem; line-height: 1; }
+.qr-button > strong { font-size: .8125rem; }
+.qr-guide { margin: 18px 0; color: var(--muted); font-size: .9375rem; line-height: 1.65; }
+.qr-image-wrap { width: min(100%, 332px); margin: 0 auto; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.qr-image-wrap img { display: block; width: 100%; height: auto; border-radius: 12px; image-rendering: pixelated; }
+.qr-url { margin: 14px 0 18px; color: var(--muted); font-size: .75rem; text-align: center; overflow-wrap: anywhere; }
+.qr-actions { justify-content: center; }
+.qr-actions button { flex: 1; }
 .refresh-button.refreshing span { animation: refresh-spin .7s linear infinite; }
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
 .notification-button b { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border: 2px solid white; border-radius: 999px; background: #d84b4b; color: white; font-size: .6875rem; line-height: 1; }
@@ -393,6 +402,8 @@ body { padding-bottom: 94px; }
   .nav-button { min-height: 42px; padding: 8px 10px; font-size: .8125rem; }
   .notification-button { width: 42px; min-width: 42px; }
   .refresh-button { width: 42px; min-width: 42px; }
+  .qr-button { width: 42px; min-width: 42px; padding: 0; }
+  .qr-button > strong { display: none; }
   .my-page-view { top: 64px; padding: 16px 14px 104px; }
   .my-page-surface { padding: 18px 14px; border-radius: 18px; }
   .chat-inbox-surface { min-height: calc(100vh - 104px); }

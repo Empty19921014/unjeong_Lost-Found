@@ -22,6 +22,7 @@
       <nav class="top-actions" aria-label="주요 메뉴">
         <span class="admin-badge" id="admin-badge" hidden>관리자 모드</span>
         <button class="nav-button" id="help-button" type="button">도움말</button>
+        <button class="nav-button qr-button" id="qr-button" type="button" aria-label="사이트 QR 코드" title="QR 코드"><span aria-hidden="true">▦</span><strong>QR</strong></button>
         <button class="nav-button refresh-button" id="refresh-button" type="button" aria-label="최신 정보 새로고침" title="새로고침"><span aria-hidden="true">↻</span></button>
         <button class="nav-button" id="install-button" type="button" hidden>앱 설치</button>
         <button class="nav-button" id="student-access-button" type="button">학생 로그인</button>
@@ -322,6 +323,16 @@
     <dialog id="profile-dialog" class="modal small-modal"><form id="profile-form" class="modal-panel login-panel"><div class="modal-header"><h2>프로필 편집</h2><button class="icon-button" type="button" data-close-profile>×</button></div><label class="password-field"><span>프로필 이미지 URL</span><input name="profileImage" type="url" /></label><label class="password-field"><span>닉네임 *</span><input name="nickname" required maxlength="20" /></label><label class="password-field"><span>한 줄 소개</span><input name="bio" maxlength="80" /></label><div class="form-grid"><label><span>학년(선택)</span><input name="grade" maxlength="2" /></label><label><span>반(선택)</span><input name="classNumber" maxlength="2" /></label></div><button class="primary-button submit-button">저장</button></form></dialog>
     <dialog id="chat-dialog" class="modal"><section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">안전한 1:1 대화</p><h2 id="chat-title">채팅</h2></div><button class="icon-button" type="button" data-close-chat>×</button></div><div id="chat-item-context" class="chat-item-context"></div><div class="chat-messages" id="chat-messages"></div><p id="chat-closed-note" class="chat-closed-note" hidden>반환이 완료되어 종료된 채팅입니다. 대화 내용은 확인만 할 수 있어요.</p><form id="chat-form" class="contact-form"><input name="chatId" type="hidden"/><input name="message" required maxlength="500" placeholder="메시지를 입력하세요"/><button class="primary-button">전송</button></form><div class="chat-safety"><button class="secondary-button" type="button" data-close-chat>채팅방 나가기</button><button class="danger-button" id="report-chat-button" type="button">신고 및 차단</button></div></section></dialog>
 
+    <dialog id="qr-dialog" class="modal small-modal">
+      <section class="modal-panel qr-panel">
+        <div class="modal-header"><div><p class="eyebrow">학교에서 함께 사용하기</p><h2>사이트 QR 코드</h2></div><button class="icon-button" type="button" data-close-qr aria-label="닫기">×</button></div>
+        <p class="qr-guide">카메라로 QR 코드를 스캔하면 운정 Lost &amp; Found에 바로 접속할 수 있어요.</p>
+        <div class="qr-image-wrap"><img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&amp;data=https%3A%2F%2Funjeong-lost-and-found.been07250725.chatgpt.site%2F" width="320" height="320" alt="운정 Lost &amp; Found 접속 QR 코드" /></div>
+        <p class="qr-url">unjeong-lost-and-found.been07250725.chatgpt.site</p>
+        <div class="detail-actions qr-actions"><button class="secondary-button" id="copy-site-link-button" type="button">링크 복사</button><button class="primary-button" id="share-site-button" type="button">공유하기</button></div>
+      </section>
+    </dialog>
+
     <dialog id="help-dialog" class="modal">
       <section class="modal-panel help-panel">
         <div class="modal-header"><div><p class="eyebrow">사이트 이용 안내</p><h2>운정 Lost &amp; Found</h2></div><button class="icon-button" type="button" data-close-help aria-label="닫기">×</button></div>
@@ -349,6 +360,6 @@
 
     <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=5"></script>
+    <script type="module" src="/app.js?v=6"></script>
   </body>
 </html>
