@@ -294,6 +294,11 @@ export async function deleteInterestCondition(sessionToken, conditionId) {
   throwIfError(error);
 }
 
+export async function deleteStudentNotification(sessionToken, notificationId) {
+  const { error } = await supabase.rpc("student_delete_notification", { p_session_token: sessionToken, p_notification_id: notificationId });
+  throwIfError(error);
+}
+
 export async function loadAdminReturnRequests(studentAdminToken = null) {
   if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "returns" });
   const { data, error } = await supabase.from("return_requests").select("id,item_id,student_id,student_name,confirmation,status,created_at,updated_at,lost_items(name)").order("created_at", { ascending: false });

@@ -28,6 +28,7 @@ import {
   ,loadStudentDashboard
   ,saveInterestCondition
   ,deleteInterestCondition
+  ,deleteStudentNotification
   ,loadAdminReturnRequests
   ,updateReturnRequestStatus
   ,completeServerItem
@@ -433,7 +434,7 @@ function renderConditions() {
 
 function renderNotifications() {
   const notifications=visibleNotifications();
-  $("#notifications-list").innerHTML = notifications.length ? notifications.map((n) => `<button type="button" class="request-row notification-row" data-open-notification="${n.id}" data-notification-item="${n.item_id||""}"><strong>${escapeHtml(n.message)}</strong><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.created_at))}</time><span class="notification-link">관련 화면 보기 →</span></button>`).join("") : '<div class="claims-empty">표시할 알림이 없습니다.</div>';
+  $("#notifications-list").innerHTML = notifications.length ? notifications.map((n) => `<article class="request-row notification-row"><button type="button" class="notification-open" data-open-notification="${n.id}" data-notification-item="${n.item_id||""}"><strong>${escapeHtml(n.message)}</strong><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.created_at))}</time><span class="notification-link">관련 화면 보기 →</span></button><button type="button" class="notification-delete" data-delete-notification="${n.id}" aria-label="알림 삭제">삭제</button></article>`).join("") : '<div class="claims-empty">표시할 알림이 없습니다.</div>';
 }
 
 function renderAdminReturnRequests(requests) {
@@ -541,6 +542,7 @@ document.addEventListener("click", async (event) => {
   const deleteCondition = event.target.closest("[data-delete-condition]");
   const returnAction=event.target.closest("[data-return-action]"); const openChatButton=event.target.closest("[data-open-chat]");
   const openNotification=event.target.closest("[data-open-notification]"); const favoriteOpen=event.target.closest("[data-favorite-open]");
+  const deleteNotification=event.target.closest("[data-delete-notification]");
   const resetPassword=event.target.closest("[data-reset-password]"); const adminChatRow=event.target.closest("[data-admin-chat-index]");
   const ownerEdit=event.target.closest("[data-owner-edit]"); const ownerDelete=event.target.closest("[data-owner-delete]"); const ownerComplete=event.target.closest("[data-owner-complete]"); const chatItem=event.target.closest("[data-chat-item]");
   if (event.target.closest("[data-open-form]")) { if (state.isAdmin) { resetFormForCreate("found"); formDialog.showModal(); } }
@@ -588,6 +590,7 @@ document.addEventListener("click", async (event) => {
   if(returnAction){try{await returnRequestAction(state.student.token,returnAction.dataset.requestId,returnAction.dataset.returnAction);await refreshPortal();renderMyPage();await refreshStudentDashboard();showToast("상태를 변경했어요.");}catch(error){showToast(error.message);}}
   if(openChatButton){try{await openChat(openChatButton.dataset.openChat,openChatButton.dataset.chatName,openChatButton.dataset.chatStatus);}catch(error){showToast(error.message);}}
   if(openNotification){await navigateFromNotification(openNotification.dataset.openNotification);}
+  if(deleteNotification){try{await deleteStudentNotification(state.student.token,deleteNotification.dataset.deleteNotification);await refreshStudentDashboard();renderNotifications();showToast("알림을 삭제했어요.");}catch(error){showToast(error.message);}}
   if(favoriteOpen&&!favoriteOpen.disabled){favoritesDialog.close();openDetail(favoriteOpen.dataset.favoriteOpen);}
   if(chatItem){chatDialog.close();openDetail(chatItem.dataset.chatItem);}
   if(resetPassword){const form=$("#password-reset-form");form.reset();form.elements.studentId.value=resetPassword.dataset.resetPassword;$("#password-reset-student").textContent=`${resetPassword.dataset.resetPassword} · ${resetPassword.dataset.studentName}`;$("#password-reset-error").textContent="";studentAccountsDialog.close();passwordResetDialog.showModal();}
