@@ -7,11 +7,16 @@ export function setupPwa({ showToast }) {
   const installCardButton = document.querySelector("#install-card-button");
   const installCardClose = document.querySelector("#install-card-close");
   const installGuide = document.querySelector("#install-guide");
+  const installHelpDialog = document.querySelector("#install-help-dialog");
+  const installHelpSummary = document.querySelector("#install-help-summary");
   const offlineBanner = document.querySelector("#offline-banner");
   let installPrompt = null;
   let refreshing = false;
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isSamsung = /SamsungBrowser/i.test(navigator.userAgent);
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const installPlatform = isiOS ? "ios" : isSamsung ? "samsung" : isAndroid ? "android-chrome" : "desktop";
   const hasStudentSession = () => Boolean(localStorage.getItem("school-lost-and-found-student"));
 
   function updateConnectivity() {
@@ -23,15 +28,20 @@ export function setupPwa({ showToast }) {
     installCardClose.hidden = !loggedIn;
     if (standalone || (loggedIn && sessionStorage.getItem(INSTALL_DISMISSED_KEY) === "true")) return;
     installCard.hidden = false;
-    if (isiOS && !installPrompt) {
-      installGuide.textContent = "공유 버튼 → 홈 화면에 추가를 선택하면 앱처럼 사용할 수 있습니다.";
+    if (!installPrompt) {
+      installGuide.textContent = isiOS ? "Safari의 공유 버튼에서 ‘홈 화면에 추가’를 선택하세요." : isSamsung ? "삼성 인터넷 메뉴에서 ‘현재 페이지 추가 → 홈 화면’을 선택하세요." : isAndroid ? "Chrome 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요." : "브라우저 주소창의 설치 아이콘이나 메뉴에서 설치할 수 있어요.";
       installCardButton.textContent = "설치 방법 보기";
     }
+  }
+  function showInstallHelp() {
+    document.querySelectorAll("[data-install-platform]").forEach((card) => card.classList.toggle("recommended", card.dataset.installPlatform === installPlatform));
+    installHelpSummary.textContent = isiOS ? "iPhone·iPad에서는 Safari로 열고 공유 버튼을 사용하세요." : isSamsung ? "현재 갤럭시 삼성 인터넷에 맞는 방법을 먼저 표시했어요." : isAndroid ? "현재 Android Chrome에 맞는 방법을 먼저 표시했어요." : "현재 PC·Mac 브라우저에 맞는 방법을 먼저 표시했어요.";
+    installHelpDialog.showModal();
   }
   async function requestInstall() {
     if (!installPrompt) {
       showInstallChoice();
-      showToast(isiOS ? "공유 버튼에서 ‘홈 화면에 추가’를 선택해 주세요." : "브라우저 메뉴에서 ‘앱 설치’를 선택해 주세요.");
+      showInstallHelp();
       return;
     }
     installPrompt.prompt();
@@ -50,6 +60,8 @@ export function setupPwa({ showToast }) {
     installCard.hidden = true;
     sessionStorage.setItem(INSTALL_DISMISSED_KEY, "true");
   });
+  document.querySelectorAll("[data-close-install-help]").forEach((button) => button.addEventListener("click", () => installHelpDialog.close()));
+  installHelpDialog.addEventListener("click", (event) => { if (event.target === installHelpDialog) installHelpDialog.close(); });
   window.addEventListener("unjeong:student-session", () => {
     sessionStorage.removeItem(INSTALL_DISMISSED_KEY);
     showInstallChoice();

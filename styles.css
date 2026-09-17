@@ -488,6 +488,27 @@ body {
 .claim-badge,
 .reporter-badge,
 .handoff-badge { font-size: .75rem; line-height: 1.4; }
+.install-help-intro { margin: 18px 0; color: var(--muted); font-size: .9375rem; line-height: 1.65; }
+.install-device-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.install-device-list article { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fafafa; }
+.install-device-list article.recommended { border: 2px solid #555b62; background: #f1f2f3; box-shadow: 0 7px 18px rgba(31,34,39,.09); }
+.install-device-list article > span { display: block; margin-bottom: 5px; color: var(--muted); font-size: .75rem; font-weight: 800; }
+.install-device-list article > strong { font-size: 1rem; }
+.install-device-list ol { margin: 12px 0 0; padding-left: 21px; color: #4f555c; font-size: .875rem; line-height: 1.65; }
+.install-device-list li + li { margin-top: 5px; }
+.install-troubleshoot { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--soft); }
+.install-troubleshoot p { margin: 5px 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+
+@media (max-width: 700px) {
+  .topbar { height: auto; min-height: 64px; padding: 8px 10px; gap: 8px; align-items: center; }
+  .brand { flex: 0 0 auto; }
+  .brand-mark { width: 40px; height: 40px; border-radius: 12px; }
+  .top-actions { min-width: 0; flex: 1; gap: 5px; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .top-actions::-webkit-scrollbar { display: none; }
+  .nav-button { flex: 0 0 auto; min-height: 40px; padding: 7px 9px; font-size: .75rem; white-space: nowrap; }
+  #install-button { display: none !important; }
+  .install-device-list { grid-template-columns: 1fr; }
+}
 .install-card .icon-button { position: static; }
 @media (max-width: 580px) { .install-card { grid-template-columns: 1fr auto; padding: 15px; } .install-card .secondary-button { grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 46px; } .install-card .icon-button { grid-column: 2; grid-row: 1; } }
 .notification-toolbar { display:flex; justify-content:flex-end; gap:8px; margin-bottom:12px; }

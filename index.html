@@ -38,7 +38,7 @@
         <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="found"><strong>FOUND</strong><span>습득한 물건</span></button>
       </div>
       <aside class="install-card" id="install-card" hidden>
-        <div><strong>홈 화면에서 앱처럼 사용하세요</strong><p id="install-guide">설치하면 더 빠르게 분실물을 확인할 수 있어요.</p></div>
+        <div><strong>홈 화면에서 앱처럼 사용하세요</strong><p id="install-guide">사용 중인 기기에 맞는 설치 방법을 확인할 수 있어요.</p></div>
         <button class="secondary-button" id="install-card-button" type="button">앱 설치하기</button>
         <button class="icon-button" id="install-card-close" type="button" aria-label="설치 안내 닫기">×</button>
       </aside>
@@ -333,6 +333,20 @@
       </section>
     </dialog>
 
+    <dialog id="install-help-dialog" class="modal">
+      <section class="modal-panel install-help-panel">
+        <div class="modal-header"><div><p class="eyebrow">기기별 설치 안내</p><h2>홈 화면에 앱 설치하기</h2></div><button class="icon-button" type="button" data-close-install-help aria-label="닫기">×</button></div>
+        <p class="install-help-intro" id="install-help-summary">현재 사용 중인 기기에 맞는 방법을 확인해 주세요.</p>
+        <div class="install-device-list">
+          <article data-install-platform="android-chrome"><span>Android · Chrome</span><strong>Chrome에서 설치</strong><ol><li>오른쪽 위 <b>⋮</b> 메뉴를 누릅니다.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 선택합니다.</li><li><b>설치</b>를 누르면 홈 화면에 아이콘이 생깁니다.</li></ol></article>
+          <article data-install-platform="samsung"><span>갤럭시 · 삼성 인터넷</span><strong>삼성 인터넷에서 설치</strong><ol><li>아래쪽의 <b>≡ 메뉴</b>를 누릅니다.</li><li><b>현재 페이지 추가</b>를 선택합니다.</li><li><b>홈 화면</b>을 선택한 다음 <b>추가</b>를 누릅니다.</li></ol></article>
+          <article data-install-platform="ios"><span>iPhone · iPad</span><strong>Safari에서 설치</strong><ol><li>가능하면 이 페이지를 <b>Safari</b>로 엽니다.</li><li>화면 아래의 <b>공유 아이콘(□↑)</b>을 누릅니다.</li><li>목록을 내려 <b>홈 화면에 추가</b>를 선택합니다.</li><li>오른쪽 위 <b>추가</b>를 누릅니다.</li></ol></article>
+          <article data-install-platform="desktop"><span>PC · Mac</span><strong>Chrome 또는 Edge에서 설치</strong><ol><li>주소창 오른쪽의 <b>설치 아이콘</b>을 누릅니다.</li><li>아이콘이 없다면 브라우저 메뉴에서 <b>앱 설치</b>를 선택합니다.</li><li><b>설치</b>를 눌러 완료합니다.</li></ol></article>
+        </div>
+        <aside class="install-troubleshoot"><strong>설치 메뉴가 보이지 않나요?</strong><p>시크릿 모드를 종료하고 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요. 이미 설치했다면 설치 메뉴가 다시 나타나지 않을 수 있습니다.</p></aside>
+      </section>
+    </dialog>
+
     <dialog id="help-dialog" class="modal">
       <section class="modal-panel help-panel">
         <div class="modal-header"><div><p class="eyebrow">사이트 이용 안내</p><h2>운정 Lost &amp; Found</h2></div><button class="icon-button" type="button" data-close-help aria-label="닫기">×</button></div>
@@ -360,6 +374,6 @@
 
     <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=6"></script>
+    <script type="module" src="/app.js?v=7"></script>
   </body>
 </html>
