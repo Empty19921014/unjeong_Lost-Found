@@ -237,6 +237,8 @@ export async function loadAdminInquiries(studentAdminToken = null) {
   return data;
 }
 
+export const replyToInquiry = (sessionToken, inquiryId, reply) => rpc("student_admin_reply_inquiry", { p_session_token: sessionToken, p_inquiry_id: inquiryId, p_reply: reply.trim() });
+
 export async function loadAdminStudentAccounts(studentAdminToken = null) {
   if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "accounts" });
   const { data, error } = await supabase.from("student_accounts").select("student_id, student_name, account_status, created_at").order("created_at", { ascending: false });

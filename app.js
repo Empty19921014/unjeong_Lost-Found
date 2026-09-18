@@ -15,6 +15,7 @@ import {
   ,saveStudentItem
   ,submitInquiry
   ,loadAdminInquiries
+  ,replyToInquiry
   ,createStudentAccount
   ,signInStudent
   ,signOutStudent
@@ -360,13 +361,15 @@ function renderInquiriesList(inquiries) {
       <strong class="inquiry-sender">${escapeHtml(inquiry.student_id || "기존 문의")} · ${escapeHtml(inquiry.student_name || "작성자 정보 없음")}</strong>
       <p>${escapeHtml(inquiry.message)}</p>
       <time datetime="${escapeHtml(inquiry.created_at)}">${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(inquiry.created_at))}</time>
+      ${inquiry.admin_reply ? `<aside class="inquiry-reply"><strong>관리자 답변</strong><p>${escapeHtml(inquiry.admin_reply)}</p><time datetime="${escapeHtml(inquiry.replied_at)}">${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(inquiry.replied_at))}</time></aside>` : ""}
+      <form class="inquiry-reply-form" data-inquiry-reply-form="${escapeHtml(inquiry.id)}"><label><span>${inquiry.admin_reply ? "답변 수정" : "답변 작성"}</span><textarea name="reply" required maxlength="500" rows="3" placeholder="학생에게 전달할 답변을 입력해 주세요">${escapeHtml(inquiry.admin_reply || "")}</textarea></label><button class="primary-button" type="submit">${inquiry.admin_reply ? "답변 수정" : "답변 보내기"}</button></form>
     </article>`).join("") : '<div class="claims-empty">접수된 문의가 없습니다.</div>';
   $("#inquiries-count").textContent = inquiries.length;
 }
 
 function renderStudentAccounts(accounts) {
   $("#student-accounts-list").innerHTML = accounts.length ? `<div class="student-table-wrap"><table class="student-account-table"><thead><tr><th scope="col">학번</th><th scope="col">이름</th><th scope="col">상태</th><th scope="col">등록 일시</th><th scope="col">관리</th></tr></thead><tbody>${accounts.map((account) => `
-    <tr>
+    <tr data-account-search="${escapeHtml(`${account.student_id} ${account.student_name}`.toLowerCase())}">
       <td data-label="학번"><strong>${escapeHtml(account.student_id)}</strong></td>
       <td data-label="이름">${escapeHtml(account.student_name)}</td>
       <td data-label="상태"><span class="account-status-chip">${account.is_student_admin ? "학생 관리자" : account.account_status === "approved" ? "이용 중" : account.account_status === "pending" ? "승인 대기" : "이용 제한"}</span></td>
@@ -886,6 +889,25 @@ $("#inquiries-list-button").addEventListener("click", async () => {
     renderInquiriesList(inquiries);
     inquiriesDialog.showModal();
   } catch (error) { showToast(error.message); }
+});
+
+$("#inquiries-list").addEventListener("submit", async (event) => {
+  const replyForm=event.target.closest("[data-inquiry-reply-form]");
+  if(!replyForm)return;
+  event.preventDefault();
+  const button=replyForm.querySelector("button[type='submit']");
+  button.disabled=true;
+  try{await replyToInquiry(studentAdminToken(),replyForm.dataset.inquiryReplyForm,replyForm.elements.reply.value);renderInquiriesList(await loadAdminInquiries(studentAdminToken()));showToast("문의 답변을 학생 알림으로 보냈어요.");}
+  catch(error){showToast(error.message);}
+  finally{button.disabled=false;}
+});
+
+$("#student-account-search").addEventListener("input",(event)=>{
+  const query=event.currentTarget.value.trim().toLowerCase();
+  const rows=[...document.querySelectorAll("#student-accounts-list [data-account-search]")];
+  let visible=0;
+  rows.forEach((row)=>{const matches=!query||row.dataset.accountSearch.includes(query);row.hidden=!matches;if(matches)visible+=1;});
+  $("#student-account-search-result").textContent=query?`${visible}명`:"";
 });
 
 $("#admin-chats-button").addEventListener("click",async()=>{try{renderAdminChats(await loadAdminChats(studentAdminToken()));adminChatsDialog.showModal();}catch(error){showToast(error.message);}});
