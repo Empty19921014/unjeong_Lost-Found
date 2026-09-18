@@ -332,6 +332,7 @@ async function rpc(name, params) { const { data, error } = await supabase.rpc(na
 export async function loadStudentPortal(token) { const portal=await rpc("student_portal",{p_session_token:token});portal.chats=await rpc("student_chat_list",{p_session_token:token});return portal; }
 export const returnRequestAction = (token, requestId, action) => rpc("student_return_action", { p_session_token: token, p_request_id: requestId, p_action: action });
 export const deleteSentReturnHistory = (token, requestId) => rpc("student_delete_sent_return_history", { p_session_token: token, p_request_id: requestId });
+export const deleteClosedChatFromList = (token, chatId) => rpc("student_delete_closed_chat_from_list", { p_session_token: token, p_chat_id: chatId });
 export const loadChatMessages = (token, chatId) => rpc("student_chat_messages", { p_session_token: token, p_chat_id: chatId });
 export const sendChatMessage = (token, chatId, message) => rpc("student_send_message", { p_session_token: token, p_chat_id: chatId, p_message: message });
 export const sendAdminChatMessage = (token, chatId, message) => rpc("student_admin_send_message", { p_session_token: token, p_chat_id: chatId, p_message: message });

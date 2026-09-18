@@ -42,6 +42,7 @@ import {
   ,loadStudentPortal
   ,returnRequestAction
   ,deleteSentReturnHistory
+  ,deleteClosedChatFromList
   ,loadChatMessages
   ,sendChatMessage
   ,sendAdminChatMessage
@@ -501,6 +502,10 @@ async function openChat(id,name,status='active'){const messages=await loadChatMe
 function renderChatInbox(){
   const chats=state.portal?.chats||[];
   $("#chat-inbox-list").innerHTML=chats.length?chats.map((chat)=>`<button class="chat-thread" type="button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}"><span class="chat-thread-avatar">${escapeHtml((chat.otherName||"?").trim().slice(0,1))}</span><span class="chat-thread-copy"><strong>${escapeHtml(chat.itemName)}</strong><small>${escapeHtml(chat.otherName||"학생")}</small><span>${escapeHtml(chat.lastMessage||"대화를 시작해보세요")}</span></span><span class="chat-thread-meta"><span>${chat.status==='closed'?'종료됨':'1:1 대화'}</span>${chat.unread?`<b>${chat.unread}</b>`:''}</span></button>`).join(''):`<div class="chat-inbox-empty"><span class="paper-plane-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 3 9.8 14.2M21 3l-7.1 18-4.1-6.8L3 10.1 21 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>아직 대화가 없습니다.</strong><p>반환 요청이 승인되면 이곳에 채팅방이 표시됩니다.</p></div>`;
+  document.querySelectorAll("#chat-inbox-list .chat-thread[data-chat-status='closed']").forEach((button)=>{
+    const row=document.createElement("article");row.className="chat-thread-row";button.replaceWith(row);row.append(button);
+    const remove=document.createElement("button");remove.type="button";remove.className="chat-thread-delete";remove.dataset.deleteClosedChat=button.dataset.openChat;remove.textContent="삭제";remove.setAttribute("aria-label","종료된 채팅 삭제");row.append(remove);
+  });
 }
 
 function findDuplicate(values) {
@@ -581,7 +586,7 @@ document.addEventListener("click", async (event) => {
   const reportedChat=event.target.closest("[data-open-reported-chat]");
   const accountAction=event.target.closest("[data-account-action]");
   const resetPassword=event.target.closest("[data-reset-password]"); const adminChatRow=event.target.closest("[data-admin-chat-index]");
-  const ownerEdit=event.target.closest("[data-owner-edit]"); const ownerDelete=event.target.closest("[data-owner-delete]"); const ownerComplete=event.target.closest("[data-owner-complete]"); const chatItem=event.target.closest("[data-chat-item]"); const adminChatItem=event.target.closest("[data-admin-chat-item]"); const deleteSentReturn=event.target.closest("[data-delete-sent-return]");
+  const ownerEdit=event.target.closest("[data-owner-edit]"); const ownerDelete=event.target.closest("[data-owner-delete]"); const ownerComplete=event.target.closest("[data-owner-complete]"); const chatItem=event.target.closest("[data-chat-item]"); const adminChatItem=event.target.closest("[data-admin-chat-item]"); const deleteSentReturn=event.target.closest("[data-delete-sent-return]"); const deleteClosedChat=event.target.closest("[data-delete-closed-chat]");
   if (event.target.closest("[data-open-form]")) { if (state.isAdmin) { resetFormForCreate("found"); formDialog.showModal(); } }
   if (event.target.closest("[data-close]")) formDialog.close();
   if (event.target.closest("[data-close-login]")) loginDialog.close();
@@ -627,6 +632,7 @@ document.addEventListener("click", async (event) => {
   }
   if(returnAction){try{await returnRequestAction(state.student.token,returnAction.dataset.requestId,returnAction.dataset.returnAction);await refreshPortal();renderMyPage();await refreshStudentDashboard();showToast("상태를 변경했어요.");}catch(error){showToast(error.message);}}
   if(deleteSentReturn&&confirm("완료된 반환 요청 기록을 마이페이지에서 삭제할까요?")){try{await deleteSentReturnHistory(state.student.token,deleteSentReturn.dataset.deleteSentReturn);await refreshPortal();renderMyPage();showToast("완료된 반환 요청 기록을 삭제했어요.");}catch(error){showToast(error.message);}}
+  if(deleteClosedChat&&confirm("종료된 채팅을 내 목록에서 삭제할까요?")){try{await deleteClosedChatFromList(state.student.token,deleteClosedChat.dataset.deleteClosedChat);await refreshPortal();renderChatInbox();showToast("종료된 채팅을 목록에서 삭제했어요.");}catch(error){showToast(error.message);}return;}
   if(openChatButton){try{await openChat(openChatButton.dataset.openChat,openChatButton.dataset.chatName,openChatButton.dataset.chatStatus);}catch(error){showToast(error.message);}}
   if(openNotification){await navigateFromNotification(openNotification.dataset.openNotification);}
   if(deleteNotification){try{await deleteStudentNotification(state.student.token,deleteNotification.dataset.deleteNotification);await refreshStudentDashboard();renderNotifications();showToast("알림을 삭제했어요.");}catch(error){showToast(error.message);}}
