@@ -365,13 +365,14 @@ function renderInquiriesList(inquiries) {
 }
 
 function renderStudentAccounts(accounts) {
-  $("#student-accounts-list").innerHTML = accounts.length ? accounts.map((account) => `
-    <div class="claim-row">
-      <strong>${escapeHtml(account.student_id)}</strong>
-      <span>${escapeHtml(account.student_name)} · ${account.is_student_admin ? "학생 관리자" : account.account_status === "approved" ? "이용 중" : "이용 제한"}</span>
-      ${account.account_status === "pending" ? `<button class="primary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인</button>` : ""}
-      ${account.is_student_admin ? "" : `<button class="secondary-button" type="button" data-reset-password="${escapeHtml(account.student_id)}" data-student-name="${escapeHtml(account.student_name)}">비밀번호 초기화</button>${account.account_status !== "rejected" ? `<button class="danger-button" type="button" data-student-status="rejected" data-student-id="${escapeHtml(account.student_id)}">제한</button>` : `<button class="secondary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">이용 복구</button>`}`}
-    </div>`).join("") : '<div class="claims-empty">가입한 학생 계정이 없습니다.</div>';
+  $("#student-accounts-list").innerHTML = accounts.length ? `<div class="student-table-wrap"><table class="student-account-table"><thead><tr><th scope="col">학번</th><th scope="col">이름</th><th scope="col">상태</th><th scope="col">등록 일시</th><th scope="col">관리</th></tr></thead><tbody>${accounts.map((account) => `
+    <tr>
+      <td data-label="학번"><strong>${escapeHtml(account.student_id)}</strong></td>
+      <td data-label="이름">${escapeHtml(account.student_name)}</td>
+      <td data-label="상태"><span class="account-status-chip">${account.is_student_admin ? "학생 관리자" : account.account_status === "approved" ? "이용 중" : account.account_status === "pending" ? "승인 대기" : "이용 제한"}</span></td>
+      <td data-label="등록 일시"><time datetime="${escapeHtml(account.created_at)}">${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(account.created_at))}</time></td>
+      <td data-label="관리"><div class="account-table-actions">${account.account_status === "pending" ? `<button class="primary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">승인</button>` : ""}${account.is_student_admin ? '<span class="account-admin-note">관리자 계정</span>' : `<button class="secondary-button" type="button" data-reset-password="${escapeHtml(account.student_id)}" data-student-name="${escapeHtml(account.student_name)}">비밀번호 초기화</button>${account.account_status !== "rejected" ? `<button class="danger-button" type="button" data-student-status="rejected" data-student-id="${escapeHtml(account.student_id)}">제한</button>` : `<button class="secondary-button" type="button" data-student-status="approved" data-student-id="${escapeHtml(account.student_id)}">이용 복구</button>`}`}</div></td>
+    </tr>`).join("")}</tbody></table></div>` : '<div class="claims-empty">가입한 학생 계정이 없습니다.</div>';
 }
 
 function renderAdminChats(rooms) {
@@ -391,8 +392,10 @@ async function openAdminOperations(){
   if(!adminOperationsDialog.open)adminOperationsDialog.showModal();
 }
 
-function downloadOperationsCsv(){
-  const rows=[["종류","이름","상태","등록일"],...state.items.map(i=>[i.postType,i.name,i.status,i.createdAt])];
+async function downloadOperationsCsv(){
+  const accounts=serverEnabled?await loadAdminStudentAccounts(studentAdminToken()):[];
+  const formatDateTime=(value)=>value?new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"";
+  const rows=[["분실물 자료"],["종류","이름","상태","등록일시"],...state.items.map(i=>[i.postType,i.name,i.status,formatDateTime(i.createdAt)]),[],["학생 계정 자료"],["학번","이름","계정 상태","관리자 여부","등록일시"],...accounts.map(account=>[account.student_id,account.student_name,account.account_status,account.is_student_admin?"관리자":"일반 학생",formatDateTime(account.created_at)])];
   const csv='\ufeff'+rows.map(row=>row.map(value=>`"${String(value??'').replaceAll('"','""')}"`).join(',')).join('\n');
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));link.download=`unjeong-lost-found-${new Date().toISOString().slice(0,10)}.csv`;link.click();URL.revokeObjectURL(link.href);
 }
@@ -887,7 +890,7 @@ $("#inquiries-list-button").addEventListener("click", async () => {
 
 $("#admin-chats-button").addEventListener("click",async()=>{try{renderAdminChats(await loadAdminChats(studentAdminToken()));adminChatsDialog.showModal();}catch(error){showToast(error.message);}});
 $("#admin-operations-button").addEventListener("click",async()=>{try{await openAdminOperations();}catch(error){showToast(error.message);}});
-$("#admin-export-button").addEventListener("click",downloadOperationsCsv);
+$("#admin-export-button").addEventListener("click",async()=>{try{await downloadOperationsCsv();showToast("운영 자료 CSV를 저장했어요.");}catch(error){showToast(error.message);}});
 
 $("#inquiry-form").addEventListener("submit", async (event) => {
   event.preventDefault();

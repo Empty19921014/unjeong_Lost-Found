@@ -393,6 +393,15 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
 .admin-chat-row { width: 100%; min-width: 0; display: grid; gap: 5px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fafafa; color: var(--text); text-align: left; word-break: keep-all; }
 .admin-chat-row span,.admin-chat-row small { color: var(--muted); }
 .admin-chat-messages .chat-message { max-width: 100%; }
+.student-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.student-account-table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+.student-account-table th { padding: 12px 14px; background: #f1f2f3; color: #555b62; font-size: .8125rem; white-space: nowrap; }
+.student-account-table td { padding: 13px 14px; border-top: 1px solid var(--line); color: var(--text); font-size: .875rem; vertical-align: middle; }
+.student-account-table time { color: var(--muted); white-space: nowrap; }
+.account-status-chip { display: inline-flex; padding: 5px 9px; border-radius: 999px; background: #eceeef; color: #4c5157; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+.account-table-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.account-table-actions button { min-height: 38px; padding: 7px 10px; font-size: .75rem; white-space: nowrap; }
+.account-admin-note { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
 body { padding-bottom: 94px; }
 
 @media (max-width: 700px) {
@@ -508,6 +517,13 @@ body {
   .nav-button { flex: 0 0 auto; min-height: 40px; padding: 7px 9px; font-size: .75rem; white-space: nowrap; }
   #install-button { display: none !important; }
   .install-device-list { grid-template-columns: 1fr; }
+  .student-table-wrap { overflow: visible; border: 0; background: transparent; }
+  .student-account-table { min-width: 0; border-collapse: separate; border-spacing: 0 10px; }
+  .student-account-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .student-account-table tbody, .student-account-table tr, .student-account-table td { display: block; width: 100%; }
+  .student-account-table tr { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .student-account-table td { display: grid; grid-template-columns: 82px minmax(0,1fr); gap: 10px; padding: 5px 0; border: 0; }
+  .student-account-table td::before { content: attr(data-label); color: var(--muted); font-size: .75rem; font-weight: 800; }
 }
 .install-card .icon-button { position: static; }
 @media (max-width: 580px) { .install-card { grid-template-columns: 1fr auto; padding: 15px; } .install-card .secondary-button { grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 46px; } .install-card .icon-button { grid-column: 2; grid-row: 1; } }
