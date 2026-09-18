@@ -4,8 +4,8 @@
   "description": "운정고등학교 교내 분실물 게시판",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#e9eaec",
-  "theme_color": "#3d4045",
+  "background_color": "#eef2f6",
+  "theme_color": "#17253a",
   "orientation": "any",
   "scope": "/",
   "icons": [
