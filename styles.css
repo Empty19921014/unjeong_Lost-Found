@@ -213,6 +213,17 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .help-admin { margin-top: 12px; padding: 15px 16px; border-radius: 14px; background: #e8edf6; color: #48617f; }
 .help-admin strong { color: #2f5179; font-size: 14px; }
 .help-admin p { margin: 5px 0 0; font-size: 13px; line-height: 1.55; }
+.faq-section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.faq-heading { margin-bottom: 12px; }
+.faq-heading .eyebrow { margin-bottom: 3px; }
+.faq-heading h3 { margin: 0; font-size: 1.125rem; }
+.faq-list { display: grid; gap: 8px; }
+.faq-list details { border: 1px solid var(--line); border-radius: 13px; background: #fafafa; }
+.faq-list summary { position: relative; padding: 14px 42px 14px 15px; color: var(--text); font-size: .9375rem; font-weight: 800; cursor: pointer; list-style: none; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.25rem; }
+.faq-list details[open] summary::after { content: "−"; }
+.faq-list details p { margin: 0; padding: 0 15px 15px; color: var(--muted); font-size: .875rem; line-height: 1.7; }
 .similar-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .similar-section h3 { margin: 0 0 12px; font-size: 15px; }
 .similar-list { display: grid; gap: 8px; }
