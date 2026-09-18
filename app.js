@@ -406,6 +406,8 @@ async function downloadOperationsCsv(){
 function openAdminChat(room) {
   $("#admin-chat-form").elements.chatId.value = room.id;
   $("#admin-chat-title").textContent = room.lost_items?.name || "채팅 내용";
+  const itemId = room.item_id || room.lost_items?.id;
+  $("#admin-chat-item-context").innerHTML = itemId ? `<button type="button" data-admin-chat-item="${escapeHtml(itemId)}"><strong>${escapeHtml(room.lost_items?.name || "관련 분실물")}</strong><span>채팅과 관련된 분실물 게시물</span></button>` : "";
   $("#admin-chat-messages").innerHTML = room.chat_messages.length ? room.chat_messages.map((message) => `
     <div class="chat-message"><strong>${message.sent_as_admin ? "관리자" : escapeHtml(message.sender_id)}</strong><p>${escapeHtml(message.message)}</p><time>${new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "short" }).format(new Date(message.created_at))}</time></div>`).join("") : '<p class="claims-empty">아직 메시지가 없습니다.</p>';
   adminChatDetailDialog.showModal();
@@ -577,7 +579,7 @@ document.addEventListener("click", async (event) => {
   const reportedChat=event.target.closest("[data-open-reported-chat]");
   const accountAction=event.target.closest("[data-account-action]");
   const resetPassword=event.target.closest("[data-reset-password]"); const adminChatRow=event.target.closest("[data-admin-chat-index]");
-  const ownerEdit=event.target.closest("[data-owner-edit]"); const ownerDelete=event.target.closest("[data-owner-delete]"); const ownerComplete=event.target.closest("[data-owner-complete]"); const chatItem=event.target.closest("[data-chat-item]");
+  const ownerEdit=event.target.closest("[data-owner-edit]"); const ownerDelete=event.target.closest("[data-owner-delete]"); const ownerComplete=event.target.closest("[data-owner-complete]"); const chatItem=event.target.closest("[data-chat-item]"); const adminChatItem=event.target.closest("[data-admin-chat-item]");
   if (event.target.closest("[data-open-form]")) { if (state.isAdmin) { resetFormForCreate("found"); formDialog.showModal(); } }
   if (event.target.closest("[data-close]")) formDialog.close();
   if (event.target.closest("[data-close-login]")) loginDialog.close();
@@ -633,6 +635,7 @@ document.addEventListener("click", async (event) => {
   if(accountAction){const action=accountAction.dataset.accountAction;try{if(action==='change-password'){const current=prompt("현재 비밀번호를 입력해 주세요.");if(!current)return;const next=prompt("새 비밀번호를 8자 이상 입력해 주세요.");if(!next)return;await studentAccountAction(state.student.token,action,current,next);showToast("비밀번호를 변경했어요.");}else{const warning=action==='deactivate'?"계정을 비활성화하면 관리자 복구 전까지 로그인할 수 없습니다. 계속할까요?":"모든 기기의 로그인을 종료할까요?";if(!confirm(warning))return;await studentAccountAction(state.student.token,action);clearStudentSession();showToast(action==='deactivate'?"계정을 비활성화했어요.":"모든 기기에서 로그아웃했어요.");}}catch(error){showToast(error.message);}}
   if(favoriteOpen&&!favoriteOpen.disabled){favoritesDialog.close();openDetail(favoriteOpen.dataset.favoriteOpen);}
   if(chatItem){chatDialog.close();openDetail(chatItem.dataset.chatItem);}
+  if(adminChatItem){adminChatDetailDialog.close();openDetail(adminChatItem.dataset.adminChatItem);}
   if(resetPassword){const form=$("#password-reset-form");form.reset();form.elements.studentId.value=resetPassword.dataset.resetPassword;$("#password-reset-student").textContent=`${resetPassword.dataset.resetPassword} · ${resetPassword.dataset.studentName}`;$("#password-reset-error").textContent="";studentAccountsDialog.close();passwordResetDialog.showModal();}
   if(adminChatRow){const rooms=JSON.parse($("#admin-chats-list").dataset.rooms||"[]");openAdminChat(rooms[Number(adminChatRow.dataset.adminChatIndex)]);}
   if(ownerEdit){myPageDialog.hidden=true;openEditForm(ownerEdit.dataset.ownerEdit,true);}

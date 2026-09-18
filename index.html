@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="분실물 알림" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
   </head>
   <body>
     <header class="topbar">
@@ -253,7 +253,7 @@
     </dialog>
 
     <dialog id="admin-chat-detail-dialog" class="modal">
-      <section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">관리자 채팅</p><h2 id="admin-chat-title">채팅 내용</h2></div><button class="icon-button" type="button" data-close-admin-chat-detail aria-label="닫기">×</button></div><div class="chat-messages admin-chat-messages" id="admin-chat-messages"></div><form class="chat-compose" id="admin-chat-form"><input name="chatId" type="hidden"><label><span class="sr-only">관리자 메시지</span><input name="message" maxlength="500" required placeholder="관리자 이름으로 메시지 보내기"></label><button class="primary-button" type="submit">전송</button></form></section>
+      <section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">관리자 채팅</p><h2 id="admin-chat-title">채팅 내용</h2></div><button class="icon-button" type="button" data-close-admin-chat-detail aria-label="닫기">×</button></div><div id="admin-chat-item-context" class="chat-item-context"></div><div class="chat-messages admin-chat-messages" id="admin-chat-messages"></div><form class="chat-compose" id="admin-chat-form"><input name="chatId" type="hidden"><label><span class="sr-only">관리자 메시지</span><input name="message" maxlength="500" required placeholder="관리자 이름으로 메시지 보내기"></label><button class="primary-button" type="submit">전송</button></form></section>
     </dialog>
 
     <dialog id="return-request-dialog" class="modal small-modal">
@@ -387,6 +387,6 @@
 
     <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=12"></script>
+    <script type="module" src="/app.js?v=13"></script>
   </body>
 </html>

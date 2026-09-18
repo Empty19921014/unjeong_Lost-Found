@@ -261,7 +261,7 @@ export async function resetStudentPassword(studentId, newPassword, studentAdminT
 export async function loadAdminChats(studentAdminToken = null) {
   if (studentAdminToken) return rpc("student_admin_data", { p_session_token: studentAdminToken, p_resource: "chats" });
   const { data, error } = await supabase.from("chat_rooms")
-    .select("id,status,created_at,requester_id,owner_id,lost_items(name),chat_messages(id,sender_id,message,created_at)")
+    .select("id,item_id,status,created_at,requester_id,owner_id,lost_items(id,name),chat_messages(id,sender_id,message,created_at)")
     .order("created_at", { ascending: false });
   throwIfError(error);
   return data.map((room) => ({ ...room, chat_messages: [...(room.chat_messages || [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)) }));
