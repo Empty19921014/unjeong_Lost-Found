@@ -380,6 +380,12 @@ p, li, dd, input, select, textarea, button { line-height: 1.55; }
 .chat-thread-copy { min-width: 0; display: grid; gap: 4px; }
 .chat-thread-copy strong, .chat-thread-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-thread-copy span { color: var(--muted); font-size: .875rem; }
+.chat-thread-copy small { color: #555b62; font-size: .75rem; font-weight: 800; }
+.chat-counterpart { margin: 4px 0 0; color: var(--muted); font-size: .875rem; font-weight: 700; }
+.chat-anonymous-setting { min-height: 58px; display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.chat-anonymous-setting input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent); }
+.chat-anonymous-setting span { display: grid; gap: 3px; }
+.chat-anonymous-setting small { color: var(--muted); font-size: .75rem; line-height: 1.5; }
 .chat-thread-meta { display: grid; justify-items: end; gap: 7px; color: var(--muted); font-size: .75rem; }
 .chat-thread-meta b { min-width: 21px; height: 21px; display: grid; place-items: center; padding: 0 6px; border-radius: 999px; background: #3d4045; color: #fff; font-size: .7rem; }
 .chat-inbox-empty { padding: 72px 20px; text-align: center; color: var(--muted); }
