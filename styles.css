@@ -631,3 +631,25 @@ img,svg,video,canvas { max-width:100%; }
   .my-page-view { left:0; right:0; width:100%; max-width:100%; padding-left:max(14px,env(safe-area-inset-left)); padding-right:max(14px,env(safe-area-inset-right)); }
   .modal-panel { max-width:100%; overflow-x:hidden; }
 }
+
+/* Compact mobile header and centered Samsung Internet dialogs */
+.nav-icon { width:22px; height:22px; display:grid; place-items:center; }
+.nav-icon svg { width:100%; height:100%; overflow:visible; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.help-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+@media(max-width:700px){
+  .topbar { gap:8px; }
+  .top-actions { justify-content:flex-start; gap:4px; }
+  .top-actions .nav-button { flex:0 0 auto; }
+  .top-actions .help-button,.top-actions .qr-button,.top-actions .refresh-button,.top-actions .notification-button { width:40px; min-width:40px; height:40px; min-height:40px; padding:0; border-radius:12px; }
+  .help-button > strong,.qr-button > strong { display:none; }
+  #student-access-button,#admin-access-button { padding-inline:9px; }
+  dialog.modal:not(#chat-dialog) { inset:0; width:calc(100% - 16px); max-width:650px; max-height:calc(100dvh - 16px); margin:auto auto max(8px,env(safe-area-inset-bottom)); }
+  dialog.small-modal { max-width:430px; }
+  dialog.modal:not(#chat-dialog) > .modal-panel { width:100%; margin:0; border-radius:22px; }
+}
+@media(max-width:380px){
+  .top-actions .help-button,.top-actions .qr-button,.top-actions .refresh-button,.top-actions .notification-button { width:38px; min-width:38px; height:38px; min-height:38px; }
+  .top-actions { gap:3px; }
+  .nav-icon { width:20px; height:20px; }
+  #student-access-button,#admin-access-button { padding-inline:7px; font-size:.75rem; }
+}

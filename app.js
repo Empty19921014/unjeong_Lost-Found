@@ -185,11 +185,11 @@ function updatePlaceOptions() {
 function updateAdminUi() {
   state.isAdmin = state.authAdmin || Boolean(state.student?.isAdmin && state.studentAdminEnabled);
   $("#admin-badge").hidden = !state.isAdmin;
-  $("#admin-access-button").textContent = state.isAdmin ? "관리 중" : "관리자";
+  $("#admin-access-button").textContent = state.isAdmin ? "관리 중" : (window.matchMedia("(max-width: 700px)").matches ? "관리" : "관리자");
   $("#admin-page-button").hidden = !state.isAdmin;
   document.body.classList.toggle("admin-mode", state.isAdmin);
   if (!state.isAdmin) adminPage.hidden = true;
-  $("#student-access-button").textContent = state.student ? "로그아웃" : "학생 로그인";
+  $("#student-access-button").textContent = state.student ? "로그아웃" : (window.matchMedia("(max-width: 700px)").matches ? "로그인" : "학생 로그인");
   const unread=visibleNotifications().filter(n=>!n.is_read).length; const count=$("#notification-count");count.textContent=unread;count.hidden=!unread;
   document.querySelectorAll("[data-open-form]").forEach((button) => { button.hidden = !state.isAdmin; });
   $("#claims-count").textContent = state.items.filter((item) => item.claim).length;
