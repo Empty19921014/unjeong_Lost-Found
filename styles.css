@@ -605,3 +605,25 @@ body { background:
 .bottom-nav-button.active { color:#234f77; }
 @media(max-width:700px){.intro{padding:22px 18px 48px;border-radius:20px}.intro::before{left:18px;right:auto;top:auto;bottom:7px;width:calc(100% - 36px);font-size:30px}.brand-mark{border-width:2px}}
 @media(max-width:480px){.chat-thread-row{grid-template-columns:minmax(0,1fr) 48px}.chat-thread-delete{min-width:42px;margin-right:2px;padding-inline:6px}.chat-thread-row .chat-thread{grid-template-columns:42px minmax(0,1fr) auto;gap:9px}.chat-thread-row .chat-thread-avatar{width:42px;height:42px}}
+
+/* Samsung Internet / installed PWA viewport stabilization */
+html,body { width:100%; max-width:100%; min-width:0; overflow-x:hidden; }
+body { min-height:100dvh; }
+.topbar { width:100%; max-width:100%; padding-left:max(10px,env(safe-area-inset-left)); padding-right:max(10px,env(safe-area-inset-right)); }
+.top-actions { max-width:100%; }
+main { max-width:1180px; }
+.intro,.controls,.board-tabs,.card-grid,.contact-section { min-width:0; max-width:100%; }
+img,svg,video,canvas { max-width:100%; }
+@media(max-width:700px){
+  main { width:auto; max-width:none; margin-left:max(14px,env(safe-area-inset-left)); margin-right:max(14px,env(safe-area-inset-right)); }
+  .topbar { padding-left:max(10px,env(safe-area-inset-left)); padding-right:max(10px,env(safe-area-inset-right)); }
+  .brand { min-width:0; }
+  .brand > span:last-child { display:none; }
+  .top-actions { width:0; flex:1 1 auto; }
+  .title-row { min-width:0; align-items:flex-start; }
+  .title-row h1 { min-width:0; max-width:100%; }
+  .summary { max-width:100%; }
+  .filter-row { width:100%; max-width:100%; margin-right:0; padding-right:0; }
+  .my-page-view { left:0; right:0; width:100%; max-width:100%; padding-left:max(14px,env(safe-area-inset-left)); padding-right:max(14px,env(safe-area-inset-right)); }
+  .modal-panel { max-width:100%; overflow-x:hidden; }
+}
