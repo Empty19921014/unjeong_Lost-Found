@@ -653,3 +653,61 @@ img,svg,video,canvas { max-width:100%; }
   .nav-icon { width:20px; height:20px; }
   #student-access-button,#admin-access-button { padding-inline:7px; font-size:.75rem; }
 }
+
+/* Two-level mobile navigation: identity first, actions second */
+@media(max-width:700px){
+  .topbar { min-height:116px; height:auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:44px 54px; align-items:center; gap:6px 5px; padding-top:max(7px,env(safe-area-inset-top)); padding-bottom:7px; }
+  .brand { grid-column:1 / 5; grid-row:1; min-width:0; gap:10px; }
+  .brand > span:last-child { display:inline !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.8125rem; }
+  .brand-mark { width:36px; height:36px; flex:0 0 36px; font-size:11px; }
+  .top-actions { display:contents; }
+  #student-access-button { grid-column:5; grid-row:1; justify-self:stretch; min-width:0; height:38px; padding:0 7px; border-color:#9fb2c4; background:#fff; color:#294f75; font-size:.75rem; }
+  #help-button { grid-column:1; grid-row:2; }
+  #qr-button { grid-column:2; grid-row:2; }
+  #refresh-button { grid-column:3; grid-row:2; }
+  #notifications-button { grid-column:4; grid-row:2; }
+  #admin-access-button { grid-column:5; grid-row:2; }
+  .top-actions .help-button,.top-actions .qr-button,.top-actions .refresh-button,.top-actions .notification-button,#admin-access-button { width:100%; min-width:0; height:52px; min-height:52px; margin:0; padding:5px 2px; display:grid; grid-template-rows:23px auto; place-items:center; align-content:center; gap:2px; border-radius:12px; }
+  .help-button > strong,.qr-button > strong,.refresh-button > strong,.notification-button > strong { display:block; max-width:100%; overflow:hidden; color:inherit; font-size:.625rem; line-height:1.1; text-overflow:ellipsis; white-space:nowrap; }
+  #admin-access-button { display:flex; font-size:.6875rem; font-weight:800; }
+  .nav-icon { width:20px; height:20px; }
+  .notification-button b { top:1px; right:5px; }
+  .my-page-view { top:116px; }
+  .date-field-group,.date-field { width:100%; min-width:0; max-width:100%; overflow:hidden; }
+  .form-grid .date-field input[type="date"] { display:block; inline-size:100%; width:100%; min-inline-size:0; max-inline-size:100%; box-sizing:border-box; -webkit-appearance:none; appearance:none; }
+}
+@media(max-width:360px){
+  .topbar { grid-template-rows:42px 50px; min-height:110px; gap:5px 4px; }
+  .top-actions .help-button,.top-actions .qr-button,.top-actions .refresh-button,.top-actions .notification-button,#admin-access-button { height:48px; min-height:48px; }
+  .brand > span:last-child { font-size:.75rem; }
+  .my-page-view { top:110px; }
+}
+
+/* Local theme picker and original UJ mascots */
+.my-page-header-actions { display:flex; align-items:center; gap:8px; }
+.theme-open-button { min-height:40px; padding:8px 12px; }
+.theme-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+.theme-options button { min-width:0; display:grid; grid-template-columns:46px minmax(0,1fr); grid-template-rows:auto auto; column-gap:11px; align-items:center; padding:12px; border:2px solid var(--line); border-radius:15px; background:#fff; color:var(--text); text-align:left; }
+.theme-options button.active { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+.theme-options strong,.theme-options small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.theme-options small { color:var(--muted); font-size:.7rem; }
+.theme-swatch { grid-row:1 / 3; width:46px; height:46px; border-radius:14px; border:1px solid rgba(30,40,50,.12); background:#315a82; }
+.theme-swatch.bear { background:#f2dfc7 url('/mascot-bear.svg') center/42px no-repeat; }
+.theme-swatch.cat { background:#fde4ed url('/mascot-cat.svg') center/42px no-repeat; }
+.theme-swatch.mono { background:linear-gradient(135deg,#24272c 0 50%,#e4e5e7 50%); }
+html[data-theme="bear"] { --bg:#f7efe5; --text:#3e3028; --muted:#78685d; --line:#dfcdbb; --soft:#f4e7d8; --dark:#8a6248; --accent:#9b6b4b; --accent-soft:#f3dfca; }
+html[data-theme="cat"] { --bg:#fff1f5; --text:#49333c; --muted:#806570; --line:#eccbd7; --soft:#fbe4ec; --dark:#b65e7c; --accent:#c66b89; --accent-soft:#fde0ea; }
+html[data-theme="mono"] { --bg:#f0f1f2; --text:#202226; --muted:#666a70; --line:#d0d2d5; --soft:#e8e9eb; --dark:#35383d; --accent:#555a61; --accent-soft:#e2e3e5; }
+html[data-theme="bear"] body { background:linear-gradient(90deg,rgba(130,91,60,.035) 1px,transparent 1px),linear-gradient(rgba(130,91,60,.035) 1px,transparent 1px),linear-gradient(180deg,#fffaf3,#f7efe5 36rem); background-size:32px 32px,32px 32px,auto; }
+html[data-theme="cat"] body { background:linear-gradient(90deg,rgba(190,91,126,.03) 1px,transparent 1px),linear-gradient(rgba(190,91,126,.03) 1px,transparent 1px),linear-gradient(180deg,#fff9fb,#fff0f5 36rem); background-size:32px 32px,32px 32px,auto; }
+html[data-theme="mono"] body { background:linear-gradient(180deg,#f8f8f8,#eceeef 36rem); }
+html[data-theme="bear"] .brand::after,html[data-theme="cat"] .brand::after { content:""; width:34px; height:34px; flex:0 0 34px; background-position:center; background-size:contain; background-repeat:no-repeat; }
+html[data-theme="bear"] .brand::after { background-image:url('/mascot-bear.svg'); }
+html[data-theme="cat"] .brand::after { background-image:url('/mascot-cat.svg'); }
+html[data-theme="bear"] .brand-mark,html[data-theme="bear"] .board-tab.active,html[data-theme="bear"] .primary-button { background:linear-gradient(135deg,#79533d,#a97855); }
+html[data-theme="cat"] .brand-mark,html[data-theme="cat"] .board-tab.active,html[data-theme="cat"] .primary-button { background:linear-gradient(135deg,#a74f6d,#d27b98); }
+html[data-theme="mono"] .brand-mark,html[data-theme="mono"] .board-tab.active,html[data-theme="mono"] .primary-button { background:linear-gradient(135deg,#292c31,#565b62); }
+html[data-theme="bear"] .intro,html[data-theme="bear"] .summary { background:linear-gradient(145deg,#fffdf9,#f3e3d2); border-color:#dbc4ae; }
+html[data-theme="cat"] .intro,html[data-theme="cat"] .summary { background:linear-gradient(145deg,#fff,#fbe2eb); border-color:#e9c2d0; }
+@media(max-width:700px){.my-page-view{top:119px}.theme-options{grid-template-columns:1fr}.theme-options button{min-height:68px}}
+@media(max-width:360px){.my-page-view{top:112px}}

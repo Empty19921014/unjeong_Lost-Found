@@ -58,6 +58,10 @@ import { setupPwa } from "./pwa.js";
 const STORAGE_KEY = "school-lost-and-found-v2";
 const ADMIN_SESSION_KEY = "school-lost-and-found-admin";
 const STUDENT_SESSION_KEY = "school-lost-and-found-student";
+const THEME_KEY = "unjeong-lost-found-theme";
+const THEMES = ["navy", "bear", "cat", "mono"];
+function applyTheme(theme){const selected=THEMES.includes(theme)?theme:"navy";document.documentElement.dataset.theme=selected;localStorage.setItem(THEME_KEY,selected);document.querySelectorAll("[data-theme-choice]").forEach((button)=>button.classList.toggle("active",button.dataset.themeChoice===selected));}
+applyTheme(localStorage.getItem(THEME_KEY)||"navy");
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
 const seedItems = [];
@@ -105,7 +109,7 @@ const conditionsDialog = $("#conditions-dialog");
 const notificationsDialog = $("#notifications-dialog");
 const activityHistoryDialog = $("#activity-history-dialog");
 const returnRequestsDialog = $("#return-requests-dialog");
-const myPageDialog = $("#my-page-dialog"); const chatPage=$("#chat-page"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const chatDialog=$("#chat-dialog");
+const myPageDialog = $("#my-page-dialog"); const chatPage=$("#chat-page"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const themeDialog=$("#theme-dialog"); const chatDialog=$("#chat-dialog");
 const passwordResetDialog=$("#password-reset-dialog"); const adminChatsDialog=$("#admin-chats-dialog"); const adminChatDetailDialog=$("#admin-chat-detail-dialog");
 const helpDialog = $("#help-dialog");
 const qrDialog = $("#qr-dialog");
@@ -608,6 +612,7 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-activity-history]")) activityHistoryDialog.close();
   if (event.target.closest("[data-close-return-requests]")) returnRequestsDialog.close();
   if(event.target.closest("[data-close-my-page]")){myPageDialog.hidden=true;selectBottomNav("home-nav-button");document.querySelector(`[data-board="${state.board}"]`)?.classList.add("active");}if(event.target.closest("[data-close-chat-page]")){chatPage.hidden=true;selectBottomNav("home-nav-button");}if(event.target.closest("[data-close-profile]"))profileDialog.close();if(event.target.closest("[data-close-chat]"))chatDialog.close();
+  if(event.target.closest("[data-close-theme]"))themeDialog.close();
   if (event.target.closest("[data-close-help]")) helpDialog.close();
   if (event.target.closest("[data-close-detail]")) detailDialog.close();
   if (itemCard && !favorite) openDetail(itemCard.dataset.itemId);
@@ -651,6 +656,8 @@ document.addEventListener("click", async (event) => {
   if(ownerDelete&&confirm("내 게시물을 삭제할까요?")){try{await manageStudentOwnItem(state.student.token,ownerDelete.dataset.ownerDelete,"delete");await refreshFromServer();await refreshPortal();renderMyPage();showToast("게시물을 삭제했어요.");}catch(error){showToast(error.message);}}
   if(ownerComplete&&confirm("반환 완료 처리하면 게시물이 일반 목록에서 숨겨집니다. 계속할까요?")){try{await manageStudentOwnItem(state.student.token,ownerComplete.dataset.ownerComplete,"complete");await refreshFromServer();await refreshPortal();renderMyPage();showToast("반환 완료 처리했어요.");}catch(error){showToast(error.message);}}
   if(event.target.closest("#edit-profile-button,[data-edit-profile]")){const p=state.portal.profile,f=$("#profile-form");f.elements.nickname.value=p.nickname||"";f.elements.profileImage.value=p.profile_image||"";f.elements.bio.value=p.bio||"";f.elements.grade.value=p.grade||"";f.elements.classNumber.value=p.class_number||"";f.elements.chatAnonymous.checked=Boolean(p.chat_anonymous);profileDialog.showModal();}
+  if(event.target.closest("[data-theme-settings]")){applyTheme(localStorage.getItem(THEME_KEY)||"navy");themeDialog.showModal();}
+  const themeChoice=event.target.closest("[data-theme-choice]");if(themeChoice){applyTheme(themeChoice.dataset.themeChoice);showToast("테마를 변경했어요.");}
   if(event.target.closest("[data-my-favorites]"))$("#favorites-button").click();
   if(event.target.closest("[data-open-received-history]"))openActivityHistory("received");
   if(event.target.closest("[data-open-return-history]"))openActivityHistory("returns");
@@ -1114,7 +1121,7 @@ form.addEventListener("submit", async (event) => {
   finally { submitButton.disabled = false; submitButton.textContent = values.itemId ? "수정 내용 저장" : "등록하기"; }
 });
 
-[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, adminOperationsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,chatDialog,helpDialog,qrDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, adminOperationsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,themeDialog,chatDialog,helpDialog,qrDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
 
 document.querySelectorAll("[data-close-qr]").forEach((button) => button.addEventListener("click", () => qrDialog.close()));
 
