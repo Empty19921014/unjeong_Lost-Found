@@ -70,7 +70,7 @@ function setMobileMenu(open){
   mobileMenuButton?.setAttribute("aria-expanded", String(Boolean(open)));
   mobileMenuButton?.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
 }
-window.addEventListener("resize",()=>{if(window.innerWidth>900)setMobileMenu(false);});
+window.addEventListener("resize",()=>{if(window.innerWidth>1180)setMobileMenu(false);});
 document.addEventListener("keydown",(event)=>{if(event.key==="Escape")setMobileMenu(false);});
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
