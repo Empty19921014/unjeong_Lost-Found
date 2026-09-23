@@ -88,6 +88,7 @@ export function setupPwa({ showToast }) {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (!refreshing) { refreshing = true; location.reload(); } });
   navigator.serviceWorker.register("/service-worker.js").then((registration) => {
+    registration.update().catch(() => {});
     const offerUpdate = (worker) => {
       if (worker && navigator.serviceWorker.controller && confirm("새로운 버전이 있습니다. 업데이트하시겠습니까?")) worker.postMessage({ type: "SKIP_WAITING" });
     };
