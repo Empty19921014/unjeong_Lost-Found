@@ -59,9 +59,19 @@ const STORAGE_KEY = "school-lost-and-found-v2";
 const ADMIN_SESSION_KEY = "school-lost-and-found-admin";
 const STUDENT_SESSION_KEY = "school-lost-and-found-student";
 const THEME_KEY = "unjeong-lost-found-theme";
-const THEMES = ["navy", "bear", "cat", "mono"];
-function applyTheme(theme){const selected=THEMES.includes(theme)?theme:"navy";document.documentElement.dataset.theme=selected;localStorage.setItem(THEME_KEY,selected);document.querySelectorAll("[data-theme-choice]").forEach((button)=>button.classList.toggle("active",button.dataset.themeChoice===selected));}
+const THEMES = ["navy", "forest", "sunset", "mono"];
+function applyTheme(theme){const migrated=theme==="bear"?"forest":theme==="cat"?"sunset":theme;const selected=THEMES.includes(migrated)?migrated:"navy";document.documentElement.dataset.theme=selected;localStorage.setItem(THEME_KEY,selected);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",({navy:"#365f8f",forest:"#38634e",sunset:"#825166",mono:"#35383d"})[selected]);document.querySelectorAll("[data-theme-choice]").forEach((button)=>button.classList.toggle("active",button.dataset.themeChoice===selected));}
 applyTheme(localStorage.getItem(THEME_KEY)||"navy");
+const mobileMenuButton = document.querySelector("#mobile-menu-button");
+const topActions = document.querySelector("#top-actions");
+function setMobileMenu(open){
+  topActions?.classList.toggle("mobile-open", Boolean(open));
+  mobileMenuButton?.classList.toggle("active", Boolean(open));
+  mobileMenuButton?.setAttribute("aria-expanded", String(Boolean(open)));
+  mobileMenuButton?.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+}
+window.addEventListener("resize",()=>{if(window.innerWidth>700)setMobileMenu(false);});
+document.addEventListener("keydown",(event)=>{if(event.key==="Escape")setMobileMenu(false);});
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
 const seedItems = [];
@@ -571,6 +581,13 @@ function showToast(message) {
 }
 
 document.addEventListener("click", async (event) => {
+  if(event.target.closest("#mobile-menu-button")){
+    setMobileMenu(!topActions.classList.contains("mobile-open"));
+    return;
+  }
+  if(topActions?.classList.contains("mobile-open")){
+    if(event.target.closest("#top-actions .nav-button") || !event.target.closest("#top-actions")) setMobileMenu(false);
+  }
   const itemCard = event.target.closest("[data-item-id]");
   const similar = event.target.closest("[data-similar-id]");
   const edit = event.target.closest("[data-edit-item]");
