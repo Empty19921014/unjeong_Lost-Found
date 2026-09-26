@@ -58,3 +58,6 @@ pnpm build
 - 비공개 검증용: 본인 확인 답변의 SHA-256 해시
 
 수령 완료를 누르면 해당 분실물과 연결된 예약 정보가 삭제됩니다. 예약은 24시간이 지나면 자동으로 만료됩니다.
+# 웹 푸시 알림
+
+웹 푸시는 `send-student-push` Supabase Edge Function과 `push_config`의 런타임 값으로 동작합니다. 저장소의 `PENDING_RUNTIME_*` 값은 실제 비밀값이 아니며, 새 Supabase 프로젝트로 이전할 때는 VAPID 키·디스패치 비밀값·호출용 JWT를 별도로 설정해야 합니다. 개인 키와 디스패치 비밀값은 프론트엔드 코드나 Git에 저장하지 마세요.

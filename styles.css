@@ -233,6 +233,11 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .faq-list details p { margin: 0; padding: 0 15px 15px; color: var(--muted); font-size: .875rem; line-height: 1.7; }
 .password-help { margin: -4px 0 2px; color: var(--muted); font-size: .8125rem; line-height: 1.55; }
 .request-next-step { display: block; padding: 9px 11px; border-radius: 10px; background: var(--accent-soft); color: var(--text); line-height: 1.5; }
+.push-setting { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0; border-bottom:1px solid var(--line); }
+.push-setting span { display:grid; gap:3px; min-width:0; }
+.push-setting small { color:var(--muted); line-height:1.45; }
+.push-setting button { flex:0 0 auto; min-height:42px; }
+@media (max-width: 520px) { .push-setting { align-items:stretch; flex-direction:column; } .push-setting button { width:100%; } }
 .similar-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .similar-section h3 { margin: 0 0 12px; font-size: 15px; }
 .similar-list { display: grid; gap: 8px; }

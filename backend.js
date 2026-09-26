@@ -303,6 +303,14 @@ export async function deleteStudentNotification(sessionToken, notificationId) {
 }
 
 export const studentNotificationAction = (token, action, notificationId = null) => rpc("student_notification_action", { p_session_token: token, p_action: action, p_notification_id: notificationId });
+export const savePushSubscription = (token, subscription) => rpc("student_set_push_subscription", {
+  p_session_token: token,
+  p_endpoint: subscription.endpoint,
+  p_p256dh: subscription.p256dh || null,
+  p_auth: subscription.auth || null,
+  p_user_agent: subscription.userAgent || null,
+  p_enabled: subscription.enabled !== false
+});
 export const renewStudentItem = (token, itemId) => rpc("student_renew_item", { p_session_token: token, p_item_id: itemId });
 export const reportContent = (token, targetType, targetId, reason) => rpc("student_report_content", { p_session_token: token, p_target_type: targetType, p_target_id: targetId, p_reason: reason });
 export const loadAdminOperations = (token, resource) => rpc("student_admin_operations_data", { p_session_token: token, p_resource: resource });
