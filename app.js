@@ -488,12 +488,13 @@ function renderAdminReturnRequests(requests) {
 }
 
 const requestLabels={requested:"반환 요청",accepted:"요청 수락",chatting:"채팅 중",meeting:"반환 약속",completed:"반환 완료",rejected:"요청 거절",cancelled:"요청 취소"};
+const requestNextSteps={requested:"채팅에서 특징을 확인하고 작성자의 응답을 기다려 주세요.",accepted:"채팅에서 반환 시간과 장소를 정해 주세요.",chatting:"채팅에서 반환 시간과 장소를 정해 주세요.",meeting:"실제로 전달한 뒤 양쪽 모두 완료를 확인해 주세요.",completed:"반환 절차가 완료되었습니다.",rejected:"작성자가 요청을 거절했습니다.",cancelled:"취소된 요청입니다."};
 function notificationSettings(){return getNotificationSettings();}
 function visibleNotifications(){return filterInternalNotifications(state.dashboard.notifications);}
 async function refreshPortal(){ if(!state.student)return; state.portal=await loadStudentPortal(state.student.token); }
 function requestItemName(r){return state.items.find(i=>i.id===r.item_id)?.name||state.portal?.myPosts?.find(i=>i.id===r.item_id)?.name||"분실물";}
 function requestChat(r){return state.portal?.chats?.find(c=>c.itemId===r.item_id);}
-function requestCard(r,received=false){const chat=requestChat(r);return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><p>${escapeHtml(r.confirmation||"")}</p><div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&!['rejected','cancelled'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&['chatting','meeting'].includes(r.status)&&!r.owner_confirmed_at?`<button class="primary-button" data-return-action="confirm-delivery" data-request-id="${r.id}">전달 완료</button>`:""}${!received&&['chatting','meeting'].includes(r.status)&&!r.requester_confirmed_at?`<button class="primary-button" data-return-action="confirm-receipt" data-request-id="${r.id}">물건을 받았어요</button>`:""}${r.owner_confirmed_at&&!r.requester_confirmed_at?'<span class="status-chip">상대 확인 대기</span>':''}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}${!received&&r.status==='completed'?`<button class="danger-button" data-delete-sent-return="${r.id}">기록 삭제</button>`:""}</div></article>`}
+function requestCard(r,received=false){const chat=requestChat(r);return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><small class="request-next-step">다음 단계 · ${escapeHtml(requestNextSteps[r.status]||"상태를 확인해 주세요.")}</small><p>${escapeHtml(r.confirmation||"")}</p><div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&!['rejected','cancelled'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&['chatting','meeting'].includes(r.status)&&!r.owner_confirmed_at?`<button class="primary-button" data-return-action="confirm-delivery" data-request-id="${r.id}">전달 완료</button>`:""}${!received&&['chatting','meeting'].includes(r.status)&&!r.requester_confirmed_at?`<button class="primary-button" data-return-action="confirm-receipt" data-request-id="${r.id}">물건을 받았어요</button>`:""}${r.owner_confirmed_at&&!r.requester_confirmed_at?'<span class="status-chip">상대 확인 대기</span>':''}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}${!received&&r.status==='completed'?`<button class="danger-button" data-delete-sent-return="${r.id}">기록 삭제</button>`:""}</div></article>`}
 function renderMyPage(){
   const p=state.portal,pr=p.profile,s=p.stats,n=notificationSettings();
   const activePosts=p.myPosts.filter(i=>i.status!=='completed');
@@ -515,7 +516,7 @@ async function openChat(id,name,status='active'){const messages=await loadChatMe
 
 function renderChatInbox(){
   const chats=state.portal?.chats||[];
-  $("#chat-inbox-list").innerHTML=chats.length?chats.map((chat)=>`<button class="chat-thread" type="button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}"><span class="chat-thread-avatar">${escapeHtml((chat.otherName||"?").trim().slice(0,1))}</span><span class="chat-thread-copy"><strong>${escapeHtml(chat.itemName)}</strong><small>${escapeHtml(chat.otherName||"학생")}</small><span>${escapeHtml(chat.lastMessage||"대화를 시작해보세요")}</span></span><span class="chat-thread-meta"><span>${chat.status==='closed'?'종료됨':'1:1 대화'}</span>${chat.unread?`<b>${chat.unread}</b>`:''}</span></button>`).join(''):`<div class="chat-inbox-empty"><span class="paper-plane-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 3 9.8 14.2M21 3l-7.1 18-4.1-6.8L3 10.1 21 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>아직 대화가 없습니다.</strong><p>반환 요청이 승인되면 이곳에 채팅방이 표시됩니다.</p></div>`;
+  $("#chat-inbox-list").innerHTML=chats.length?chats.map((chat)=>`<button class="chat-thread" type="button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}"><span class="chat-thread-avatar">${escapeHtml((chat.otherName||"?").trim().slice(0,1))}</span><span class="chat-thread-copy"><strong>${escapeHtml(chat.itemName)}</strong><small>${escapeHtml(chat.otherName||"학생")}</small><span>${escapeHtml(chat.lastMessage||"대화를 시작해보세요")}</span></span><span class="chat-thread-meta"><span>${chat.status==='closed'?'종료됨':'1:1 대화'}</span>${chat.unread?`<b>${chat.unread}</b>`:''}</span></button>`).join(''):`<div class="chat-inbox-empty"><span class="paper-plane-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 3 9.8 14.2M21 3l-7.1 18-4.1-6.8L3 10.1 21 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>아직 대화가 없습니다.</strong><p>반환 요청을 보내거나 받으면 이곳에 채팅방이 표시됩니다.</p></div>`;
   document.querySelectorAll("#chat-inbox-list .chat-thread[data-chat-status='closed']").forEach((button)=>{
     const row=document.createElement("article");row.className="chat-thread-row";button.replaceWith(row);row.append(button);
     const remove=document.createElement("button");remove.type="button";remove.className="chat-thread-delete";remove.dataset.deleteClosedChat=button.dataset.openChat;remove.textContent="삭제";remove.setAttribute("aria-label","종료된 채팅 삭제");row.append(remove);
@@ -1189,6 +1190,30 @@ async function initializeApp() {
 }
 
 initializeApp();
+
+let backgroundRefreshRunning = false;
+async function refreshStudentActivityInBackground() {
+  if (backgroundRefreshRunning || !serverEnabled || !state.student || !navigator.onLine) return;
+  backgroundRefreshRunning = true;
+  try {
+    await refreshStudentDashboard();
+    if (!myPageDialog.hidden || !chatPage.hidden) {
+      await refreshPortal();
+      if (!myPageDialog.hidden) renderMyPage();
+      if (!chatPage.hidden) renderChatInbox();
+    }
+  } catch (error) {
+    if (isExpiredStudentSession(error)) window.dispatchEvent(new Event("unjeong:student-session-expired"));
+  } finally {
+    backgroundRefreshRunning = false;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshStudentActivityInBackground();
+});
+window.addEventListener("online", refreshStudentActivityInBackground);
+setInterval(refreshStudentActivityInBackground, 60 * 1000);
 
 setInterval(async () => {
   if (!serverEnabled || !state.student || !navigator.onLine) return;

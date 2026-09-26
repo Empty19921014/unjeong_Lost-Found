@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="분실물 알림" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=18" />
+    <link rel="stylesheet" href="styles.css?v=19" />
   </head>
   <body>
     <header class="topbar">
@@ -118,6 +118,7 @@
         <label class="password-field"><span>이름</span><input name="studentName" required maxlength="20" placeholder="예: 홍길동" /></label>
         <label class="password-field"><span>비밀번호</span><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="8자 이상" /></label>
         <label class="password-field"><span>비밀번호 확인 <small>회원가입 시</small></span><input name="passwordConfirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력" /></label>
+        <p class="password-help">비밀번호를 잊었다면 21017 권현빈에게 직접 찾아와 본인 확인 후 초기화를 요청하세요.</p>
         <label class="privacy-consent"><input name="privacyConsent" type="checkbox" /><span>회원가입 시 개인정보 수집·이용 안내에 동의합니다.</span></label>
         <details class="privacy-summary"><summary>개인정보 수집·이용 안내</summary><p>학번·이름·비밀번호와 서비스 활동을 계정 확인, 분실물 반환 및 안전 관리 목적으로 처리합니다. 비밀번호는 해시로 저장하며, 삭제를 원하면 로그인 후 문의하기로 요청할 수 있습니다. 학교 운영 종료 또는 삭제 요청 처리 시 관련 정보를 정리합니다.</p></details>
         <p class="form-error" id="student-login-error" role="alert"></p>
@@ -392,7 +393,7 @@
             <details><summary>분실 장소나 날짜를 정확히 모르겠어요.</summary><p>등록 화면에서 ‘장소 미상’ 또는 ‘날짜 미상’을 선택할 수 있습니다. 대신 마지막으로 확인한 상황이나 물건 특징을 자세히 적어주세요.</p></details>
             <details><summary>반환 요청을 잘못 보냈어요.</summary><p>마이페이지의 ‘보낸 반환 요청’에서 진행 상태를 확인하세요. 아직 상대가 수락하지 않았다면 요청을 취소할 수 있습니다.</p></details>
             <details><summary>채팅에서 불편한 메시지를 받았어요.</summary><p>채팅방의 ‘신고 및 차단’을 누르고 사유를 작성하세요. 관리자가 신고된 대화를 확인할 수 있으며 상대방과의 추가 메시지도 차단됩니다.</p></details>
-            <details><summary>알림이 보이지 않아요.</summary><p>상단 종 모양 버튼과 마이페이지의 알림 설정을 확인하세요. 현재 알림은 사이트 내부에서 제공되므로 새 내용을 확인하려면 앱을 열거나 새로고침해야 할 수 있습니다.</p></details>
+            <details><summary>알림이 보이지 않아요.</summary><p>상단 종 모양 버튼과 마이페이지의 알림 설정을 확인하세요. 앱을 다시 열거나 화면으로 돌아오면 새 알림을 자동 확인하며, 상단 새로고침 버튼으로 즉시 확인할 수도 있습니다. 현재는 앱 내부 알림만 지원합니다.</p></details>
             <details><summary>앱 설치 메뉴가 나타나지 않아요.</summary><p>시크릿 모드를 종료하고 설치 안내에서 기기별 방법을 확인하세요. 이미 설치된 경우에는 설치 메뉴가 다시 나타나지 않습니다.</p></details>
           </div>
         </section>
@@ -402,6 +403,6 @@
 
     <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=20"></script>
+    <script type="module" src="/app.js?v=21"></script>
   </body>
 </html>
