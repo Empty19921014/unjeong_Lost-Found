@@ -52,6 +52,7 @@ import {
   ,updateStudentOwnItem
   ,manageStudentOwnItem
   ,savePushSubscription
+  ,savePushPreferences
 } from "./backend.js";
 import { enablePushNotifications, filterInternalNotifications, getNotificationSettings, hasPushSubscription, pushNotificationState, saveNotificationSetting } from "./notifications.js";
 import { setupPwa } from "./pwa.js?v=2";
@@ -122,6 +123,11 @@ const notificationsDialog = $("#notifications-dialog");
 const activityHistoryDialog = $("#activity-history-dialog");
 const returnRequestsDialog = $("#return-requests-dialog");
 const myPageDialog = $("#my-page-dialog"); const chatPage=$("#chat-page"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const themeDialog=$("#theme-dialog"); const chatDialog=$("#chat-dialog");
+const pageOverlays = [myPageDialog, chatPage, adminPage];
+const syncPageScrollLock = () => document.body.classList.toggle("page-overlay-open", pageOverlays.some((page) => !page.hidden));
+const pageOverlayObserver = new MutationObserver(syncPageScrollLock);
+pageOverlays.forEach((page) => pageOverlayObserver.observe(page, { attributes: true, attributeFilter: ["hidden"] }));
+syncPageScrollLock();
 const passwordResetDialog=$("#password-reset-dialog"); const adminChatsDialog=$("#admin-chats-dialog"); const adminChatDetailDialog=$("#admin-chat-detail-dialog");
 const helpDialog = $("#help-dialog");
 const qrDialog = $("#qr-dialog");
@@ -1276,7 +1282,7 @@ document.querySelectorAll("[data-board]").forEach((tab) => tab.addEventListener(
   render();
 }));
 
-document.addEventListener("change",(event)=>{const input=event.target.closest("[data-notification-setting]");if(!input)return;saveNotificationSetting(input.dataset.notificationSetting,input.checked);showToast("알림 설정을 저장했어요.");});
+document.addEventListener("change",async(event)=>{const input=event.target.closest("[data-notification-setting]");if(!input||input.disabled)return;if(input.dataset.notificationSetting!=="newItems"){input.checked=true;showToast("채팅과 반환 알림은 안전한 연락을 위해 항상 켜져 있어요.");return;}saveNotificationSetting("newItems",input.checked);try{if(state.student&&pushSubscribed)await savePushPreferences(state.student.token,input.checked);showToast("알림 설정을 저장했어요.");}catch(error){input.checked=!input.checked;saveNotificationSetting("newItems",input.checked);showToast(error.message);}});
 
 document.addEventListener("click", (event) => {
   const criticalAction = event.target.closest("#chat-nav-button,[data-open-chat],[data-request-return],[data-return-action],[data-open-form],#lost-submit-button");
@@ -1291,6 +1297,7 @@ async function activateRequiredPush(button) {
   button.disabled = true;
   try {
     await enablePushNotifications(state.student.token, savePushSubscription);
+    await savePushPreferences(state.student.token, getNotificationSettings().newItems);
     pushSubscribed = true;
     if (pushRequiredDialog.open) pushRequiredDialog.close();
     if (!myPageDialog.hidden && state.portal) renderMyPage();

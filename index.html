@@ -19,12 +19,12 @@
         <span class="brand-mark">UJ</span>
         <span>운정 Lost &amp; Found</span>
       </a>
+      <button class="nav-button refresh-button header-refresh-button" id="refresh-button" type="button" aria-label="최신 정보 새로고침" title="새로고침"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5"/><path d="M18.2 16a8 8 0 1 1 .8-7l1 3"/></svg></span><strong>새로고침</strong></button>
       <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="메뉴 열기" aria-controls="top-actions" aria-expanded="false"><span></span><span></span><span></span></button>
       <nav class="top-actions" id="top-actions" aria-label="주요 메뉴">
         <span class="admin-badge" id="admin-badge" hidden>관리자 모드</span>
         <button class="nav-button help-button" id="help-button" type="button" aria-label="도움말" title="도움말"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 0 1 4.6 1c0 2-2.3 2.1-2.3 4"/><path d="M12 17.2h.01"/></svg></span><strong>도움말</strong></button>
         <button class="nav-button qr-button" id="qr-button" type="button" aria-label="사이트 QR 코드 표시" title="QR 코드 표시"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2v3h-2zM14 18h3v2h-3zM19 19h1v1h-1z"/></svg></span><strong>QR</strong></button>
-        <button class="nav-button refresh-button" id="refresh-button" type="button" aria-label="최신 정보 새로고침" title="새로고침"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5"/><path d="M18.2 16a8 8 0 1 1 .8-7l1 3"/></svg></span><strong>새로고침</strong></button>
         <button class="nav-button" id="install-button" type="button" hidden>앱 설치</button>
         <button class="nav-button" id="student-access-button" type="button">학생 로그인</button>
         <button class="nav-button notification-button" id="notifications-button" type="button" aria-label="알림" title="알림"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 8h18c0-1-3-1-3-8Z"/><path d="M10 20h4"/></svg></span><strong>알림</strong><b id="notification-count" hidden>0</b></button>
@@ -392,10 +392,10 @@
             <article><strong>계정</strong><p>학번·이름·비밀번호 회원가입, 로그인 유지, 익명 게시, 프로필·비밀번호 변경, 내 게시물과 활동 기록</p></article>
             <article><strong>반환</strong><p>내 물건 같아요, 중복 요청 방지, 요청 상태 알림, 받은·보낸 요청 기록, 반환 약속과 완료 처리</p></article>
             <article><strong>채팅</strong><p>게시물 관련 1:1 채팅, 상대 이름 또는 익명 표시, 읽음 표시, 게시물 바로가기, 종료 채팅 숨기기, 신고·차단</p></article>
-            <article><strong>관심·알림</strong><p>즐겨찾기, 내 관심목록, 관심 조건, 새 물품·반환 상태·새 메시지 알림, 휴대폰 웹 푸시, 알림 이동·삭제와 알림별 설정</p></article>
+            <article><strong>관심·알림</strong><p>즐겨찾기, 관심 조건, 알림 이동·삭제를 지원합니다. 새 물품 알림은 선택할 수 있고, 채팅·반환 알림은 안전한 연락을 위해 항상 전송됩니다.</p></article>
             <article><strong>문의·관리</strong><p>로그인 사용자 문의와 관리자 답변, 학생·게시물·반환 요청·채팅 신고 관리, 계정 검색·CSV, 비밀번호 초기화</p></article>
             <article><strong>설치·공유</strong><p>PWA 홈 화면 설치, 기기별 설치 안내, QR·링크 공유, 오프라인 안내, 새 버전 업데이트</p></article>
-            <article><strong>화면 설정</strong><p>마이페이지에서 네이비·숲·노을·모노 테마 선택, 기기별 저장, 모바일 햄버거 메뉴와 반응형 화면</p></article>
+            <article><strong>화면 설정</strong><p>마이페이지에서 테마를 선택할 수 있습니다. 모바일에서는 새로고침이 상단에 항상 보이고, 나머지 기능은 햄버거 메뉴에서 확인합니다.</p></article>
           </div>
         </section>
         <section class="faq-section" aria-labelledby="faq-title">
@@ -406,7 +406,7 @@
             <details><summary>분실 장소나 날짜를 정확히 모르겠어요.</summary><p>등록 화면에서 ‘장소 미상’ 또는 ‘날짜 미상’을 선택할 수 있습니다. 대신 마지막으로 확인한 상황이나 물건 특징을 자세히 적어주세요.</p></details>
             <details><summary>반환 요청을 잘못 보냈어요.</summary><p>마이페이지의 ‘보낸 반환 요청’에서 진행 상태를 확인하세요. 아직 상대가 수락하지 않았다면 요청을 취소할 수 있습니다.</p></details>
             <details><summary>채팅에서 불편한 메시지를 받았어요.</summary><p>채팅방의 ‘신고 및 차단’을 누르고 사유를 작성하세요. 관리자가 신고된 대화를 확인할 수 있으며 상대방과의 추가 메시지도 차단됩니다.</p></details>
-            <details><summary>푸시 알림이 오지 않아요.</summary><p>마이페이지의 알림 설정에서 ‘푸시 켜기’를 누른 뒤 브라우저의 알림 권한을 허용하세요. iPhone·iPad는 Safari에서 홈 화면에 앱을 추가한 뒤 설치된 앱에서 설정해야 합니다. 거부한 권한은 휴대폰의 사이트 설정에서 다시 허용할 수 있습니다.</p></details>
+            <details><summary>푸시 알림이 오지 않아요.</summary><p>마이페이지의 알림 설정에서 ‘푸시 켜기’를 누른 뒤 브라우저의 알림 권한을 허용하세요. 채팅·반환 알림은 필수이며, 새 물품 알림만 끌 수 있습니다. iPhone·iPad는 Safari에서 홈 화면에 앱을 추가한 뒤 설치된 앱에서 설정해야 합니다. 거부한 권한은 휴대폰의 사이트 설정에서 다시 허용할 수 있습니다.</p></details>
             <details><summary>앱 설치 메뉴가 나타나지 않아요.</summary><p>시크릿 모드를 종료하고 설치 안내에서 기기별 방법을 확인하세요. 이미 설치된 경우에는 설치 메뉴가 다시 나타나지 않습니다.</p></details>
           </div>
         </section>

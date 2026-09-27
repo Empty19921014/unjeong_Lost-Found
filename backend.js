@@ -311,6 +311,10 @@ export const savePushSubscription = (token, subscription) => rpc("student_set_pu
   p_user_agent: subscription.userAgent || null,
   p_enabled: subscription.enabled !== false
 });
+export const savePushPreferences = (token, notifyNewItems) => rpc("student_update_push_preferences", {
+  p_session_token: token,
+  p_notify_new_items: Boolean(notifyNewItems)
+});
 export const renewStudentItem = (token, itemId) => rpc("student_renew_item", { p_session_token: token, p_item_id: itemId });
 export const reportContent = (token, targetType, targetId, reason) => rpc("student_report_content", { p_session_token: token, p_target_type: targetType, p_target_id: targetId, p_reason: reason });
 export const loadAdminOperations = (token, resource) => rpc("student_admin_operations_data", { p_session_token: token, p_resource: resource });
