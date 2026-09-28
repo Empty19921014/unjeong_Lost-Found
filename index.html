@@ -11,9 +11,34 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="분실물 알림" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=24" />
+    <link rel="stylesheet" href="styles.css?v=25" />
   </head>
   <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 0 1 4.6 1c0 2-2.3 2.1-2.3 4M12 17h.01"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 15a5 5 0 0 1 3.5 5"/></symbol>
+      <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 7H5v4M5.5 10.5A7 7 0 1 0 8 5.2"/><path d="m10 12 2 2 4-4"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+      <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m4 11 14-6v14L4 13v-2Z"/><path d="M7 14v5h4v-3"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 8h18c0-1-3-1-3-8Z"/><path d="M10 20h4"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+      <symbol id="i-user-edit" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M3 20a6 6 0 0 1 10-4.5M15 18l4.5-4.5 2 2L17 20h-2v-2Z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m4 8 8-4 8 4-8 4-8-4Z"/><path d="M4 8v9l8 4 8-4V8M12 12v9"/></symbol>
+      <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13h4v7H6a2 2 0 0 1-2-2v-5ZM20 13h-4v7h2a2 2 0 0 0 2-2v-5Z"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10-3.5-3.5-10 10L4 20ZM14 6.5 17.5 10"/></symbol>
+      <symbol id="i-shirt" viewBox="0 0 24 24"><path d="m8 4-5 3 3 5 2-1v9h8v-9l2 1 3-5-5-3a4 4 0 0 1-8 0Z"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h4"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    </svg>
     <header class="topbar">
       <a class="brand" href="#" aria-label="운정 Lost and Found 처음으로">
         <span class="brand-mark">UJ</span>
@@ -57,11 +82,11 @@
         </div>
       </section>
 
-      <button class="lost-submit-button" id="lost-submit-button" type="button" hidden>＋ 잃어버린 물건 등록하기</button>
+      <button class="lost-submit-button" id="lost-submit-button" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>잃어버린 물건 등록하기</span></button>
 
       <section class="controls" aria-label="분실물 검색 및 필터">
         <label class="search-box">
-          <span aria-hidden="true">⌕</span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg>
           <span class="sr-only">분실물 검색</span>
           <input id="search-input" type="search" placeholder="물건, 장소, 특징으로 검색" autocomplete="off" />
         </label>
@@ -85,7 +110,7 @@
       </div>
       <section class="card-grid" id="item-list" aria-label="분실물 목록"></section>
       <section class="empty-state" id="empty-state" hidden>
-        <div aria-hidden="true">⌕</div>
+        <div aria-hidden="true"><svg class="empty-icon"><use href="#i-search"/></svg></div>
         <h2>검색 결과가 없어요</h2>
         <p>다른 검색어나 카테고리를 선택해 보세요.</p>
       </section>
@@ -109,7 +134,7 @@
       <button class="bottom-nav-button" id="admin-page-button" type="button" aria-selected="false" hidden><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.2-3.3 8.3-8 10-4.7-1.7-8-4.8-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><strong>관리자</strong><small>관리 도구</small></button>
     </nav>
 
-    <button class="floating-add" type="button" data-open-form aria-label="분실물 등록" hidden>＋</button>
+    <button class="floating-add" type="button" data-open-form aria-label="분실물 등록" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
 
     <dialog id="student-login-dialog" class="modal small-modal">
       <form id="student-login-form" class="modal-panel login-panel">
@@ -164,7 +189,7 @@
             <span>물건 사진</span>
             <label class="upload-zone" id="upload-zone">
               <input name="photoFile" id="photo-file" type="file" accept="image/*" />
-              <span class="upload-icon" aria-hidden="true">↑</span>
+              <span class="upload-icon" aria-hidden="true"><svg class="ui-icon"><use href="#i-upload"/></svg></span>
               <strong>사진을 선택하거나 여기에 놓아주세요</strong>
               <small>JPG, PNG 등 · 최대 8MB · 자동 압축</small>
             </label>
@@ -234,7 +259,7 @@
     <dialog id="student-accounts-dialog" class="modal">
       <section class="modal-panel">
         <div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>학생 계정 목록</h2></div><button class="icon-button" type="button" data-close-student-accounts aria-label="닫기">×</button></div>
-        <label class="account-search-box"><span aria-hidden="true">⌕</span><input id="student-account-search" type="search" placeholder="학번 또는 이름 검색" autocomplete="off" /><small id="student-account-search-result"></small></label>
+        <label class="account-search-box"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><input id="student-account-search" type="search" placeholder="학번 또는 이름 검색" autocomplete="off" /><small id="student-account-search-result"></small></label>
         <div class="claims-list" id="student-accounts-list"></div>
       </section>
     </dialog>
@@ -312,16 +337,16 @@
         <div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>관리자 페이지</h2></div><button class="icon-button" type="button" data-close-admin-page aria-label="닫기">×</button></div>
         <p class="admin-page-copy">학생 계정과 게시물, 반환 과정 및 문의를 한곳에서 관리합니다.</p>
         <div class="admin-actions-grid">
-          <button class="primary-button" type="button" data-open-form><span>＋</span><strong>분실물 등록</strong></button>
-          <button class="secondary-button" id="claims-list-button" type="button"><span>✓</span><strong>수령 예약</strong><small id="claims-count">0</small></button>
-          <button class="secondary-button" id="inquiries-list-button" type="button"><span>?</span><strong>문의</strong><small id="inquiries-count">0</small></button>
-          <button class="secondary-button" id="student-accounts-button" type="button"><span>○</span><strong>학생 계정</strong></button>
-          <button class="secondary-button" id="return-requests-button" type="button"><span>↗</span><strong>반환 요청</strong></button>
-          <button class="secondary-button" id="admin-chats-button" type="button"><span>◌</span><strong>학생 채팅</strong></button>
-          <button class="secondary-button" id="admin-operations-button" type="button"><span>!</span><strong>신고·운영 현황</strong></button>
-          <button class="secondary-button" id="admin-export-button" type="button"><span>↓</span><strong>운영 자료 CSV</strong></button>
-          <button class="secondary-button" id="admin-backup-button" type="button"><span>▣</span><strong>전체 데이터 백업</strong></button>
-          <button class="secondary-button" id="admin-announcement-button" type="button"><span>●</span><strong>학교 공지 작성</strong></button>
+          <button class="primary-button" type="button" data-open-form><span class="admin-action-icon"><svg><use href="#i-plus"/></svg></span><strong>분실물 등록</strong></button>
+          <button class="secondary-button" id="claims-list-button" type="button"><span class="admin-action-icon"><svg><use href="#i-check"/></svg></span><strong>수령 예약</strong><small id="claims-count">0</small></button>
+          <button class="secondary-button" id="inquiries-list-button" type="button"><span class="admin-action-icon"><svg><use href="#i-help"/></svg></span><strong>문의</strong><small id="inquiries-count">0</small></button>
+          <button class="secondary-button" id="student-accounts-button" type="button"><span class="admin-action-icon"><svg><use href="#i-users"/></svg></span><strong>학생 계정</strong></button>
+          <button class="secondary-button" id="return-requests-button" type="button"><span class="admin-action-icon"><svg><use href="#i-return"/></svg></span><strong>반환 요청</strong></button>
+          <button class="secondary-button" id="admin-chats-button" type="button"><span class="admin-action-icon"><svg><use href="#i-message"/></svg></span><strong>학생 채팅</strong></button>
+          <button class="secondary-button" id="admin-operations-button" type="button"><span class="admin-action-icon"><svg><use href="#i-alert"/></svg></span><strong>신고·운영 현황</strong></button>
+          <button class="secondary-button" id="admin-export-button" type="button"><span class="admin-action-icon"><svg><use href="#i-download"/></svg></span><strong>운영 자료 CSV</strong></button>
+          <button class="secondary-button" id="admin-backup-button" type="button"><span class="admin-action-icon"><svg><use href="#i-database"/></svg></span><strong>전체 데이터 백업</strong></button>
+          <button class="secondary-button" id="admin-announcement-button" type="button"><span class="admin-action-icon"><svg><use href="#i-megaphone"/></svg></span><strong>학교 공지 작성</strong></button>
         </div>
         <button class="danger-button admin-logout-wide" id="admin-logout-button" type="button">관리자 모드 나가기</button>
       </div>
@@ -332,11 +357,11 @@
 
     <dialog id="push-required-dialog" class="modal small-modal push-required-dialog">
       <section class="modal-panel push-required-panel">
-        <div class="push-required-icon" aria-hidden="true">🔔</div>
+        <div class="push-required-icon" aria-hidden="true"><svg class="ui-icon"><use href="#i-bell"/></svg></div>
         <p class="eyebrow">중요 알림 권장</p>
         <h2>채팅을 놓치지 않도록<br>푸시 알림을 켜주세요</h2>
         <p>분실물 반환은 상대방의 채팅과 요청 알림을 빨리 확인해야 진행하기 쉬워요. 알림을 켜지 않아도 모든 기능은 사용할 수 있지만, 앱을 닫은 동안 중요한 연락을 놓칠 수 있습니다.</p>
-        <div class="push-benefits"><span>✓ 새 반환 요청 즉시 확인</span><span>✓ 새 채팅 메시지 알림</span><span>✓ 반환 상태 변경 안내</span></div>
+        <div class="push-benefits"><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>새 반환 요청 즉시 확인</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>새 채팅 메시지 알림</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>반환 상태 변경 안내</span></div>
         <p class="push-required-guide" id="push-required-guide"></p>
         <button class="primary-button submit-button" id="enable-required-push" type="button">푸시 알림 켜기</button>
         <button class="text-button" id="browse-without-push" type="button">나중에 설정하기</button>
@@ -421,6 +446,6 @@
 
     <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=25"></script>
+    <script type="module" src="/app.js?v=26"></script>
   </body>
 </html>

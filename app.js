@@ -83,7 +83,7 @@ const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
 
 const seedItems = [];
 
-const categoryIcons = { 전자기기: "🎧", 학용품: "✏️", 의류: "🧥", 카드: "💳", 기타: "📦" };
+const categoryIcons = { 전자기기: "headphones", 학용품: "pencil", 의류: "shirt", 카드: "card", 기타: "box" };
 const ItemRepository = {
   load() {
     try {
@@ -109,6 +109,7 @@ const state = {
 };
 
 const $ = (selector) => document.querySelector(selector);
+const icon = (name, className = "ui-icon") => `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const list = $("#item-list");
 const emptyState = $("#empty-state");
 const formDialog = $("#form-dialog");
@@ -142,6 +143,10 @@ const photoInput = $("#photo-file");
 const uploadZone = $("#upload-zone");
 const photoPreview = $("#photo-preview");
 const photoPreviewImage = $("#photo-preview-image");
+
+document.querySelectorAll(".icon-button").forEach((button) => {
+  if (button.textContent.trim() === "×") button.innerHTML = icon("x");
+});
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
@@ -185,8 +190,8 @@ function expireClaims() {
 }
 
 function photoMarkup(item, detail = false) {
-  const icon = categoryIcons[item.category] || "📦";
-  if (!item.photoUrl) return `<span class="photo-fallback" aria-hidden="true">${icon}</span>`;
+  const categoryIcon = categoryIcons[item.category] || "box";
+  if (!item.photoUrl) return `<span class="photo-fallback" aria-hidden="true">${icon(categoryIcon,"category-fallback-icon")}</span>`;
   return `<img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.name)} 사진" loading="${detail ? "eager" : "lazy"}">`;
 }
 
@@ -243,7 +248,7 @@ function render() {
           ${state.board === "found" ? `<dt>보관 장소</dt><dd>${escapeHtml(item.storagePlace)}</dd>` : ""}
         </dl>
       </div></button>
-      ${state.student ? `<button class="favorite-button ${state.dashboard.favoriteIds.includes(item.id) ? "active" : ""}" type="button" data-favorite-id="${item.id}" aria-label="즐겨찾기">${state.dashboard.favoriteIds.includes(item.id) ? "★" : "☆"}</button>` : ""}
+      ${state.student ? `<button class="favorite-button ${state.dashboard.favoriteIds.includes(item.id) ? "active" : ""}" type="button" data-favorite-id="${item.id}" aria-label="즐겨찾기">${icon("star")}</button>` : ""}
     </article>`).join("");
   list.hidden = items.length === 0;
   emptyState.hidden = items.length !== 0;
@@ -254,14 +259,14 @@ function render() {
   $(".intro-copy").textContent = state.board === "lost" ? "잃어버린 물건을 등록하고 친구들의 제보를 기다려보세요." : "특징을 확인한 뒤 보관 장소에서 본인 물건임을 확인받고 수령하세요.";
   $(".list-heading h2").textContent = state.board === "lost" ? "찾고 있는 물건" : "최근 등록된 분실물";
   $("#lost-submit-button").hidden = false;
-  $("#lost-submit-button").textContent = state.board === "lost" ? "＋ 잃어버린 물건 등록하기" : "＋ 습득한 물건 등록하기";
+  $("#lost-submit-button").innerHTML = `${icon("plus")}<span>${state.board === "lost" ? "잃어버린 물건 등록하기" : "습득한 물건 등록하기"}</span>`;
 }
 
 function renderAnnouncements() {
   const region = $("#announcement-region");
   if (!region) return;
   region.hidden = !state.announcements.length;
-  region.innerHTML = state.announcements.map((notice) => `<article class="announcement-card"><span aria-hidden="true">!</span><div><strong>${escapeHtml(notice.title)}</strong><p>${escapeHtml(notice.body)}</p></div>${state.isAdmin ? `<button type="button" class="text-button" data-delete-announcement="${notice.id}">공지 내리기</button>` : ""}</article>`).join("");
+  region.innerHTML = state.announcements.map((notice) => `<article class="announcement-card"><span aria-hidden="true">${icon("megaphone")}</span><div><strong>${escapeHtml(notice.title)}</strong><p>${escapeHtml(notice.body)}</p></div>${state.isAdmin ? `<button type="button" class="text-button" data-delete-announcement="${notice.id}">공지 내리기</button>` : ""}</article>`).join("");
 }
 
 function similarItems(item) {
@@ -288,7 +293,7 @@ function openDetail(itemId) {
     ${item.claim ? `<div class="claim-info ${state.isAdmin ? "admin-view" : ""}"><strong>${state.isAdmin ? "수령 예정 학생" : "수령 예약됨"}</strong>${state.isAdmin ? `${escapeHtml(item.claim.studentId)} · ${escapeHtml(item.claim.studentName)}` : `${escapeHtml(maskStudentId(item.claim.studentId))} · ${escapeHtml(maskName(item.claim.studentName))}`} 학생이 찾으러 갈 예정입니다.${state.isAdmin && item.privateQuestion ? `<br>확인 질문: ${escapeHtml(item.privateQuestion)}<br>정답: ${escapeHtml(item.privateAnswer)}` : ""}</div>` : ""}
     ${related.length ? `<section class="similar-section"><h3>비슷한 분실물</h3><div class="similar-list">${related.map((candidate) => `<button class="similar-item" type="button" data-similar-id="${candidate.id}"><strong>${escapeHtml(candidate.name)}</strong><span>${escapeHtml(candidate.foundPlace)}</span></button>`).join("")}</div></section>` : ""}
     <div class="detail-actions">
-      ${state.isAdmin ? `<button class="secondary-button" type="button" data-edit-item="${item.id}">수정</button><button class="danger-button" type="button" data-delete-item="${item.id}">삭제</button><button class="primary-button" type="button" data-return-item="${item.id}">반환 완료</button>` : `<button class="secondary-button" type="button" data-favorite-id="${item.id}">${state.dashboard.favoriteIds.includes(item.id) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기"}</button>${item.status !== "completed" ? `<button class="primary-button" type="button" data-request-return="${item.id}">내 물건 같아요 / 반환 요청</button>` : ""}<button class="danger-button" type="button" data-report-item="${item.id}">게시물 신고</button>`}
+      ${state.isAdmin ? `<button class="secondary-button" type="button" data-edit-item="${item.id}">수정</button><button class="danger-button" type="button" data-delete-item="${item.id}">삭제</button><button class="primary-button" type="button" data-return-item="${item.id}">반환 완료</button>` : `<button class="secondary-button icon-label-button" type="button" data-favorite-id="${item.id}">${icon("star")}<span>${state.dashboard.favoriteIds.includes(item.id) ? "즐겨찾기 해제" : "즐겨찾기"}</span></button>${item.status !== "completed" ? `<button class="primary-button" type="button" data-request-return="${item.id}">내 물건 같아요 / 반환 요청</button>` : ""}<button class="danger-button" type="button" data-report-item="${item.id}">게시물 신고</button>`}
     </div>`;
   detailDialog.showModal();
 }
@@ -522,7 +527,7 @@ async function refreshPushRequirement({ prompt = false } = {}) {
 
 function renderFavorites() {
   $("#favorites-list").innerHTML = state.dashboard.favorites.length ? state.dashboard.favorites.map((item) => `
-    <article class="request-row"><button class="favorite-open" type="button" data-favorite-open="${item.id}" ${item.status === "completed" ? "disabled" : ""}><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span><span class="${item.status === "completed" ? "status-completed" : ""}">상태: ${item.status === "completed" ? "반환 완료" : "게시 중"}</span></button><button class="secondary-button" type="button" data-favorite-id="${item.id}">즐겨찾기 해제</button></article>`).join("") : '<div class="claims-empty">즐겨찾기한 물품이 없습니다.</div>';
+    <article class="request-row"><button class="favorite-open" type="button" data-favorite-open="${item.id}" ${item.status === "completed" ? "disabled" : ""}><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span><span class="${item.status === "completed" ? "status-completed" : ""}">상태: ${item.status === "completed" ? "반환 완료" : "게시 중"}</span></button><button class="secondary-button icon-label-button" type="button" data-favorite-id="${item.id}">${icon("star")}<span>즐겨찾기 해제</span></button></article>`).join("") : '<div class="claims-empty">즐겨찾기한 물품이 없습니다.</div>';
 }
 
 function renderConditions() {
@@ -554,7 +559,7 @@ function renderMyPage(){
   const activePosts=p.myPosts.filter(i=>i.status!=='completed');
   const activeReceived=p.received.filter(r=>r.status!=='completed');
   p.sent=p.sent.filter(r=>!r.requester_hidden_at);
-  $("#my-page-content").innerHTML=`<section class="profile-card"><div class="profile-avatar">${pr.profile_image?`<img src="${escapeHtml(pr.profile_image)}" alt="프로필">`:"👤"}</div><div><h3>${escapeHtml(pr.nickname)}</h3><p>${escapeHtml(pr.bio||"함께 분실물을 찾아주는 운정고 학생")}</p><small>${pr.grade?`${escapeHtml(pr.grade)}학년 ${escapeHtml(pr.class_number||"")}반 · `:""}가입 ${new Intl.DateTimeFormat('ko-KR').format(new Date(pr.created_at))}</small></div><button class="secondary-button" id="edit-profile-button">프로필 편집</button></section><section class="my-shortcuts" aria-label="마이페이지 메뉴"><button type="button" data-my-favorites><span>★</span><strong>내 관심목록</strong></button><button type="button" data-my-conditions><span>⌕</span><strong>관심 조건</strong></button><button type="button" data-my-notifications><span>🔔</span><strong>알림</strong></button><button type="button" data-edit-profile><span>○</span><strong>프로필 수정</strong></button></section><p class="contribution">${s.returns}개의 분실물이 주인에게 돌아가도록 도왔어요.</p><section class="stats-grid"><div><strong>${s.allPosts}</strong><span>전체 게시물</span></div><div><strong>${s.foundPosts}</strong><span>습득 제보</span></div><div><strong>${s.lostPosts}</strong><span>분실 신고</span></div><div><strong>${s.sentRequests}</strong><span>보낸 요청</span></div><button type="button" data-open-received-history><strong>${s.receivedRequests}</strong><span>받은 요청</span><small>기록 보기</small></button><button type="button" data-open-return-history><strong>${s.returns}</strong><span>반환 성공</span><small>기록 보기</small></button><button type="button" data-my-favorites><strong>${s.favorites}</strong><span>즐겨찾기</span><small>목록 보기</small></button><div><strong>${s.conditions}</strong><span>관심 조건</span></div></section><section class="notification-settings"><h3>알림 설정</h3><p>이 기기에서 확인할 알림을 선택하세요.</p><label><span>관심 조건과 비슷한 새 물품</span><input type="checkbox" data-notification-setting="newItems" ${n.newItems?'checked':''}></label><label><span>새 채팅 메시지</span><input type="checkbox" data-notification-setting="messages" ${n.messages?'checked':''}></label><label><span>반환 요청과 상태 변경</span><input type="checkbox" data-notification-setting="returns" ${n.returns?'checked':''}></label></section><div class="activity-grid"><section><h3>내 게시물</h3>${activePosts.length?activePosts.map(i=>`<article class="request-row"><strong>${escapeHtml(i.name)}</strong><span>${i.postType==='found'?'습득물':'분실 신고'} · 게시 중</span><div class="detail-actions"><button class="secondary-button" data-owner-edit="${i.id}">수정</button><button class="secondary-button" data-owner-complete="${i.id}">반환 완료</button><button class="danger-button" data-owner-delete="${i.id}">삭제</button></div></article>`).join(''):'<p>게시 중인 물품이 없습니다.</p>'}</section><section><h3>보낸 반환 요청</h3>${p.sent.length?p.sent.map(r=>requestCard(r)).join(''):'<p>보낸 요청이 없습니다.</p>'}</section><section><h3>받은 반환 요청</h3>${activeReceived.length?activeReceived.map(r=>requestCard(r,true)).join(''):'<p>진행 중인 요청이 없습니다.</p>'}</section><section id="my-chat-section"><h3>채팅</h3>${p.chats.length?p.chats.map(c=>`<button class="chat-list-item" data-open-chat="${c.id}" data-chat-name="${escapeHtml(c.itemName)}" data-chat-status="${c.status}"><strong>${escapeHtml(c.itemName)}</strong><span>${escapeHtml(c.lastMessage||'대화를 시작해보세요')} ${c.unread?`<b>${c.unread}</b>`:''}</span></button>`).join(''):'<p>채팅이 없습니다.</p>'}</section></div>`;
+  $("#my-page-content").innerHTML=`<section class="profile-card"><div class="profile-avatar">${pr.profile_image?`<img src="${escapeHtml(pr.profile_image)}" alt="프로필">`:icon("user","profile-placeholder-icon")}</div><div><h3>${escapeHtml(pr.nickname)}</h3><p>${escapeHtml(pr.bio||"함께 분실물을 찾아주는 운정고 학생")}</p><small>${pr.grade?`${escapeHtml(pr.grade)}학년 ${escapeHtml(pr.class_number||"")}반 · `:""}가입 ${new Intl.DateTimeFormat('ko-KR').format(new Date(pr.created_at))}</small></div><button class="secondary-button" id="edit-profile-button">${icon("user-edit")}<span>프로필 편집</span></button></section><section class="my-shortcuts" aria-label="마이페이지 메뉴"><button type="button" data-my-favorites><span>${icon("star")}</span><strong>내 관심목록</strong></button><button type="button" data-my-conditions><span>${icon("filter")}</span><strong>관심 조건</strong></button><button type="button" data-my-notifications><span>${icon("bell")}</span><strong>알림</strong></button><button type="button" data-edit-profile><span>${icon("user-edit")}</span><strong>프로필 수정</strong></button></section><p class="contribution">${s.returns}개의 분실물이 주인에게 돌아가도록 도왔어요.</p><section class="stats-grid"><div><strong>${s.allPosts}</strong><span>전체 게시물</span></div><div><strong>${s.foundPosts}</strong><span>습득 제보</span></div><div><strong>${s.lostPosts}</strong><span>분실 신고</span></div><div><strong>${s.sentRequests}</strong><span>보낸 요청</span></div><button type="button" data-open-received-history><strong>${s.receivedRequests}</strong><span>받은 요청</span><small>기록 보기</small></button><button type="button" data-open-return-history><strong>${s.returns}</strong><span>반환 성공</span><small>기록 보기</small></button><button type="button" data-my-favorites><strong>${s.favorites}</strong><span>즐겨찾기</span><small>목록 보기</small></button><div><strong>${s.conditions}</strong><span>관심 조건</span></div></section><section class="notification-settings"><h3>알림 설정</h3><p>이 기기에서 확인할 알림을 선택하세요.</p><label><span>관심 조건과 비슷한 새 물품</span><input type="checkbox" data-notification-setting="newItems" ${n.newItems?'checked':''}></label><label><span>새 채팅 메시지</span><input type="checkbox" data-notification-setting="messages" ${n.messages?'checked':''}></label><label><span>반환 요청과 상태 변경</span><input type="checkbox" data-notification-setting="returns" ${n.returns?'checked':''}></label></section><div class="activity-grid"><section><h3>내 게시물</h3>${activePosts.length?activePosts.map(i=>`<article class="request-row"><strong>${escapeHtml(i.name)}</strong><span>${i.postType==='found'?'습득물':'분실 신고'} · 게시 중</span><div class="detail-actions"><button class="secondary-button" data-owner-edit="${i.id}">수정</button><button class="secondary-button" data-owner-complete="${i.id}">반환 완료</button><button class="danger-button" data-owner-delete="${i.id}">삭제</button></div></article>`).join(''):'<p>게시 중인 물품이 없습니다.</p>'}</section><section><h3>보낸 반환 요청</h3>${p.sent.length?p.sent.map(r=>requestCard(r)).join(''):'<p>보낸 요청이 없습니다.</p>'}</section><section><h3>받은 반환 요청</h3>${activeReceived.length?activeReceived.map(r=>requestCard(r,true)).join(''):'<p>진행 중인 요청이 없습니다.</p>'}</section><section id="my-chat-section"><h3>채팅</h3>${p.chats.length?p.chats.map(c=>`<button class="chat-list-item" data-open-chat="${c.id}" data-chat-name="${escapeHtml(c.itemName)}" data-chat-status="${c.status}"><strong>${escapeHtml(c.itemName)}</strong><span>${escapeHtml(c.lastMessage||'대화를 시작해보세요')} ${c.unread?`<b>${c.unread}</b>`:''}</span></button>`).join(''):'<p>채팅이 없습니다.</p>'}</section></div>`;
   document.querySelectorAll("[data-owner-edit]").forEach((button)=>button.insertAdjacentHTML("beforebegin",`<button class="secondary-button" data-renew-item="${button.dataset.ownerEdit}">30일 연장</button>`));
   $("#my-page-content .notification-settings p")?.insertAdjacentHTML("afterend",`<div class="push-setting"><span><strong>휴대폰 푸시 알림 <em>${pushSubscribed?'권장 설정 완료':'권장'}</em></strong><small>${!pushState.supported?'이 브라우저에서는 지원하지 않아요.':pushState.permission==='denied'?'브라우저 설정에서 알림을 허용해 주세요.':pushSubscribed?'앱을 닫아도 새 알림을 받을 수 있어요.':'앱을 닫아도 채팅과 반환 알림을 받으려면 켜주세요.'}</small></span><div class="push-setting-actions"><button class="${pushSubscribed?'secondary-button':'primary-button'}" type="button" data-toggle-push ${pushSubscribed?'disabled':''}>${pushSubscribed?'켜짐 ✓':'푸시 켜기'}</button>${pushSubscribed?'<button class="secondary-button" type="button" data-test-push>테스트 알림</button>':''}</div></div>`);
   $("#my-page-content .notification-settings")?.insertAdjacentHTML("afterend",`<section class="account-settings"><h3>계정 보안</h3><div class="detail-actions"><button class="secondary-button" type="button" data-account-action="change-password">비밀번호 변경</button><button class="secondary-button" type="button" data-account-action="logout-all">모든 기기 로그아웃</button>${state.student?.isAdmin?'':`<button class="danger-button" type="button" data-account-action="deactivate">계정 비활성화</button>`}</div></section>`);

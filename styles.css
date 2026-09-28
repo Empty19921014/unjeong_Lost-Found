@@ -877,3 +877,36 @@ html[data-theme="forest"] .brand-mark,html[data-theme="sunset"] .brand-mark,html
 .bottom-nav-button.active { background:var(--nav-active-bg); }
 .bottom-nav-button.active,.bottom-nav-button.active span,.bottom-nav-button.active strong,.bottom-nav-button.active small { color:var(--nav-active-text); }
 .theme-options button.active,.theme-options button.active strong,.theme-options button.active small { color:var(--text); }
+
+/* Consistent interface icons */
+.icon-sprite { position:absolute;width:0;height:0;overflow:hidden;pointer-events:none; }
+.ui-icon,.category-fallback-icon,.empty-icon,.profile-placeholder-icon {
+  display:block;width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;
+}
+.icon-button .ui-icon { width:22px;height:22px; }
+.lost-submit-button,.icon-label-button,#edit-profile-button { display:inline-flex;align-items:center;justify-content:center;gap:7px; }
+.lost-submit-button .ui-icon { width:20px;height:20px; }
+.floating-add .ui-icon { width:25px;height:25px; }
+.search-box > .ui-icon,.account-search-box > .ui-icon { width:20px;height:20px; }
+.empty-icon { width:48px;height:48px;margin:0 auto 10px; }
+.upload-icon .ui-icon { width:26px;height:26px; }
+.admin-action-icon { display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px; }
+.admin-action-icon svg { display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+.profile-placeholder-icon { width:34px;height:34px; }
+.my-shortcuts button > span { display:grid;place-items:center; }
+.my-shortcuts .ui-icon { width:24px;height:24px; }
+.favorite-button { display:grid;place-items:center;padding:0; }
+.favorite-button .ui-icon { width:22px;height:22px; }
+.favorite-button.active .ui-icon { fill:currentColor; }
+.icon-label-button .ui-icon { width:18px;height:18px; }
+.category-fallback-icon { width:46px;height:46px; }
+.announcement-card > span .ui-icon { width:18px;height:18px; }
+.push-required-icon .ui-icon { width:34px;height:34px; }
+.push-benefits span { display:flex;align-items:center;gap:7px; }
+.push-benefits .ui-icon { width:17px;height:17px;color:var(--accent); }
+@media(max-width:420px){
+  .admin-action-icon { width:24px;height:24px;flex-basis:24px; }
+  .admin-action-icon svg { width:21px;height:21px; }
+  .my-shortcuts .ui-icon { width:22px;height:22px; }
+}
