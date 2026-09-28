@@ -818,6 +818,24 @@ html[data-theme="forest"] .brand-mark,html[data-theme="sunset"] .brand-mark,html
 .help-feature-list strong { color:var(--accent); }
 .help-feature-list p { margin:6px 0 0;color:var(--muted);font-size:.85rem;line-height:1.55; }
 @media(max-width:580px){.help-feature-list{grid-template-columns:1fr}}
+.help-quick { margin-top:18px; }
+.help-quick-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.help-quick-grid article { display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2); }
+.help-quick-grid b { grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--theme-gradient);color:var(--on-accent); }
+.help-quick-grid strong { font-size:.92rem;line-height:1.35; }
+.help-quick-grid p { margin:4px 0 0;color:var(--muted);font-size:.82rem;line-height:1.5; }
+.help-guide { margin-top:22px;padding-top:20px;border-top:1px solid var(--line); }
+.help-guide-list details[open] { border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 6px 18px var(--theme-glow); }
+.help-guide-list details p b { color:var(--accent); }
+@media(max-width:580px){
+  .help-panel { padding-inline:16px; }
+  .help-intro { margin-top:12px;line-height:1.6; }
+  .help-quick-grid { grid-template-columns:1fr; }
+  .help-quick-grid article { padding:12px; }
+  .faq-list summary { padding:13px 40px 13px 13px;font-size:.9rem;line-height:1.4; }
+  .faq-list details p { padding:0 13px 14px;font-size:.84rem;line-height:1.65; }
+  .help-admin { padding:14px; }
+}
 
 /* Final narrow-screen containment for 320px phones and installed PWAs */
 @media(max-width:700px){
