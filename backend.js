@@ -315,6 +315,14 @@ export const savePushPreferences = (token, notifyNewItems) => rpc("student_updat
   p_session_token: token,
   p_notify_new_items: Boolean(notifyNewItems)
 });
+export const sendPushTest = (token) => rpc("student_send_test_push", { p_session_token: token });
+export async function loadAnnouncements() {
+  const { data, error } = await supabase.from("school_announcements").select("id,title,body,created_at,updated_at").eq("is_active", true).order("created_at", { ascending: false });
+  throwIfError(error);
+  return data || [];
+}
+export const manageAnnouncement = (token, action, announcementId = null, title = null, body = null) => rpc("student_admin_announcement", { p_session_token: token, p_action: action, p_announcement_id: announcementId, p_title: title, p_body: body });
+export const loadAdminBackup = (token) => rpc("student_admin_backup", { p_session_token: token });
 export const renewStudentItem = (token, itemId) => rpc("student_renew_item", { p_session_token: token, p_item_id: itemId });
 export const reportContent = (token, targetType, targetId, reason) => rpc("student_report_content", { p_session_token: token, p_target_type: targetType, p_target_id: targetId, p_reason: reason });
 export const loadAdminOperations = (token, resource) => rpc("student_admin_operations_data", { p_session_token: token, p_resource: resource });

@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="분실물 알림" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=21" />
+    <link rel="stylesheet" href="styles.css?v=22" />
   </head>
   <body>
     <header class="topbar">
@@ -34,6 +34,7 @@
 
     <main>
       <aside class="offline-banner" id="offline-banner" role="status" hidden>현재 인터넷 연결을 확인할 수 없습니다. 이전에 불러온 정보는 계속 확인할 수 있습니다.</aside>
+      <section id="announcement-region" class="announcement-region" aria-label="학교 공지" aria-live="polite" hidden></section>
       <div class="board-tabs" role="tablist" aria-label="게시판 선택">
         <button class="board-tab active" type="button" role="tab" aria-selected="true" data-board="lost"><strong>LOST</strong><span>잃어버린 물건</span></button>
         <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="found"><strong>FOUND</strong><span>습득한 물건</span></button>
@@ -319,6 +320,8 @@
           <button class="secondary-button" id="admin-chats-button" type="button"><span>◌</span><strong>학생 채팅</strong></button>
           <button class="secondary-button" id="admin-operations-button" type="button"><span>!</span><strong>신고·운영 현황</strong></button>
           <button class="secondary-button" id="admin-export-button" type="button"><span>↓</span><strong>운영 자료 CSV</strong></button>
+          <button class="secondary-button" id="admin-backup-button" type="button"><span>▣</span><strong>전체 데이터 백업</strong></button>
+          <button class="secondary-button" id="admin-announcement-button" type="button"><span>●</span><strong>학교 공지 작성</strong></button>
         </div>
         <button class="danger-button admin-logout-wide" id="admin-logout-button" type="button">관리자 모드 나가기</button>
       </div>
@@ -330,14 +333,24 @@
     <dialog id="push-required-dialog" class="modal small-modal push-required-dialog">
       <section class="modal-panel push-required-panel">
         <div class="push-required-icon" aria-hidden="true">🔔</div>
-        <p class="eyebrow">중요 알림 필수</p>
+        <p class="eyebrow">중요 알림 권장</p>
         <h2>채팅을 놓치지 않도록<br>푸시 알림을 켜주세요</h2>
-        <p>분실물 반환은 상대방의 채팅과 요청 알림을 확인해야 진행할 수 있어요. 푸시를 켜기 전에는 게시물 등록, 반환 요청과 채팅을 사용할 수 없습니다.</p>
+        <p>분실물 반환은 상대방의 채팅과 요청 알림을 빨리 확인해야 진행하기 쉬워요. 알림을 켜지 않아도 모든 기능은 사용할 수 있지만, 앱을 닫은 동안 중요한 연락을 놓칠 수 있습니다.</p>
         <div class="push-benefits"><span>✓ 새 반환 요청 즉시 확인</span><span>✓ 새 채팅 메시지 알림</span><span>✓ 반환 상태 변경 안내</span></div>
         <p class="push-required-guide" id="push-required-guide"></p>
         <button class="primary-button submit-button" id="enable-required-push" type="button">푸시 알림 켜기</button>
-        <button class="text-button" id="browse-without-push" type="button">지금은 물품만 둘러보기</button>
+        <button class="text-button" id="browse-without-push" type="button">나중에 설정하기</button>
       </section>
+    </dialog>
+
+    <dialog id="announcement-dialog" class="modal small-modal">
+      <form id="announcement-form" class="modal-panel login-panel">
+        <div class="modal-header"><div><p class="eyebrow">ADMIN NOTICE</p><h2>학교 공지 작성</h2></div><button class="icon-button" type="button" data-close-announcement aria-label="닫기">×</button></div>
+        <p class="login-copy">게시한 공지는 모든 사용자의 홈 화면 상단에 표시됩니다.</p>
+        <label class="password-field"><span>공지 제목</span><input name="title" required maxlength="60" placeholder="예: 분실물함 정리 안내" /></label>
+        <label class="password-field"><span>공지 내용</span><textarea name="body" required maxlength="500" rows="5" placeholder="학생들에게 전달할 내용을 입력하세요"></textarea></label>
+        <button class="primary-button submit-button" type="submit">공지 게시하기</button>
+      </form>
     </dialog>
 
     <dialog id="qr-dialog" class="modal small-modal">
@@ -379,7 +392,7 @@
           <article><span>07</span><div><strong>반환 약속과 완료</strong><p>채팅 후 게시물 작성자가 ‘반환 약속’을 표시하고, 실제로 돌려준 뒤 ‘반환 완료’를 누릅니다. 완료된 채팅은 읽기 전용으로 보관됩니다.</p></div></article>
           <article><span>08</span><div><strong>채팅과 마이페이지</strong><p>하단 종이비행기 모양의 채팅 탭에서 1:1 대화를 확인하세요. 마이페이지에서는 내 게시물, 보낸·받은 반환 요청과 활동 통계를 확인하고 게시물을 수정·삭제할 수 있습니다.</p></div></article>
           <article><span>09</span><div><strong>관심목록과 관심 조건</strong><p>별 버튼으로 물건을 저장하거나 카테고리·키워드·색상·장소·날짜 조건을 등록하세요. 관련 새 물품을 더 빠르게 확인할 수 있습니다.</p></div></article>
-          <article><span>10</span><div><strong>필수 푸시 알림 설정</strong><p>반환 상대의 채팅을 놓치지 않도록 로그인 후 푸시 알림을 반드시 허용해 주세요. 설정 전에는 물품 열람·검색만 가능하며 게시물 등록, 반환 요청과 채팅은 제한됩니다.</p></div></article>
+          <article><span>10</span><div><strong>푸시 알림 설정 권장</strong><p>마이페이지에서 푸시를 켜면 앱을 닫아도 채팅과 반환 알림을 받을 수 있습니다. 켜지 않아도 게시물 등록·반환 요청·채팅을 포함한 모든 기능을 사용할 수 있습니다.</p></div></article>
           <article><span>11</span><div><strong>프로필과 개인정보</strong><p>닉네임, 소개와 선택적인 학년·반만 표시합니다. 이름은 게시물에서 가려지며 전화번호·SNS·이메일을 공개하지 않아도 됩니다.</p></div></article>
           <article><span>12</span><div><strong>문의와 안전한 이용</strong><p>문제가 있으면 로그인 후 화면 아래의 문의하기를 이용하세요. 채팅에서는 사용자를 신고·차단할 수 있으며 개인정보 공유는 피해주세요.</p></div></article>
           <article><span>13</span><div><strong>홈 화면에 앱 설치</strong><p>Android는 ‘앱 설치하기’를 누르고, iPhone·iPad는 공유 버튼에서 ‘홈 화면에 추가’를 선택하세요. 앱스토어 없이 바로 설치할 수 있습니다.</p></div></article>
@@ -406,7 +419,7 @@
             <details><summary>분실 장소나 날짜를 정확히 모르겠어요.</summary><p>등록 화면에서 ‘장소 미상’ 또는 ‘날짜 미상’을 선택할 수 있습니다. 대신 마지막으로 확인한 상황이나 물건 특징을 자세히 적어주세요.</p></details>
             <details><summary>반환 요청을 잘못 보냈어요.</summary><p>마이페이지의 ‘보낸 반환 요청’에서 진행 상태를 확인하세요. 아직 상대가 수락하지 않았다면 요청을 취소할 수 있습니다.</p></details>
             <details><summary>채팅에서 불편한 메시지를 받았어요.</summary><p>채팅방의 ‘신고 및 차단’을 누르고 사유를 작성하세요. 관리자가 신고된 대화를 확인할 수 있으며 상대방과의 추가 메시지도 차단됩니다.</p></details>
-            <details><summary>푸시 알림이 오지 않아요.</summary><p>마이페이지의 알림 설정에서 ‘푸시 켜기’를 누른 뒤 브라우저의 알림 권한을 허용하세요. 채팅·반환 알림은 필수이며, 새 물품 알림만 끌 수 있습니다. iPhone·iPad는 Safari에서 홈 화면에 앱을 추가한 뒤 설치된 앱에서 설정해야 합니다. 거부한 권한은 휴대폰의 사이트 설정에서 다시 허용할 수 있습니다.</p></details>
+            <details><summary>푸시 알림이 오지 않아요.</summary><p>마이페이지의 알림 설정에서 ‘푸시 켜기’를 누른 뒤 브라우저의 알림 권한을 허용하고 ‘테스트 알림’을 눌러 확인하세요. iPhone·iPad는 Safari에서 홈 화면에 앱을 추가한 뒤 설치된 앱에서 설정해야 합니다. 거부한 권한은 휴대폰의 사이트 설정에서 다시 허용할 수 있습니다. 푸시를 켜지 않아도 앱 내부 알림과 모든 기능은 계속 사용할 수 있습니다.</p></details>
             <details><summary>앱 설치 메뉴가 나타나지 않아요.</summary><p>시크릿 모드를 종료하고 설치 안내에서 기기별 방법을 확인하세요. 이미 설치된 경우에는 설치 메뉴가 다시 나타나지 않습니다.</p></details>
           </div>
         </section>
@@ -416,6 +429,6 @@
 
     <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=23"></script>
+    <script type="module" src="/app.js?v=24"></script>
   </body>
 </html>

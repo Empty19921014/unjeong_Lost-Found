@@ -435,6 +435,13 @@ body.page-overlay-open .my-page-view:not([hidden]) { touch-action:pan-y; }
 .notification-settings label { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #e1e8ef; font-size: .9375rem; }
 .notification-settings input { width: 22px; height: 22px; accent-color: var(--accent); }
 .admin-page-copy { margin: 0 0 18px; color: var(--muted); }
+.announcement-region { display:grid; gap:10px; margin:12px auto 4px; max-width:1180px; }
+.announcement-card { display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:12px; align-items:center; padding:14px 16px; border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line)); border-radius:16px; background:color-mix(in srgb,var(--accent) 8%,var(--surface)); box-shadow:var(--shadow); }
+.announcement-card>span { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; font-weight:900; }
+.announcement-card strong { display:block; margin-bottom:3px; }
+.announcement-card p { margin:0; color:var(--muted); line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.push-setting-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+@media (max-width:640px){.announcement-region{margin-top:8px}.announcement-card{grid-template-columns:32px minmax(0,1fr);padding:12px}.announcement-card .text-button{grid-column:2;justify-self:start}.push-setting-actions{width:100%;justify-content:stretch}.push-setting-actions button{flex:1}}
 .admin-actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
 .admin-actions-grid button { min-width: 0; min-height: 88px; display: grid; place-items: center; align-content: center; gap: 5px; padding: 12px; white-space: normal; word-break: keep-all; overflow-wrap: normal; line-height: 1.25; }
 .admin-actions-grid button span { font-size: 1.2rem; }
