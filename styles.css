@@ -819,6 +819,39 @@ html[data-theme="forest"] .brand-mark,html[data-theme="sunset"] .brand-mark,html
 .help-feature-list p { margin:6px 0 0;color:var(--muted);font-size:.85rem;line-height:1.55; }
 @media(max-width:580px){.help-feature-list{grid-template-columns:1fr}}
 
+/* Final narrow-screen containment for 320px phones and installed PWAs */
+@media(max-width:700px){
+  main { width:calc(100% - 24px);max-width:none;margin-left:auto;margin-right:auto;padding-top:28px; }
+  main > * { min-width:0;max-width:100%; }
+  .board-tabs { width:100%;gap:4px;padding:5px;overflow:hidden; }
+  .board-tab { min-width:0;padding:10px 4px;gap:5px;overflow:hidden; }
+  .board-tab strong { font-size:.9rem; }
+  .board-tab span { font-size:.72rem;text-overflow:ellipsis; }
+  .select-controls { width:100%;min-width:0; }
+  .select-controls label { min-width:0; }
+  .select-controls select { display:block;width:100%;min-width:0;max-width:100%;padding-left:10px;padding-right:26px; }
+  .contact-section,.contact-form,.contact-form textarea,.contact-form button { width:100%;min-width:0;max-width:100%; }
+  .bottom-nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .bottom-nav-button { overflow:hidden;column-gap:5px; }
+  .bottom-nav-button strong,.bottom-nav-button small { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+  .announcement-card { width:100%;min-width:0;grid-template-columns:32px minmax(0,1fr); }
+  .announcement-card .text-button { grid-column:1/-1;width:auto;min-height:44px;margin:0;justify-self:stretch;text-align:center; }
+  .admin-actions-grid button strong { max-width:100%;overflow-wrap:anywhere; }
+}
+@media(max-width:380px){
+  .board-tab { padding-inline:3px;gap:4px; }
+  .board-tab strong { font-size:.82rem;letter-spacing:.03em; }
+  .board-tab span { font-size:.67rem; }
+  .title-row { gap:7px; }
+  .title-row h1 { font-size:1.28rem;overflow-wrap:anywhere;word-break:keep-all; }
+  .summary { min-width:72px;padding:8px 9px; }
+  .bottom-nav { gap:3px;padding:5px; }
+  .bottom-nav-button { column-gap:3px; }
+  .bottom-nav-button strong { font-size:.78rem; }
+  .bottom-nav-button small { font-size:.67rem; }
+  .push-setting-actions { display:grid;grid-template-columns:1fr; }
+}
+
 /* Theme-aware contrast for active controls */
 .brand-mark,.primary-button,.filter.active,.floating-add,.upload-zone .upload-icon { color:var(--on-accent); }
 .board-tab.active { background:var(--theme-gradient); }
