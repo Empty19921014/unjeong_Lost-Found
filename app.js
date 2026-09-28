@@ -434,8 +434,9 @@ async function openAdminOperations(){
 
 async function downloadOperationsCsv(){
   const accounts=serverEnabled?await loadAdminStudentAccounts(studentAdminToken()):[];
+  const currentItems=state.items.filter((item)=>item.status==="active");
   const formatDateTime=(value)=>value?new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"";
-  const rows=[["분실물 자료"],["종류","이름","상태","등록일시"],...state.items.map(i=>[i.postType,i.name,i.status,formatDateTime(i.createdAt)]),[],["학생 계정 자료"],["학번","이름","계정 상태","관리자 여부","등록일시"],...accounts.map(account=>[account.student_id,account.student_name,account.account_status,account.is_student_admin?"관리자":"일반 학생",formatDateTime(account.created_at)])];
+  const rows=[["현재 게시 중인 분실물"],["종류","이름","상태","등록일시"],...currentItems.map(i=>[i.postType,i.name,"게시 중",formatDateTime(i.createdAt)]),[],["현재 학생 계정"],["학번","이름","계정 상태","관리자 여부","등록일시"],...accounts.map(account=>[account.student_id,account.student_name,account.account_status,account.is_student_admin?"관리자":"일반 학생",formatDateTime(account.created_at)])];
   const csv='\ufeff'+rows.map(row=>row.map(value=>`"${String(value??'').replaceAll('"','""')}"`).join(',')).join('\n');
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));link.download=`unjeong-lost-found-${new Date().toISOString().slice(0,10)}.csv`;link.click();URL.revokeObjectURL(link.href);
 }
