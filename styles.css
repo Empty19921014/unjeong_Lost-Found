@@ -910,3 +910,23 @@ html[data-theme="forest"] .brand-mark,html[data-theme="sunset"] .brand-mark,html
   .admin-action-icon svg { width:21px;height:21px; }
   .my-shortcuts .ui-icon { width:22px;height:22px; }
 }
+
+/* Full-page secondary tabs: never expose or scroll the home screen behind them. */
+body.page-overlay-open > .topbar,
+body.page-overlay-open > main,
+body.page-overlay-open > .floating-add { display:none !important; }
+body.page-overlay-open .my-page-view:not([hidden]) {
+  inset:0;
+  top:0;
+  z-index:14;
+  padding-top:max(22px,env(safe-area-inset-top));
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+}
+@media(max-width:700px){
+  body.page-overlay-open .my-page-view:not([hidden]) {
+    inset:0;
+    top:0;
+    padding-top:max(14px,env(safe-area-inset-top));
+  }
+}
