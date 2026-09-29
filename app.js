@@ -1,5 +1,6 @@
 import {
   serverEnabled,
+  checkServerHealth,
   loadServerItems,
   getAdminSession,
   signInAdmin,
@@ -432,8 +433,9 @@ function renderAdminChats(rooms) {
 
 async function openAdminOperations(){
   const [metrics,reports,audit]=await Promise.all([loadAdminOperations(studentAdminToken(),"metrics"),loadAdminOperations(studentAdminToken(),"reports"),loadAdminOperations(studentAdminToken(),"audit")]);
-  $("#admin-metrics").innerHTML=`<div><strong>${metrics.todayPosts}</strong><span>오늘 등록</span></div><div><strong>${metrics.openReports}</strong><span>처리할 신고</span></div><div><strong>${metrics.expiredPosts}</strong><span>만료 게시물</span></div><div><strong>${metrics.pendingReturns}</strong><span>진행 중 반환</span></div>`;
-  $("#admin-reports-list").innerHTML=(reports.length?reports.map(r=>`<article class="request-row"><strong>${escapeHtml(r.target_type)} 신고</strong><span>신고자 ${escapeHtml(r.reporter_id)} · ${r.status}</span><p>${escapeHtml(r.reason)}</p>${r.target_type==='chat'?`<div class="detail-actions"><button class="secondary-button" type="button" data-open-reported-chat="${escapeHtml(r.target_id)}">채팅 바로가기</button></div>`:''}${r.status==='open'?`<div class="detail-actions">${r.target_type==='item'?`<button class="danger-button" data-report-action="hide-item" data-report-id="${escapeHtml(r.target_id)}">게시물 숨김</button><button class="secondary-button" data-report-action="restore-item" data-report-id="${escapeHtml(r.target_id)}">게시물 복구</button>`:''}<button class="primary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="resolved">처리 완료</button><button class="secondary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="dismissed">문제없음</button></div>`:''}</article>`).join(''):'<div class="claims-empty">접수된 신고가 없습니다.</div>')+`<h3 class="admin-log-title">최근 관리자 작업</h3>${audit.slice(0,20).map(a=>`<article class="request-row"><strong>${escapeHtml(a.action)}</strong><span>${escapeHtml(a.admin_id)} · ${new Intl.DateTimeFormat('ko-KR',{dateStyle:'short',timeStyle:'short'}).format(new Date(a.created_at))}</span><small>${escapeHtml(a.target||'')}</small></article>`).join('')||'<div class="claims-empty">작업 기록이 없습니다.</div>'}`;
+  $("#admin-metrics").innerHTML=`<div><strong>${metrics.todayPosts}</strong><span>오늘 등록</span></div><div><strong>${metrics.openReports}</strong><span>처리할 신고</span></div><div><strong>${metrics.autoHidden||0}</strong><span>자동 숨김</span></div><div><strong>${metrics.expiredPosts}</strong><span>만료 게시물</span></div><div><strong>${metrics.pendingReturns}</strong><span>진행 중 반환</span></div>`;
+  const auditLabels={"auto-hide-reported-item":"신고 누적 자동 숨김","report-resolve":"신고 처리","hide-item":"게시물 숨김","restore-item":"게시물 복구","account-status":"학생 계정 상태 변경","reset-password":"학생 비밀번호 초기화","return-status":"반환 상태 변경","complete-item":"관리자 반환 완료","delete-item":"게시물 삭제","inquiry-reply":"문의 답변","admin-chat-message":"관리자 채팅 전송","admin-update-item":"게시물 수정","announcement-create":"공지 작성","announcement-delete":"공지 내림","data-backup":"데이터 백업"};
+  $("#admin-reports-list").innerHTML=(reports.length?reports.map(r=>`<article class="request-row"><strong>${escapeHtml(r.target_type)} 신고 ${r.report_count?`<span class="status-chip">누적 ${r.report_count}건</span>`:''}</strong><span>신고자 ${escapeHtml(r.reporter_id)} · ${r.status}${r.auto_hidden?' · 자동 숨김':''}</span><p>${escapeHtml(r.reason)}</p>${r.target_type==='chat'?`<div class="detail-actions"><button class="secondary-button" type="button" data-open-reported-chat="${escapeHtml(r.target_id)}">채팅 바로가기</button></div>`:''}${r.status==='open'?`<div class="detail-actions">${r.target_type==='item'?`<button class="danger-button" data-report-action="hide-item" data-report-id="${escapeHtml(r.target_id)}">게시물 숨김</button><button class="secondary-button" data-report-action="restore-item" data-report-id="${escapeHtml(r.target_id)}">게시물 복구</button>`:''}<button class="primary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="resolved">처리 완료</button><button class="secondary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="dismissed">문제없음</button></div>`:''}</article>`).join(''):'<div class="claims-empty">접수된 신고가 없습니다.</div>')+`<h3 class="admin-log-title">최근 관리자 작업</h3>${audit.slice(0,50).map(a=>`<article class="request-row"><strong>${escapeHtml(auditLabels[a.action]||a.action)}</strong><span>${escapeHtml(a.admin_id==='SYSTEM'?'자동 시스템':a.admin_id)} · ${new Intl.DateTimeFormat('ko-KR',{dateStyle:'short',timeStyle:'short'}).format(new Date(a.created_at))}</span><small>${escapeHtml(a.target||'')}${a.detail?` · ${escapeHtml(a.detail)}`:''}</small></article>`).join('')||'<div class="claims-empty">작업 기록이 없습니다.</div>'}`;
   if(!adminOperationsDialog.open)adminOperationsDialog.showModal();
 }
 
@@ -552,7 +554,7 @@ function visibleNotifications(){return filterInternalNotifications(state.dashboa
 async function refreshPortal(){ if(!state.student)return; state.portal=await loadStudentPortal(state.student.token); }
 function requestItemName(r){return state.items.find(i=>i.id===r.item_id)?.name||state.portal?.myPosts?.find(i=>i.id===r.item_id)?.name||"분실물";}
 function requestChat(r){return state.portal?.chats?.find(c=>c.itemId===r.item_id);}
-function requestCard(r,received=false){const chat=requestChat(r);return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><small class="request-next-step">다음 단계 · ${escapeHtml(requestNextSteps[r.status]||"상태를 확인해 주세요.")}</small><p>${escapeHtml(r.confirmation||"")}</p><div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&!['rejected','cancelled'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&['chatting','meeting'].includes(r.status)&&!r.owner_confirmed_at?`<button class="primary-button" data-return-action="confirm-delivery" data-request-id="${r.id}">전달 완료</button>`:""}${!received&&['chatting','meeting'].includes(r.status)&&!r.requester_confirmed_at?`<button class="primary-button" data-return-action="confirm-receipt" data-request-id="${r.id}">물건을 받았어요</button>`:""}${r.owner_confirmed_at&&!r.requester_confirmed_at?'<span class="status-chip">상대 확인 대기</span>':''}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}${!received&&r.status==='completed'?`<button class="danger-button" data-delete-sent-return="${r.id}">기록 삭제</button>`:""}</div></article>`}
+function requestCard(r,received=false){const chat=requestChat(r);const active=['accepted','chatting','meeting'].includes(r.status);const ownConfirmed=received?r.owner_confirmed_at:r.requester_confirmed_at;const otherConfirmed=received?r.requester_confirmed_at:r.owner_confirmed_at;return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><small class="request-next-step">다음 단계 · ${escapeHtml(requestNextSteps[r.status]||"상태를 확인해 주세요.")}</small><p>${escapeHtml(r.confirmation||"")}</p>${active?`<div class="return-confirmation-progress"><span class="${r.owner_confirmed_at?'done':''}">보관자 전달 확인</span><span class="${r.requester_confirmed_at?'done':''}">요청자 수령 확인</span></div>`:''}<div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&!['rejected','cancelled'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&active&&!r.owner_confirmed_at?`<button class="primary-button" data-return-action="confirm-delivery" data-request-id="${r.id}">전달 완료 확인</button>`:""}${!received&&active&&!r.requester_confirmed_at?`<button class="primary-button" data-return-action="confirm-receipt" data-request-id="${r.id}">수령 완료 확인</button>`:""}${ownConfirmed&&!otherConfirmed?'<span class="status-chip">상대 확인 대기</span>':''}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}${!received&&r.status==='completed'?`<button class="danger-button" data-delete-sent-return="${r.id}">기록 삭제</button>`:""}</div></article>`}
 function renderMyPage(){
   const p=state.portal,pr=p.profile,s=p.stats,n=notificationSettings();
   const pushState=pushNotificationState();
@@ -561,6 +563,11 @@ function renderMyPage(){
   p.sent=p.sent.filter(r=>!r.requester_hidden_at);
   $("#my-page-content").innerHTML=`<section class="profile-card"><div class="profile-avatar">${pr.profile_image?`<img src="${escapeHtml(pr.profile_image)}" alt="프로필">`:icon("user","profile-placeholder-icon")}</div><div><h3>${escapeHtml(pr.nickname)}</h3><p>${escapeHtml(pr.bio||"함께 분실물을 찾아주는 운정고 학생")}</p><small>${pr.grade?`${escapeHtml(pr.grade)}학년 ${escapeHtml(pr.class_number||"")}반 · `:""}가입 ${new Intl.DateTimeFormat('ko-KR').format(new Date(pr.created_at))}</small></div><button class="secondary-button" id="edit-profile-button">${icon("user-edit")}<span>프로필 편집</span></button></section><section class="my-shortcuts" aria-label="마이페이지 메뉴"><button type="button" data-my-favorites><span>${icon("star")}</span><strong>내 관심목록</strong></button><button type="button" data-my-conditions><span>${icon("filter")}</span><strong>관심 조건</strong></button><button type="button" data-my-notifications><span>${icon("bell")}</span><strong>알림</strong></button><button type="button" data-edit-profile><span>${icon("user-edit")}</span><strong>프로필 수정</strong></button></section><p class="contribution">${s.returns}개의 분실물이 주인에게 돌아가도록 도왔어요.</p><section class="stats-grid"><div><strong>${s.allPosts}</strong><span>전체 게시물</span></div><div><strong>${s.foundPosts}</strong><span>습득 제보</span></div><div><strong>${s.lostPosts}</strong><span>분실 신고</span></div><div><strong>${s.sentRequests}</strong><span>보낸 요청</span></div><button type="button" data-open-received-history><strong>${s.receivedRequests}</strong><span>받은 요청</span><small>기록 보기</small></button><button type="button" data-open-return-history><strong>${s.returns}</strong><span>반환 성공</span><small>기록 보기</small></button><button type="button" data-my-favorites><strong>${s.favorites}</strong><span>즐겨찾기</span><small>목록 보기</small></button><div><strong>${s.conditions}</strong><span>관심 조건</span></div></section><section class="notification-settings"><h3>알림 설정</h3><p>이 기기에서 확인할 알림을 선택하세요.</p><label><span>관심 조건과 비슷한 새 물품</span><input type="checkbox" data-notification-setting="newItems" ${n.newItems?'checked':''}></label><label><span>새 채팅 메시지</span><input type="checkbox" data-notification-setting="messages" ${n.messages?'checked':''}></label><label><span>반환 요청과 상태 변경</span><input type="checkbox" data-notification-setting="returns" ${n.returns?'checked':''}></label></section><div class="activity-grid"><section><h3>내 게시물</h3>${activePosts.length?activePosts.map(i=>`<article class="request-row"><strong>${escapeHtml(i.name)}</strong><span>${i.postType==='found'?'습득물':'분실 신고'} · 게시 중</span><div class="detail-actions"><button class="secondary-button" data-owner-edit="${i.id}">수정</button><button class="secondary-button" data-owner-complete="${i.id}">반환 완료</button><button class="danger-button" data-owner-delete="${i.id}">삭제</button></div></article>`).join(''):'<p>게시 중인 물품이 없습니다.</p>'}</section><section><h3>보낸 반환 요청</h3>${p.sent.length?p.sent.map(r=>requestCard(r)).join(''):'<p>보낸 요청이 없습니다.</p>'}</section><section><h3>받은 반환 요청</h3>${activeReceived.length?activeReceived.map(r=>requestCard(r,true)).join(''):'<p>진행 중인 요청이 없습니다.</p>'}</section><section id="my-chat-section"><h3>채팅</h3>${p.chats.length?p.chats.map(c=>`<button class="chat-list-item" data-open-chat="${c.id}" data-chat-name="${escapeHtml(c.itemName)}" data-chat-status="${c.status}"><strong>${escapeHtml(c.itemName)}</strong><span>${escapeHtml(c.lastMessage||'대화를 시작해보세요')} ${c.unread?`<b>${c.unread}</b>`:''}</span></button>`).join(''):'<p>채팅이 없습니다.</p>'}</section></div>`;
   document.querySelectorAll("[data-owner-edit]").forEach((button)=>button.insertAdjacentHTML("beforebegin",`<button class="secondary-button" data-renew-item="${button.dataset.ownerEdit}">30일 연장</button>`));
+  activeReceived.forEach((request)=>{
+    const completeButton=document.querySelector(`[data-owner-complete="${request.item_id}"]`);
+    if(!completeButton)return;
+    const status=document.createElement("span");status.className="status-chip";status.textContent="양쪽 반환 확인 진행 중";completeButton.replaceWith(status);
+  });
   $("#my-page-content .notification-settings p")?.insertAdjacentHTML("afterend",`<div class="push-setting"><span><strong>휴대폰 푸시 알림 <em>${pushSubscribed?'권장 설정 완료':'권장'}</em></strong><small>${!pushState.supported?'이 브라우저에서는 지원하지 않아요.':pushState.permission==='denied'?'브라우저 설정에서 알림을 허용해 주세요.':pushSubscribed?'앱을 닫아도 새 알림을 받을 수 있어요.':'앱을 닫아도 채팅과 반환 알림을 받으려면 켜주세요.'}</small></span><div class="push-setting-actions"><button class="${pushSubscribed?'secondary-button':'primary-button'}" type="button" data-toggle-push ${pushSubscribed?'disabled':''}>${pushSubscribed?'켜짐 ✓':'푸시 켜기'}</button>${pushSubscribed?'<button class="secondary-button" type="button" data-test-push>테스트 알림</button>':''}</div></div>`);
   $("#my-page-content .notification-settings")?.insertAdjacentHTML("afterend",`<section class="account-settings"><h3>계정 보안</h3><div class="detail-actions"><button class="secondary-button" type="button" data-account-action="change-password">비밀번호 변경</button><button class="secondary-button" type="button" data-account-action="logout-all">모든 기기 로그아웃</button>${state.student?.isAdmin?'':`<button class="danger-button" type="button" data-account-action="deactivate">계정 비활성화</button>`}</div></section>`);
 }
@@ -1212,6 +1219,26 @@ document.querySelectorAll("[data-close-qr]").forEach((button) => button.addEvent
 
 setupPwa({ showToast });
 
+const serverStatusBanner=$("#server-status-banner");
+function setServerStatus(online){
+  if(!serverEnabled){serverStatusBanner.hidden=true;return;}
+  serverStatusBanner.hidden=online;
+  if(!online){
+    serverStatusBanner.querySelector("strong").textContent=navigator.onLine?"서버 연결이 원활하지 않아요.":"인터넷 연결이 끊겼어요.";
+    serverStatusBanner.querySelector("span").textContent="이전에 불러온 정보는 볼 수 있지만 등록·채팅·반환 요청은 연결 후 이용해 주세요.";
+  }
+}
+async function refreshServerHealth(){
+  const button=$("#server-retry-button");button.disabled=true;button.textContent="확인 중";
+  const online=await checkServerHealth();setServerStatus(online);
+  button.disabled=false;button.textContent="다시 연결";
+  if(online)showToast("서버에 다시 연결됐어요.");
+}
+window.addEventListener("unjeong:server-health",event=>setServerStatus(Boolean(event.detail?.online)));
+window.addEventListener("offline",()=>setServerStatus(false));
+window.addEventListener("online",refreshServerHealth);
+$("#server-retry-button").addEventListener("click",refreshServerHealth);
+
 window.addEventListener("unjeong:student-session-expired", () => {
   if (!state.student) return;
   clearStudentSession();
@@ -1225,6 +1252,7 @@ async function initializeApp() {
   try {
     if (serverEnabled) {
       [state.items,state.announcements] = await Promise.all([loadServerItems(),loadAnnouncements()]);
+      setServerStatus(true);
       state.authAdmin = Boolean(await getAdminSession());
       if (state.student) {
         try {
@@ -1252,6 +1280,7 @@ async function initializeApp() {
       setInterval(() => { expireClaims(); render(); }, 60000);
     }
   } catch (error) {
+    setServerStatus(false);
     showToast(`서버 연결 오류: ${error.message}`);
   }
   render();
@@ -1263,6 +1292,7 @@ async function initializeApp() {
 }
 
 initializeApp();
+if(serverEnabled)setInterval(()=>{if(navigator.onLine)checkServerHealth();},60*1000);
 
 let backgroundRefreshRunning = false;
 async function refreshStudentActivityInBackground() {

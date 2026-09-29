@@ -80,6 +80,7 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 49px); line-height: 1.15; letter-spa
 .favorite-button { position: absolute; top: 10px; right: 10px; z-index: 2; width: 38px; height: 38px; border: 1px solid #cbd8e5; border-radius: 50%; background: rgba(255,255,255,.94); color: #718096; font-size: 22px; box-shadow: 0 4px 12px rgba(35,55,75,.12); }
 .favorite-button.active { color: #e0a52b; border-color: #e8c878; background: #fffaf0; }
 .status-completed { color: #607080; font-weight: 800; }
+.return-confirmation-progress{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.return-confirmation-progress span{padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:.78rem;font-weight:800}.return-confirmation-progress span::before{content:"○";margin-right:5px}.return-confirmation-progress span.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft);color:var(--accent)}.return-confirmation-progress span.done::before{content:"✓"}
 .request-row { display: grid; gap: 8px; padding: 14px; border: 1px solid #d9e3ec; border-radius: 14px; background: #fff; }
 .request-row select { min-height: 42px; }
 .compact-form { margin-bottom: 20px; }
@@ -547,6 +548,9 @@ body {
 .privacy-summary summary { cursor: pointer; font-weight: 750; }
 .privacy-summary p { margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
 .offline-banner { margin: 0 0 16px; padding: 13px 16px; border: 1px solid #b9bcc1; border-radius: 14px; background: #3d4045; color: #fff; font-size: .875rem; font-weight: 700; }
+.server-status-banner { position:fixed;z-index:70;top:max(12px,env(safe-area-inset-top));left:50%;width:min(680px,calc(100% - 24px));transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:13px 14px;border:1px solid #d6b468;border-radius:16px;background:#fff8e8;color:#4c3a18;box-shadow:0 14px 36px rgba(45,37,20,.2);}
+.server-status-banner[hidden]{display:none}.server-status-banner strong{font-size:.92rem}.server-status-banner span{font-size:.78rem;color:#715d34}.server-status-banner button{grid-column:2;grid-row:1/3;min-height:40px;white-space:nowrap}
+@media(max-width:560px){.server-status-banner{grid-template-columns:1fr;top:max(8px,env(safe-area-inset-top));}.server-status-banner button{grid-column:1;grid-row:auto;width:100%;margin-top:7px}}
 .install-card { position: relative; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; margin: 0 0 24px; padding: 16px 18px; border: 1px solid #c7c9cd; border-radius: 16px; background: linear-gradient(135deg, #fff, #eceeef); box-shadow: 0 9px 24px rgba(31,34,39,.08); }
 .install-card[hidden] { display: none; }
 .install-card strong { display: block; font-size: .9375rem; }

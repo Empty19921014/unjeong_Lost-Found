@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="분실물 알림" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=26" />
+    <link rel="stylesheet" href="styles.css?v=27" />
   </head>
   <body>
     <svg class="icon-sprite" aria-hidden="true">
@@ -56,6 +56,12 @@
         <button class="nav-button" id="admin-access-button" type="button">관리자</button>
       </nav>
     </header>
+
+    <aside class="server-status-banner" id="server-status-banner" role="status" aria-live="polite" hidden>
+      <strong>서버 연결을 확인하고 있어요.</strong>
+      <span>조회한 정보는 볼 수 있지만 등록·채팅·반환 요청은 잠시 사용할 수 없습니다.</span>
+      <button class="secondary-button" id="server-retry-button" type="button">다시 연결</button>
+    </aside>
 
     <main>
       <aside class="offline-banner" id="offline-banner" role="status" hidden>현재 인터넷 연결을 확인할 수 없습니다. 이전에 불러온 정보는 계속 확인할 수 있습니다.</aside>
@@ -411,7 +417,7 @@
           <div class="help-quick-grid">
             <article><b>1</b><strong>내 학번으로 로그인</strong><p>게시물 등록과 채팅을 이용하려면 먼저 로그인하세요.</p></article>
             <article><b>2</b><strong>LOST 또는 FOUND 선택</strong><p>잃어버렸다면 LOST, 주웠다면 FOUND에 등록하세요.</p></article>
-            <article><b>3</b><strong>반환 요청 후 채팅</strong><p>내 물건 같다면 요청을 보내고 바로 1:1로 확인하세요.</p></article>
+            <article><b>3</b><strong>반환 요청 후 채팅</strong><p>내 물건 같다면 요청을 보내고 1:1로 확인한 뒤 양쪽이 반환 완료를 확인하세요.</p></article>
             <article><b>4</b><strong>전달 후 서로 완료 확인</strong><p>실제로 물건을 주고받은 뒤 양쪽에서 완료를 확인하세요.</p></article>
           </div>
         </section>
@@ -420,11 +426,13 @@
           <div class="faq-list help-guide-list">
             <details open><summary>물건을 잃어버렸어요</summary><p><b>LOST</b> 탭에서 등록 버튼을 누르고 물건 이름·특징·사진을 적으세요. 장소나 날짜를 모르면 ‘미상’을 선택할 수 있습니다. 검색과 카테고리 필터로 이미 등록된 습득물도 먼저 확인해 보세요.</p></details>
             <details><summary>물건을 주웠어요</summary><p><b>FOUND</b> 탭에 발견 장소·날짜와 특징을 등록하세요. 직접 보관 중인지 분실물함에 두었는지 선택하고, 돌려줄 위치를 정확히 적어주세요.</p></details>
-            <details><summary>내 물건으로 보이는 게시물을 찾았어요</summary><p>상세 화면에서 ‘내 물건 같아요 / 반환 요청’을 누르고 본인만 아는 특징을 작성하세요. 요청과 동시에 1:1 채팅방이 열리므로 작성자의 수락 전에도 확인 대화를 시작할 수 있습니다.</p></details>
+            <details><summary>내 물건으로 보이는 게시물을 찾았어요</summary><p>상세 화면에서 ‘내 물건 같아요 / 반환 요청’을 누르고 본인만 아는 특징을 작성하세요. 요청과 동시에 1:1 채팅방이 열립니다. 실제 전달 후에는 보관자와 요청자가 각각 완료를 확인해야 반환 완료 처리됩니다.</p></details>
             <details><summary>반환은 어떻게 완료하나요?</summary><p>채팅에서 물건의 특징과 만날 장소를 확인하세요. 실제 전달 후 게시물 작성자는 ‘전달 완료’, 요청자는 ‘물건을 받았어요’를 눌러야 최종 완료됩니다. 완료 게시물은 일반 목록에서 사라집니다.</p></details>
             <details><summary>내 게시물·요청·관심목록은 어디에 있나요?</summary><p>하단 <b>마이페이지</b>에서 내 게시물, 보낸·받은 반환 요청, 반환 기록, 즐겨찾기와 관심 조건을 확인할 수 있습니다. 내 게시물은 이곳에서 수정·연장·삭제할 수 있습니다.</p></details>
             <details><summary>알림과 앱 설치는 어떻게 하나요?</summary><p>마이페이지에서 푸시 알림을 켠 뒤 ‘테스트 알림’으로 확인하세요. 푸시를 켜지 않아도 모든 기능은 이용할 수 있습니다. Android는 설치 버튼을, iPhone·iPad는 Safari 공유 메뉴의 ‘홈 화면에 추가’를 사용하세요.</p></details>
-            <details><summary>문제 신고와 문의는 어디에서 하나요?</summary><p>불편한 채팅은 채팅방의 ‘신고 및 차단’을 이용하세요. 사이트 이용 문의는 로그인한 상태에서 홈 화면 아래 문의하기에 남길 수 있으며 관리자 답변은 알림으로 전달됩니다.</p></details>
+            <details><summary>문제 신고와 문의는 어디에서 하나요?</summary><p>게시물 상세 또는 채팅방의 신고 기능을 이용하세요. 같은 게시물에 서로 다른 학생의 신고가 3건 누적되면 관리자 확인 전까지 자동으로 숨겨집니다. 사이트 문의는 로그인한 상태에서 홈 화면 아래에 남길 수 있습니다.</p></details>
+            <details><summary>비슷한 물건 알림은 어떻게 오나요?</summary><p>Lost와 Found 게시물의 카테고리, 이름, 장소, 날짜와 특징을 비교해 일치도가 높으면 관련 학생 양쪽에 알림을 보냅니다. 알림에서 관련 게시물로 바로 이동할 수 있습니다.</p></details>
+            <details><summary>서버 연결 안내가 나타났어요.</summary><p>서버 점검이나 일시적인 통신 장애가 감지된 상태입니다. 이전에 불러온 내용은 계속 볼 수 있지만 등록·채팅·반환 요청은 잠시 멈추며, ‘다시 연결’을 눌러 상태를 확인할 수 있습니다.</p></details>
           </div>
         </section>
         <section class="faq-section" aria-labelledby="faq-title">
@@ -440,12 +448,12 @@
             <details><summary>새 버전이 바로 보이지 않아요.</summary><p>상단 새로고침 버튼을 누르거나 앱을 완전히 닫았다가 다시 실행하세요. 업데이트 안내가 표시되면 적용을 선택하면 최신 화면으로 바뀝니다.</p></details>
           </div>
         </section>
-        <div class="help-admin"><strong>관리자 안내</strong><p>관리자 탭에서 게시물·학생 계정·문의·반환 요청·신고·학생 채팅을 관리할 수 있습니다. 학교 공지는 홈 상단에 게시하거나 내릴 수 있고, ‘운영 자료 CSV’는 현재 게시 중인 물품과 현재 계정만 저장합니다. ‘전체 데이터 백업’은 비밀번호·세션·푸시 비밀키를 제외한 운영 데이터를 JSON으로 보관합니다. 만료 세션과 오래된 운영 기록은 서버에서 기간에 따라 자동 정리됩니다.</p></div>
+        <div class="help-admin"><strong>관리자 안내</strong><p>관리자 탭에서 게시물·학생 계정·문의·반환 요청·신고·학생 채팅을 관리할 수 있습니다. 신고 누적 자동 숨김을 포함한 관리자·시스템 작업은 신고·운영 현황의 기록에 남습니다. ‘운영 자료 CSV’는 현재 게시 중인 물품과 현재 계정만 저장하며, 전체 백업은 비밀번호·세션·푸시 비밀키를 제외합니다.</p></div>
       </section>
     </dialog>
 
     <dialog id="admin-operations-dialog" class="modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">ADMIN</p><h2>신고·운영 현황</h2></div><button class="icon-button" type="button" data-close-admin-operations>×</button></div><div id="admin-metrics" class="stats-grid"></div><div id="admin-reports-list" class="claims-list"></div></section></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/app.js?v=26"></script>
+    <script type="module" src="/app.js?v=27"></script>
   </body>
 </html>

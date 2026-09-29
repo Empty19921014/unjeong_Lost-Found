@@ -69,6 +69,7 @@ function throwIfError(error) {
     window.dispatchEvent(new CustomEvent("unjeong:student-session-expired", { detail: { message } }));
   }
   if (/failed to fetch|networkerror|load failed/i.test(message)) {
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("unjeong:server-health", { detail: { online: false } }));
     throw new Error("서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.");
   }
   throw new Error(message);
@@ -77,11 +78,31 @@ function throwIfError(error) {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const isNetworkFailure = (error) => /failed to fetch|networkerror|load failed|서버에 연결하지 못했어요/i.test(error?.message || "");
 async function withNetworkRetry(task) {
-  try { return await task(); }
+  try {
+    const result = await task();
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("unjeong:server-health", { detail: { online: true } }));
+    return result;
+  }
   catch (error) {
     if (!isNetworkFailure(error)) throw error;
     await wait(900);
     return task();
+  }
+}
+
+export async function checkServerHealth() {
+  if (!serverEnabled || !navigator.onLine) return false;
+  try {
+    const result = await Promise.race([
+      supabase.from("lost_items_public").select("id", { head: true, count: "exact" }).limit(1),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("health_timeout")), 6500))
+    ]);
+    const online = !result.error;
+    window.dispatchEvent(new CustomEvent("unjeong:server-health", { detail: { online } }));
+    return online;
+  } catch {
+    window.dispatchEvent(new CustomEvent("unjeong:server-health", { detail: { online: false } }));
+    return false;
   }
 }
 
