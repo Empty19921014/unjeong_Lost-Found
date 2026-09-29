@@ -426,7 +426,7 @@ body.page-overlay-open .my-page-view:not([hidden]) { touch-action:pan-y; }
 .chat-panel .contact-form button,.chat-panel .chat-compose button { flex:0 0 auto; min-width:72px; padding-inline:18px; border-radius:999px; }
 .chat-item-context button::after { content:"게시물 보기 →"; flex:0 0 auto; color:var(--text); font-size:.78rem; font-weight:800; }
 @media(max-width:420px){.chat-panel .contact-form button,.chat-panel .chat-compose button{min-width:62px;padding-inline:13px}.chat-panel .contact-form input,.chat-panel .chat-compose input{padding-inline:13px}}
-.my-shortcuts { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 18px 0; }
+.my-shortcuts { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin: 18px 0; }
 .my-shortcuts button { min-height: 76px; display: grid; place-items: center; align-content: center; gap: 5px; border: 1px solid #d8e3ed; border-radius: 15px; background: #f8fbfd; color: var(--text); }
 .my-shortcuts button span { font-size: 1.25rem; }
 .my-shortcuts button strong { font-size: .875rem; }
@@ -913,6 +913,11 @@ html[data-theme="forest"] .brand-mark,html[data-theme="sunset"] .brand-mark,html
   .admin-action-icon { width:24px;height:24px;flex-basis:24px; }
   .admin-action-icon svg { width:21px;height:21px; }
   .my-shortcuts .ui-icon { width:22px;height:22px; }
+}
+
+@media(max-width:700px){
+  .my-shortcuts { grid-template-columns:1fr 1fr; }
+  .my-shortcuts [data-install-app] { grid-column:1 / -1; }
 }
 
 /* Full-page secondary tabs: never expose or scroll the home screen behind them. */

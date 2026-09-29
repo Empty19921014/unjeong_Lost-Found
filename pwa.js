@@ -55,6 +55,9 @@ export function setupPwa({ showToast }) {
   window.addEventListener("appinstalled", () => { installPrompt = null; installButton.hidden = true; installCard.hidden = true; showToast("앱 설치가 완료됐어요."); });
   installButton.addEventListener("click", requestInstall);
   installCardButton.addEventListener("click", requestInstall);
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-install-app]")) requestInstall();
+  });
   installCardClose.addEventListener("click", () => {
     if (!hasStudentSession()) return;
     installCard.hidden = true;
