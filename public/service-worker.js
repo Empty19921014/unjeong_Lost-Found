@@ -1,5 +1,5 @@
-const CACHE_NAME = "unjeong-lost-found-v68";
-const APP_SHELL = ["/", "/manifest.json", "/icon.svg", "/icon-192.svg", "/icon-512.svg", "/icon-maskable.svg", "/icon-192.png", "/badge-96.png"];
+const CACHE_NAME = "unjeong-lost-found-v69";
+const APP_SHELL = ["/", "/manifest.json", "/logo-app.png", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/badge-96.png"];
 self.addEventListener("install", (event) => event.waitUntil((async () => {
   const cache = await caches.open(CACHE_NAME);
   await cache.addAll(APP_SHELL);
