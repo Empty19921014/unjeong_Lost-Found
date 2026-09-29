@@ -68,7 +68,7 @@ const STUDENT_SESSION_KEY = "school-lost-and-found-student";
 const THEME_KEY = "unjeong-lost-found-theme";
 const THEMES = ["navy", "forest", "sunset", "mono"];
 let pushSubscribed = false;
-function applyTheme(theme){const migrated=theme==="bear"?"forest":theme==="cat"?"sunset":theme;const selected=THEMES.includes(migrated)?migrated:"navy";document.documentElement.dataset.theme=selected;localStorage.setItem(THEME_KEY,selected);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",({navy:"#365f8f",forest:"#38634e",sunset:"#825166",mono:"#35383d"})[selected]);document.querySelectorAll("[data-theme-choice]").forEach((button)=>button.classList.toggle("active",button.dataset.themeChoice===selected));}
+function applyTheme(theme){const migrated=theme==="bear"?"forest":theme==="cat"?"sunset":theme;const selected=THEMES.includes(migrated)?migrated:"navy";document.documentElement.dataset.theme=selected;localStorage.setItem(THEME_KEY,selected);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",({navy:"#181b20",forest:"#38634e",sunset:"#825166",mono:"#35383d"})[selected]);document.querySelectorAll("[data-theme-choice]").forEach((button)=>button.classList.toggle("active",button.dataset.themeChoice===selected));}
 applyTheme(localStorage.getItem(THEME_KEY)||"navy");
 const mobileMenuButton = document.querySelector("#mobile-menu-button");
 const topActions = document.querySelector("#top-actions");
