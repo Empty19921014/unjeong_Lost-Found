@@ -1,6 +1,6 @@
 {
-  "name": "운정고 분실물 알림",
-  "short_name": "분실물 알림",
+  "name": "운정 Lost & Found",
+  "short_name": "운정 L&F",
   "description": "운정고등학교 교내 분실물 게시판",
   "start_url": "/",
   "display": "standalone",
