@@ -183,15 +183,15 @@
         <div class="form-grid">
           <label class="reporter-field wide" hidden><span><input name="reporterAnonymous" type="checkbox" /> 게시물에는 익명으로 표시</span></label>
           <label class="handoff-field" hidden><span>보관 방법 *</span><select name="handoffType"><option value="holder">직접 보관 중</option><option value="box">분실물함에 넣음</option></select></label>
-          <label class="handoff-field" hidden><span>돌려줄 위치 / 넣어둔 위치 *</span><input name="returnLocation" maxlength="100" placeholder="예: 2층 교무실 앞 분실물함" /></label>
+          <label class="handoff-field" hidden><span>돌려줄 위치 / 넣어둔 위치 *</span><input name="returnLocation" list="school-place-options" maxlength="100" placeholder="예: 2층 교무실 앞 분실물함" /></label>
           <label><span>물건 종류 *</span><input name="name" required maxlength="30" placeholder="예: 검정색 무선 이어폰" /></label>
           <label><span>카테고리 *</span><select name="category" required><option value="전자기기">전자기기</option><option value="학용품">학용품</option><option value="의류">의류</option><option value="카드">카드</option><option value="기타">기타</option></select></label>
-          <div class="field-with-option place-field-group"><label><span id="place-label">발견 장소 *</span><input name="foundPlace" required maxlength="40" placeholder="예: 2층 도서관 앞" /></label><label class="inline-unknown-field place-unknown-field" hidden><input name="placeUnknown" type="checkbox" /><span>장소 미상</span></label></div>
+          <div class="field-with-option place-field-group"><label><span id="place-label">발견 장소 *</span><input name="foundPlace" list="school-place-options" required maxlength="40" placeholder="예: 2층 도서관 앞" /></label><label class="inline-unknown-field place-unknown-field" hidden><input name="placeUnknown" type="checkbox" /><span>장소 미상</span></label></div>
           <div class="field-with-option date-field-group"><label class="date-field"><span id="date-label">발견 날짜 *</span><input name="foundDate" type="date" required /></label><label class="inline-unknown-field date-unknown-field"><input name="dateUnknown" type="checkbox" /><span>날짜 미상</span></label></div>
           <label class="wide"><span>특징 *</span><textarea name="feature" required maxlength="120" rows="3" placeholder="색상, 무늬 등 주인이 알아볼 수 있는 특징"></textarea></label>
           <label class="wide found-only"><span>본인 확인 질문</span><input name="privateQuestion" maxlength="80" placeholder="예: 케이스 안쪽 스티커 색깔은? (선택)" /></label>
           <label class="wide found-only"><span>확인 정답</span><input name="privateAnswer" maxlength="40" placeholder="정답은 학생 화면에 공개되지 않아요" /></label>
-          <label class="found-only"><span>보관 장소 *</span><input name="storagePlace" required maxlength="40" placeholder="예: 학생안전부" /></label>
+          <label class="found-only"><span>보관 장소 *</span><input name="storagePlace" list="school-place-options" required maxlength="40" placeholder="예: 학생안전부" /></label>
           <div class="wide photo-field">
             <span>물건 사진</span>
             <label class="upload-zone" id="upload-zone">
@@ -301,6 +301,18 @@
       </form>
     </dialog>
 
+    <dialog id="meeting-dialog" class="modal small-modal">
+      <form id="meeting-form" class="modal-panel login-panel">
+        <div class="modal-header"><div><p class="eyebrow">SAFE HANDOFF</p><h2>반환 약속 정하기</h2></div><button class="icon-button" type="button" data-close-meeting aria-label="닫기">×</button></div>
+        <p class="login-copy">학교 안의 밝고 사람이 있는 장소를 선택하세요. 저장하면 상대에게 알림이 전송됩니다.</p>
+        <input name="requestId" type="hidden" />
+        <label class="password-field"><span>만날 날짜와 시간 *</span><input name="meetingAt" type="datetime-local" required /></label>
+        <label class="password-field"><span>반환 장소 *</span><input name="meetingPlace" list="school-place-options" maxlength="100" required placeholder="예: 점심시간 중앙 현관" /></label>
+        <p class="form-error" id="meeting-error" role="alert"></p>
+        <button class="primary-button submit-button" type="submit">약속 저장하고 알리기</button>
+      </form>
+    </dialog>
+
     <dialog id="favorites-dialog" class="modal">
       <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">학생 계정</p><h2>내 관심목록</h2></div><button class="icon-button" type="button" data-close-favorites aria-label="닫기">×</button></div><div class="claims-list" id="favorites-list"></div><button class="secondary-button submit-button" id="open-conditions-button" type="button">관심 조건 관리</button></section>
     </dialog>
@@ -359,7 +371,9 @@
       </div>
     </section>
     <dialog id="profile-dialog" class="modal small-modal"><form id="profile-form" class="modal-panel login-panel"><div class="modal-header"><h2>프로필 편집</h2><button class="icon-button" type="button" data-close-profile>×</button></div><label class="password-field"><span>프로필 이미지 URL</span><input name="profileImage" type="url" /></label><label class="password-field"><span>닉네임 *</span><input name="nickname" required maxlength="20" /></label><label class="password-field"><span>한 줄 소개</span><input name="bio" maxlength="80" /></label><div class="form-grid"><label><span>학년(선택)</span><input name="grade" maxlength="2" /></label><label><span>반(선택)</span><input name="classNumber" maxlength="2" /></label></div><label class="chat-anonymous-setting"><input name="chatAnonymous" type="checkbox" /><span><strong>채팅에서 익명으로 표시</strong><small>상대에게 이름 대신 ‘익명 학생’으로 표시됩니다. 관리자는 안전 관리를 위해 실제 계정을 확인할 수 있습니다.</small></span></label><button class="primary-button submit-button">저장</button></form></dialog>
-    <dialog id="theme-dialog" class="modal small-modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">APP THEME</p><h2>테마 설정</h2></div><button class="icon-button" type="button" data-close-theme aria-label="닫기">×</button></div><p class="login-copy">원하는 분위기를 선택하면 이 기기에 바로 저장됩니다.</p><div class="theme-options"><button type="button" data-theme-choice="navy"><span class="theme-swatch navy"></span><strong>UJ 다크</strong><small>새 로고와 어울리는 차콜·실버 기본 테마</small></button><button type="button" data-theme-choice="forest"><span class="theme-swatch forest"></span><strong>고요한 숲</strong><small>편안한 초록빛 자연 테마</small></button><button type="button" data-theme-choice="sunset"><span class="theme-swatch sunset"></span><strong>따뜻한 노을</strong><small>차분한 주황·보랏빛 하늘 테마</small></button><button type="button" data-theme-choice="mono"><span class="theme-swatch mono"></span><strong>모노</strong><small>깔끔한 흑백·회색 중심</small></button></div></section></dialog>
+    <dialog id="theme-dialog" class="modal small-modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">APP THEME</p><h2>테마·글자 설정</h2></div><button class="icon-button" type="button" data-close-theme aria-label="닫기">×</button></div><p class="login-copy">원하는 분위기와 보기 편한 표시 방식을 선택하면 이 기기에 저장됩니다.</p><div class="theme-options"><button type="button" data-theme-choice="navy"><span class="theme-swatch navy"></span><strong>UJ 다크</strong><small>새 로고와 어울리는 차콜·실버 기본 테마</small></button><button type="button" data-theme-choice="forest"><span class="theme-swatch forest"></span><strong>고요한 숲</strong><small>편안한 초록빛 자연 테마</small></button><button type="button" data-theme-choice="sunset"><span class="theme-swatch sunset"></span><strong>따뜻한 노을</strong><small>차분한 주황·보랏빛 하늘 테마</small></button><button type="button" data-theme-choice="mono"><span class="theme-swatch mono"></span><strong>모노</strong><small>깔끔한 흑백·회색 중심</small></button></div><div class="accessibility-settings"><h3>보기 편하게</h3><label><input id="access-large-text" type="checkbox" /><span><strong>큰 글자</strong><small>전체 글자와 버튼을 조금 더 크게 표시합니다.</small></span></label><label><input id="access-high-contrast" type="checkbox" /><span><strong>고대비</strong><small>글자와 테두리를 더 선명하게 표시합니다.</small></span></label></div></section></dialog>
+
+    <datalist id="school-place-options"><option value="중앙 현관"></option><option value="학생안전부"></option><option value="교무실"></option><option value="도서관"></option><option value="급식실"></option><option value="체육관"></option><option value="운동장"></option><option value="1층 복도"></option><option value="2층 복도"></option><option value="3층 복도"></option><option value="4층 복도"></option><option value="분실물함"></option></datalist>
     <dialog id="chat-dialog" class="modal"><section class="modal-panel chat-panel"><div class="modal-header"><div><p class="eyebrow">안전한 1:1 대화</p><h2 id="chat-title">채팅</h2><p class="chat-counterpart" id="chat-counterpart"></p></div><button class="icon-button" type="button" data-close-chat>×</button></div><div id="chat-item-context" class="chat-item-context"></div><div class="chat-messages" id="chat-messages"></div><p id="chat-closed-note" class="chat-closed-note" hidden>반환이 완료되어 종료된 채팅입니다. 대화 내용은 확인만 할 수 있어요.</p><form id="chat-form" class="contact-form"><input name="chatId" type="hidden"/><input name="message" required maxlength="500" placeholder="메시지를 입력하세요"/><button class="primary-button">전송</button></form><div class="chat-safety"><button class="secondary-button" type="button" data-close-chat>채팅방 나가기</button><button class="danger-button" id="report-chat-button" type="button">신고 및 차단</button></div></section></dialog>
 
     <dialog id="push-required-dialog" class="modal small-modal push-required-dialog">
@@ -428,10 +442,11 @@
             <details open><summary>물건을 잃어버렸어요</summary><p><b>LOST</b> 탭에서 등록 버튼을 누르고 물건 이름·특징·사진을 적으세요. 장소나 날짜를 모르면 ‘미상’을 선택할 수 있습니다. 검색과 카테고리 필터로 이미 등록된 습득물도 먼저 확인해 보세요.</p></details>
             <details><summary>물건을 주웠어요</summary><p><b>FOUND</b> 탭에 발견 장소·날짜와 특징을 등록하세요. 직접 보관 중인지 분실물함에 두었는지 선택하고, 돌려줄 위치를 정확히 적어주세요.</p></details>
             <details><summary>내 물건으로 보이는 게시물을 찾았어요</summary><p>상세 화면에서 ‘내 물건 같아요 / 반환 요청’을 누르고 본인만 아는 특징을 작성하세요. 요청과 동시에 1:1 채팅방이 열립니다. 실제 전달 후에는 보관자와 요청자가 각각 완료를 확인해야 반환 완료 처리됩니다.</p></details>
-            <details><summary>반환은 어떻게 완료하나요?</summary><p>채팅에서 물건의 특징과 만날 장소를 확인하세요. 실제 전달 후 게시물 작성자는 ‘전달 완료’, 요청자는 ‘물건을 받았어요’를 눌러야 최종 완료됩니다. 완료 게시물은 일반 목록에서 사라집니다.</p></details>
+            <details><summary>반환은 어떻게 완료하나요?</summary><p>요청이 수락되면 ‘반환 약속 정하기’에서 학교 안의 밝고 사람이 있는 장소와 시간을 정하세요. 상대에게 알림이 전송됩니다. 실제 전달 후 게시물 작성자는 ‘전달 완료’, 요청자는 ‘물건을 받았어요’를 눌러야 최종 완료됩니다. 완료 게시물은 일반 목록에서 사라집니다.</p></details>
             <details><summary>내 게시물·요청·관심목록은 어디에 있나요?</summary><p>하단 <b>마이페이지</b>에서 내 게시물, 보낸·받은 반환 요청, 반환 기록, 즐겨찾기와 관심 조건을 확인할 수 있습니다. 내 게시물은 이곳에서 수정·연장·삭제할 수 있습니다.</p></details>
             <details><summary>알림과 앱 설치는 어떻게 하나요?</summary><p>마이페이지에서 푸시 알림을 켠 뒤 ‘테스트 알림’으로 확인하세요. 푸시를 켜지 않아도 모든 기능은 이용할 수 있습니다. Android는 설치 버튼을, iPhone·iPad는 Safari 공유 메뉴의 ‘홈 화면에 추가’를 사용하세요.</p></details>
-            <details><summary>문제 신고와 문의는 어디에서 하나요?</summary><p>게시물 상세 또는 채팅방의 신고 기능을 이용하세요. 같은 게시물에 서로 다른 학생의 신고가 3건 누적되면 관리자 확인 전까지 자동으로 숨겨집니다. 사이트 문의는 로그인한 상태에서 홈 화면 아래에 남길 수 있습니다.</p></details>
+            <details><summary>문제 신고와 문의는 어디에서 하나요?</summary><p>게시물 상세 또는 채팅방의 신고 기능을 이용하세요. 서로 다른 학생의 신고가 3건 누적되면 게시물은 자동 숨김되고, 계정 신고가 누적되면 게시물 등록이 일시 제한될 수 있습니다. 사이트 문의는 로그인한 상태에서 홈 화면 아래에 남길 수 있습니다.</p></details>
+            <details><summary>글자가 작거나 화면이 잘 안 보여요.</summary><p>마이페이지의 ‘테마’에서 큰 글자와 고대비 표시를 켤 수 있습니다. 설정은 현재 기기에 저장됩니다.</p></details>
             <details><summary>비슷한 물건 알림은 어떻게 오나요?</summary><p>Lost와 Found 게시물의 카테고리, 이름, 장소, 날짜와 특징을 비교해 일치도가 높으면 관련 학생 양쪽에 알림을 보냅니다. 알림에서 관련 게시물로 바로 이동할 수 있습니다.</p></details>
             <details><summary>서버 연결 안내가 나타났어요.</summary><p>서버 점검이나 일시적인 통신 장애가 감지된 상태입니다. 이전에 불러온 내용은 계속 볼 수 있지만 등록·채팅·반환 요청은 잠시 멈추며, ‘다시 연결’을 눌러 상태를 확인할 수 있습니다.</p></details>
           </div>
@@ -449,7 +464,7 @@
             <details><summary>새 버전이 바로 보이지 않아요.</summary><p>상단 새로고침 버튼을 누르거나 앱을 완전히 닫았다가 다시 실행하세요. 업데이트 안내가 표시되면 적용을 선택하면 최신 화면으로 바뀝니다.</p></details>
           </div>
         </section>
-        <div class="help-admin"><strong>관리자 안내</strong><p>관리자 탭에서 게시물·학생 계정·문의·반환 요청·신고·학생 채팅을 관리할 수 있습니다. 신고 누적 자동 숨김을 포함한 관리자·시스템 작업은 신고·운영 현황의 기록에 남습니다. ‘운영 자료 CSV’는 현재 게시 중인 물품과 현재 계정만 저장하며, 전체 백업은 비밀번호·세션·푸시 비밀키를 제외합니다.</p></div>
+        <div class="help-admin"><strong>관리자 안내</strong><p>관리자 탭에서 게시물·학생 계정·문의·반환 요청·신고·학생 채팅을 관리할 수 있습니다. 새 게시물, 학생 간 새 채팅, 반환 완료 시 관리자 알림이 생성됩니다. 신고 누적 자동 조치와 학생 활동은 신고·운영 현황의 기록에 남고, 최근 7일 등록·반환과 평균 반환 시간도 확인할 수 있습니다. ‘운영 자료 CSV’는 현재 게시 중인 물품과 현재 계정만 저장하며, 전체 백업은 비밀번호·세션·푸시 비밀키를 제외합니다.</p></div>
       </section>
     </dialog>
 

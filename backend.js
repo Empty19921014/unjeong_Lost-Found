@@ -72,6 +72,11 @@ function throwIfError(error) {
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("unjeong:server-health", { detail: { online: false } }));
     throw new Error("서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.");
   }
+  if (error.status === 413 || /payload too large|maximum.*size|file.*too large/i.test(message)) throw new Error("사진 용량이 너무 커요. 다른 사진을 선택하거나 사진 크기를 줄여 주세요.");
+  if (error.status === 429 || /rate limit|too many requests/i.test(message)) throw new Error("요청이 잠시 몰리고 있어요. 1분 뒤 다시 시도해 주세요.");
+  if (error.code === "23505" || /duplicate key|already exists/i.test(message)) throw new Error("이미 처리된 요청이에요. 화면을 새로고침해 확인해 주세요.");
+  if (error.code === "42501" || /permission denied|row-level security/i.test(message)) throw new Error("서버 권한 설정 때문에 처리하지 못했어요. 화면을 새로고침한 뒤 계속되면 관리자에게 알려 주세요.");
+  if (error.code === "57014" || /timeout|timed out/i.test(message)) throw new Error("서버 응답이 늦어지고 있어요. 잠시 후 다시 시도해 주세요.");
   throw new Error(message);
 }
 
@@ -372,6 +377,7 @@ export async function completeServerItem(itemId, studentAdminToken = null) {
 async function rpc(name, params) { const { data, error } = await supabase.rpc(name, params); throwIfError(error); return data; }
 export async function loadStudentPortal(token) { const portal=await rpc("student_portal",{p_session_token:token});portal.chats=await rpc("student_chat_list",{p_session_token:token});return portal; }
 export const returnRequestAction = (token, requestId, action) => rpc("student_return_action", { p_session_token: token, p_request_id: requestId, p_action: action });
+export const scheduleReturnMeeting = (token, requestId, meetingAt, meetingPlace) => rpc("student_schedule_return", { p_session_token: token, p_request_id: requestId, p_meeting_at: meetingAt, p_meeting_place: meetingPlace });
 export const deleteSentReturnHistory = (token, requestId) => rpc("student_delete_sent_return_history", { p_session_token: token, p_request_id: requestId });
 export const deleteClosedChatFromList = (token, chatId) => rpc("student_delete_closed_chat_from_list", { p_session_token: token, p_chat_id: chatId });
 export const loadChatMessages = (token, chatId) => rpc("student_chat_messages", { p_session_token: token, p_chat_id: chatId });

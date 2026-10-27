@@ -42,6 +42,7 @@ import {
   ,completeServerItem
   ,loadStudentPortal
   ,returnRequestAction
+  ,scheduleReturnMeeting
   ,deleteSentReturnHistory
   ,deleteClosedChatFromList
   ,loadChatMessages
@@ -66,10 +67,13 @@ const STORAGE_KEY = "school-lost-and-found-v2";
 const ADMIN_SESSION_KEY = "school-lost-and-found-admin";
 const STUDENT_SESSION_KEY = "school-lost-and-found-student";
 const THEME_KEY = "unjeong-lost-found-theme";
+const ACCESSIBILITY_KEY = "unjeong-lost-found-accessibility";
 const THEMES = ["navy", "forest", "sunset", "mono"];
 let pushSubscribed = false;
 function applyTheme(theme){const migrated=theme==="bear"?"forest":theme==="cat"?"sunset":theme;const selected=THEMES.includes(migrated)?migrated:"navy";document.documentElement.dataset.theme=selected;localStorage.setItem(THEME_KEY,selected);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",({navy:"#181b20",forest:"#38634e",sunset:"#825166",mono:"#35383d"})[selected]);document.querySelectorAll("[data-theme-choice]").forEach((button)=>button.classList.toggle("active",button.dataset.themeChoice===selected));}
 applyTheme(localStorage.getItem(THEME_KEY)||"navy");
+function applyAccessibility(settings={}){const next={largeText:Boolean(settings.largeText),highContrast:Boolean(settings.highContrast)};document.documentElement.classList.toggle("a11y-large",next.largeText);document.documentElement.classList.toggle("a11y-high-contrast",next.highContrast);localStorage.setItem(ACCESSIBILITY_KEY,JSON.stringify(next));const large=$("#access-large-text"),contrast=$("#access-high-contrast");if(large)large.checked=next.largeText;if(contrast)contrast.checked=next.highContrast;}
+function currentAccessibility(){try{return JSON.parse(localStorage.getItem(ACCESSIBILITY_KEY)||"{}");}catch{return {};}}
 const mobileMenuButton = document.querySelector("#mobile-menu-button");
 const topActions = document.querySelector("#top-actions");
 function setMobileMenu(open){
@@ -123,12 +127,14 @@ const inquiriesDialog = $("#inquiries-dialog");
 const studentLoginDialog = $("#student-login-dialog");
 const studentAccountsDialog = $("#student-accounts-dialog");
 const returnRequestDialog = $("#return-request-dialog");
+const meetingDialog = $("#meeting-dialog");
 const favoritesDialog = $("#favorites-dialog");
 const conditionsDialog = $("#conditions-dialog");
 const notificationsDialog = $("#notifications-dialog");
 const activityHistoryDialog = $("#activity-history-dialog");
 const returnRequestsDialog = $("#return-requests-dialog");
 const myPageDialog = $("#my-page-dialog"); const chatPage=$("#chat-page"); const adminPage=$("#admin-page"); const profileDialog=$("#profile-dialog"); const themeDialog=$("#theme-dialog"); const chatDialog=$("#chat-dialog");
+applyAccessibility(currentAccessibility());
 const pageOverlays = [myPageDialog, chatPage, adminPage];
 const syncPageScrollLock = () => document.body.classList.toggle("page-overlay-open", pageOverlays.some((page) => !page.hidden));
 const pageOverlayObserver = new MutationObserver(syncPageScrollLock);
@@ -433,8 +439,8 @@ function renderAdminChats(rooms) {
 
 async function openAdminOperations(){
   const [metrics,reports,audit]=await Promise.all([loadAdminOperations(studentAdminToken(),"metrics"),loadAdminOperations(studentAdminToken(),"reports"),loadAdminOperations(studentAdminToken(),"audit")]);
-  $("#admin-metrics").innerHTML=`<div><strong>${metrics.todayPosts}</strong><span>오늘 등록</span></div><div><strong>${metrics.openReports}</strong><span>처리할 신고</span></div><div><strong>${metrics.autoHidden||0}</strong><span>자동 숨김</span></div><div><strong>${metrics.expiredPosts}</strong><span>만료 게시물</span></div><div><strong>${metrics.pendingReturns}</strong><span>진행 중 반환</span></div>`;
-  const auditLabels={"auto-hide-reported-item":"신고 누적 자동 숨김","report-resolve":"신고 처리","hide-item":"게시물 숨김","restore-item":"게시물 복구","account-status":"학생 계정 상태 변경","reset-password":"학생 비밀번호 초기화","return-status":"반환 상태 변경","complete-item":"관리자 반환 완료","delete-item":"게시물 삭제","inquiry-reply":"문의 답변","admin-chat-message":"관리자 채팅 전송","admin-update-item":"게시물 수정","announcement-create":"공지 작성","announcement-delete":"공지 내림","data-backup":"데이터 백업"};
+  $("#admin-metrics").innerHTML=`<div><strong>${metrics.todayPosts}</strong><span>오늘 등록</span></div><div><strong>${metrics.weekPosts||0}</strong><span>최근 7일 등록</span></div><div><strong>${metrics.weekReturns||0}</strong><span>최근 7일 반환</span></div><div><strong>${metrics.averageReturnHours||0}</strong><span>평균 반환 시간</span></div><div><strong>${metrics.openReports}</strong><span>처리할 신고</span></div><div><strong>${metrics.restrictedUsers||0}</strong><span>등록 제한 계정</span></div><div><strong>${metrics.autoHidden||0}</strong><span>자동 숨김</span></div><div><strong>${metrics.expiredPosts}</strong><span>만료 게시물</span></div><div><strong>${metrics.pendingReturns}</strong><span>진행 중 반환</span></div>`;
+  const auditLabels={"auto-hide-reported-item":"신고 누적 자동 숨김","auto-restrict-reported-user":"신고 누적 등록 제한","student-create-item":"학생 게시물 등록","student-chat-started":"학생 채팅 시작","student-complete-item":"학생 반환 완료","return-meeting-scheduled":"반환 약속 설정","report-resolve":"신고 처리","hide-item":"게시물 숨김","restore-item":"게시물 복구","account-status":"학생 계정 상태 변경","reset-password":"학생 비밀번호 초기화","return-status":"반환 상태 변경","complete-item":"관리자 반환 완료","delete-item":"게시물 삭제","inquiry-reply":"문의 답변","admin-chat-message":"관리자 채팅 전송","admin-update-item":"게시물 수정","announcement-create":"공지 작성","announcement-delete":"공지 내림","data-backup":"데이터 백업"};
   $("#admin-reports-list").innerHTML=(reports.length?reports.map(r=>`<article class="request-row"><strong>${escapeHtml(r.target_type)} 신고 ${r.report_count?`<span class="status-chip">누적 ${r.report_count}건</span>`:''}</strong><span>신고자 ${escapeHtml(r.reporter_id)} · ${r.status}${r.auto_hidden?' · 자동 숨김':''}</span><p>${escapeHtml(r.reason)}</p>${r.target_type==='chat'?`<div class="detail-actions"><button class="secondary-button" type="button" data-open-reported-chat="${escapeHtml(r.target_id)}">채팅 바로가기</button></div>`:''}${r.status==='open'?`<div class="detail-actions">${r.target_type==='item'?`<button class="danger-button" data-report-action="hide-item" data-report-id="${escapeHtml(r.target_id)}">게시물 숨김</button><button class="secondary-button" data-report-action="restore-item" data-report-id="${escapeHtml(r.target_id)}">게시물 복구</button>`:''}<button class="primary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="resolved">처리 완료</button><button class="secondary-button" data-report-action="report-resolve" data-report-id="${r.id}" data-value="dismissed">문제없음</button></div>`:''}</article>`).join(''):'<div class="claims-empty">접수된 신고가 없습니다.</div>')+`<h3 class="admin-log-title">최근 관리자 작업</h3>${audit.slice(0,50).map(a=>`<article class="request-row"><strong>${escapeHtml(auditLabels[a.action]||a.action)}</strong><span>${escapeHtml(a.admin_id==='SYSTEM'?'자동 시스템':a.admin_id)} · ${new Intl.DateTimeFormat('ko-KR',{dateStyle:'short',timeStyle:'short'}).format(new Date(a.created_at))}</span><small>${escapeHtml(a.target||'')}${a.detail?` · ${escapeHtml(a.detail)}`:''}</small></article>`).join('')||'<div class="claims-empty">작업 기록이 없습니다.</div>'}`;
   if(!adminOperationsDialog.open)adminOperationsDialog.showModal();
 }
@@ -554,7 +560,7 @@ function visibleNotifications(){return filterInternalNotifications(state.dashboa
 async function refreshPortal(){ if(!state.student)return; state.portal=await loadStudentPortal(state.student.token); }
 function requestItemName(r){return state.items.find(i=>i.id===r.item_id)?.name||state.portal?.myPosts?.find(i=>i.id===r.item_id)?.name||"분실물";}
 function requestChat(r){return state.portal?.chats?.find(c=>c.itemId===r.item_id);}
-function requestCard(r,received=false){const chat=requestChat(r);const active=['accepted','chatting','meeting'].includes(r.status);const ownConfirmed=received?r.owner_confirmed_at:r.requester_confirmed_at;const otherConfirmed=received?r.requester_confirmed_at:r.owner_confirmed_at;return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><small class="request-next-step">다음 단계 · ${escapeHtml(requestNextSteps[r.status]||"상태를 확인해 주세요.")}</small><p>${escapeHtml(r.confirmation||"")}</p>${active?`<div class="return-confirmation-progress"><span class="${r.owner_confirmed_at?'done':''}">보관자 전달 확인</span><span class="${r.requester_confirmed_at?'done':''}">요청자 수령 확인</span></div>`:''}<div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&!['rejected','cancelled'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${received&&r.status==='chatting'?`<button class="secondary-button" data-return-action="meeting" data-request-id="${r.id}">반환 약속</button>`:""}${received&&active&&!r.owner_confirmed_at?`<button class="primary-button" data-return-action="confirm-delivery" data-request-id="${r.id}">전달 완료 확인</button>`:""}${!received&&active&&!r.requester_confirmed_at?`<button class="primary-button" data-return-action="confirm-receipt" data-request-id="${r.id}">수령 완료 확인</button>`:""}${ownConfirmed&&!otherConfirmed?'<span class="status-chip">상대 확인 대기</span>':''}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}${!received&&r.status==='completed'?`<button class="danger-button" data-delete-sent-return="${r.id}">기록 삭제</button>`:""}</div></article>`}
+function requestCard(r,received=false){const chat=requestChat(r);const active=['accepted','chatting','meeting'].includes(r.status);const ownConfirmed=received?r.owner_confirmed_at:r.requester_confirmed_at;const otherConfirmed=received?r.requester_confirmed_at:r.owner_confirmed_at;const meeting=r.meeting_at?`<div class="meeting-summary"><strong>반환 약속</strong><span>${new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(r.meeting_at))} · ${escapeHtml(r.meeting_place||'장소 확인 중')}</span></div>`:'';return `<article class="request-row"><strong>${escapeHtml(requestItemName(r))}</strong><span>현재 상태: ${requestLabels[r.status]||r.status}</span><small class="request-next-step">다음 단계 · ${escapeHtml(requestNextSteps[r.status]||"상태를 확인해 주세요.")}</small><p>${escapeHtml(r.confirmation||"")}</p>${meeting}${active?`<div class="return-confirmation-progress"><span class="${r.owner_confirmed_at?'done':''}">보관자 전달 확인</span><span class="${r.requester_confirmed_at?'done':''}">요청자 수령 확인</span></div>`:''}<div class="detail-actions">${received&&r.status==='requested'?`<button class="primary-button" data-return-action="accept" data-request-id="${r.id}">요청 수락</button><button class="danger-button" data-return-action="reject" data-request-id="${r.id}">거절</button>`:""}${chat&&!['rejected','cancelled'].includes(r.status)?`<button class="secondary-button" data-open-chat="${chat.id}" data-chat-name="${escapeHtml(chat.itemName)}" data-chat-status="${chat.status}">채팅 바로가기</button>`:""}${active?`<button class="secondary-button" data-schedule-return="${r.id}">${r.meeting_at?'약속 변경':'반환 약속 정하기'}</button>`:""}${received&&active&&!r.owner_confirmed_at?`<button class="primary-button" data-return-action="confirm-delivery" data-request-id="${r.id}">전달 완료 확인</button>`:""}${!received&&active&&!r.requester_confirmed_at?`<button class="primary-button" data-return-action="confirm-receipt" data-request-id="${r.id}">수령 완료 확인</button>`:""}${ownConfirmed&&!otherConfirmed?'<span class="status-chip">상대 확인 대기</span>':''}${!received&&r.status==='requested'?`<button class="danger-button" data-return-action="cancel" data-request-id="${r.id}">요청 취소</button>`:""}${!received&&r.status==='completed'?`<button class="danger-button" data-delete-sent-return="${r.id}">기록 삭제</button>`:""}</div></article>`}
 function renderMyPage(){
   const p=state.portal,pr=p.profile,s=p.stats,n=notificationSettings();
   const pushState=pushNotificationState();
@@ -668,6 +674,7 @@ document.addEventListener("click", async (event) => {
   const requestReturn = event.target.closest("[data-request-return]");
   const deleteCondition = event.target.closest("[data-delete-condition]");
   const returnAction=event.target.closest("[data-return-action]"); const openChatButton=event.target.closest("[data-open-chat]");
+  const scheduleMeeting=event.target.closest("[data-schedule-return]");
   const openNotification=event.target.closest("[data-open-notification]"); const favoriteOpen=event.target.closest("[data-favorite-open]");
   const deleteNotification=event.target.closest("[data-delete-notification]");
   const notificationAction=event.target.closest("[data-notification-action]"); const reportItem=event.target.closest("[data-report-item]"); const renewItem=event.target.closest("[data-renew-item]");
@@ -690,6 +697,7 @@ document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-close-admin-chat-detail]")) adminChatDetailDialog.close();
   if (event.target.closest("[data-close-admin-page]")) { adminPage.hidden=true; document.querySelectorAll(".bottom-nav-button").forEach(b=>b.classList.toggle("active",b.id==="home-nav-button")); }
   if (event.target.closest("[data-close-return-request]")) returnRequestDialog.close();
+  if (event.target.closest("[data-close-meeting]")) meetingDialog.close();
   if (event.target.closest("[data-close-favorites]")) favoritesDialog.close();
   if (event.target.closest("[data-close-conditions]")) conditionsDialog.close();
   if (event.target.closest("[data-close-notifications]")) notificationsDialog.close();
@@ -721,6 +729,7 @@ document.addEventListener("click", async (event) => {
     try { await deleteInterestCondition(state.student.token, deleteCondition.dataset.deleteCondition); await refreshStudentDashboard(); renderConditions(); } catch(error) { showToast(error.message); }
   }
   if(returnAction){try{await returnRequestAction(state.student.token,returnAction.dataset.requestId,returnAction.dataset.returnAction);await refreshPortal();renderMyPage();await refreshStudentDashboard();showToast("상태를 변경했어요.");}catch(error){showToast(error.message);}}
+  if(scheduleMeeting){const request=[...(state.portal?.sent||[]),...(state.portal?.received||[])].find(value=>String(value.id)===String(scheduleMeeting.dataset.scheduleReturn));const meetingForm=$("#meeting-form");meetingForm.reset();meetingForm.elements.requestId.value=scheduleMeeting.dataset.scheduleReturn;if(request?.meeting_at)meetingForm.elements.meetingAt.value=new Date(new Date(request.meeting_at).getTime()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);meetingForm.elements.meetingAt.min=new Date(Date.now()+5*60000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);meetingForm.elements.meetingPlace.value=request?.meeting_place||"";meetingDialog.showModal();}
   if(deleteSentReturn&&confirm("완료된 반환 요청 기록을 마이페이지에서 삭제할까요?")){try{await deleteSentReturnHistory(state.student.token,deleteSentReturn.dataset.deleteSentReturn);await refreshPortal();renderMyPage();showToast("완료된 반환 요청 기록을 삭제했어요.");}catch(error){showToast(error.message);}}
   if(deleteClosedChat&&confirm("종료된 채팅을 내 목록에서 삭제할까요?")){try{await deleteClosedChatFromList(state.student.token,deleteClosedChat.dataset.deleteClosedChat);await refreshPortal();renderChatInbox();showToast("종료된 채팅을 목록에서 삭제했어요.");}catch(error){showToast(error.message);}return;}
   if(openChatButton){try{await openChat(openChatButton.dataset.openChat,openChatButton.dataset.chatName,openChatButton.dataset.chatStatus);}catch(error){showToast(error.message);}}
@@ -830,6 +839,11 @@ $("#return-request-form").addEventListener("submit", async (event) => {
   try { await createReturnRequest(state.student.token, values.itemId, values.confirmation); returnRequestDialog.close(); await Promise.all([refreshStudentDashboard(),refreshPortal()]); showToast("반환 요청이 접수됐어요. 바로 채팅할 수 있습니다."); }
   catch(error) { $("#return-request-error").textContent=error.message; }
 });
+
+$("#meeting-form").addEventListener("submit",async(event)=>{event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget));try{await scheduleReturnMeeting(state.student.token,values.requestId,new Date(values.meetingAt).toISOString(),values.meetingPlace);meetingDialog.close();await Promise.all([refreshPortal(),refreshStudentDashboard()]);renderMyPage();showToast("반환 약속을 저장하고 상대에게 알렸어요.");}catch(error){$("#meeting-error").textContent=error.message;}});
+
+$("#access-large-text").addEventListener("change",event=>applyAccessibility({...currentAccessibility(),largeText:event.currentTarget.checked}));
+$("#access-high-contrast").addEventListener("change",event=>applyAccessibility({...currentAccessibility(),highContrast:event.currentTarget.checked}));
 
 $("#favorites-button").addEventListener("click", async () => {
   if (!requireStudent("관심목록을 보려면 로그인해 주세요.")) return;
@@ -1213,7 +1227,7 @@ form.addEventListener("submit", async (event) => {
   finally { submitButton.disabled = false; submitButton.textContent = values.itemId ? "수정 내용 저장" : "등록하기"; }
 });
 
-[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, adminOperationsDialog, returnRequestDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,themeDialog,chatDialog,helpDialog,qrDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
+[formDialog, detailDialog, loginDialog, claimDialog, cancelClaimDialog, claimsDialog, inquiriesDialog, studentLoginDialog, studentAccountsDialog, passwordResetDialog, adminChatsDialog, adminChatDetailDialog, adminOperationsDialog, returnRequestDialog, meetingDialog, favoritesDialog, conditionsDialog, notificationsDialog, activityHistoryDialog, returnRequestsDialog,profileDialog,themeDialog,chatDialog,helpDialog,qrDialog].forEach((dialog) => dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }));
 
 document.querySelectorAll("[data-close-qr]").forEach((button) => button.addEventListener("click", () => qrDialog.close()));
 

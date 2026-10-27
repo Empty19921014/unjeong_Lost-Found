@@ -661,6 +661,23 @@ img,svg,video,canvas { max-width:100%; }
   .modal-panel { max-width:100%; overflow-x:hidden; }
 }
 
+.meeting-summary { display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft); }
+.meeting-summary span { color:var(--text);font-size:.92rem; }
+.accessibility-settings { margin-top:18px;padding-top:16px;border-top:1px solid var(--line); }
+.accessibility-settings h3 { margin:0 0 10px;font-size:1rem; }
+.accessibility-settings label { display:flex;align-items:center;gap:12px;padding:11px 4px;cursor:pointer; }
+.accessibility-settings input { width:22px;height:22px;flex:0 0 22px;accent-color:var(--accent); }
+.accessibility-settings label > span { display:flex;flex-direction:column;gap:2px; }
+.accessibility-settings small { color:var(--muted);line-height:1.4; }
+html.a11y-large { font-size:112.5%; }
+html.a11y-high-contrast { --text:#050607;--muted:#30343a;--line:#555b64;--surface:#fff;--panel:#fff;--accent:#11151a;--accent-soft:#e8ebef; }
+html.a11y-high-contrast .item-card,
+html.a11y-high-contrast .request-row,
+html.a11y-high-contrast input,
+html.a11y-high-contrast textarea,
+html.a11y-high-contrast select { border-width:2px; }
+html[data-theme="navy"].a11y-high-contrast { --text:#fff;--muted:#e2e5ea;--line:#aeb5bf;--surface:#111419;--panel:#171b21;--accent:#fff;--accent-soft:#303640;--on-accent:#0b0d10; }
+
 /* Compact mobile header and centered Samsung Internet dialogs */
 .nav-icon { width:22px; height:22px; display:grid; place-items:center; }
 .nav-icon svg { width:100%; height:100%; overflow:visible; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
