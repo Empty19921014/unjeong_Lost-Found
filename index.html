@@ -15,6 +15,17 @@
     <link rel="stylesheet" href="styles.css?v=28" />
   </head>
   <body>
+    <section id="maintenance-screen" class="maintenance-screen" hidden aria-live="assertive">
+      <div class="maintenance-card">
+        <img src="icon-192.png" alt="" width="88" height="88" />
+        <p class="eyebrow">SERVICE MAINTENANCE</p>
+        <h1>서비스 점검 중입니다</h1>
+        <p id="maintenance-message">더 안정적인 서비스를 위해 점검 중입니다.</p>
+        <strong id="maintenance-until" hidden></strong>
+        <div class="maintenance-actions"><button class="primary-button" id="maintenance-refresh-button" type="button">점검 상태 다시 확인</button><button class="secondary-button" id="maintenance-admin-login" type="button">관리자 로그인</button></div>
+        <small>점검이 끝나면 새로고침 없이도 자동으로 정상 화면으로 돌아옵니다.</small>
+      </div>
+    </section>
     <svg class="icon-sprite" aria-hidden="true">
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
@@ -63,6 +74,7 @@
       <span>조회한 정보는 볼 수 있지만 등록·채팅·반환 요청은 잠시 사용할 수 없습니다.</span>
       <button class="secondary-button" id="server-retry-button" type="button">다시 연결</button>
     </aside>
+    <aside class="maintenance-admin-banner" id="maintenance-admin-banner" hidden><strong>서비스 점검 모드 사용 중</strong><span>학생에게는 점검 화면이 표시됩니다. 관리자 페이지에서 정상 운영으로 전환할 수 있습니다.</span></aside>
 
     <main>
       <aside class="offline-banner" id="offline-banner" role="status" hidden>현재 인터넷 연결을 확인할 수 없습니다. 이전에 불러온 정보는 계속 확인할 수 있습니다.</aside>
@@ -366,10 +378,12 @@
           <button class="secondary-button" id="admin-export-button" type="button"><span class="admin-action-icon"><svg><use href="#i-download"/></svg></span><strong>운영 자료 CSV</strong></button>
           <button class="secondary-button" id="admin-backup-button" type="button"><span class="admin-action-icon"><svg><use href="#i-database"/></svg></span><strong>전체 데이터 백업</strong></button>
           <button class="secondary-button" id="admin-announcement-button" type="button"><span class="admin-action-icon"><svg><use href="#i-megaphone"/></svg></span><strong>학교 공지 작성</strong></button>
+          <button class="secondary-button" id="maintenance-settings-button" type="button"><span class="admin-action-icon"><svg><use href="#i-alert"/></svg></span><strong>서비스 점검 모드</strong></button>
         </div>
         <button class="danger-button admin-logout-wide" id="admin-logout-button" type="button">관리자 모드 나가기</button>
       </div>
     </section>
+    <dialog id="maintenance-dialog" class="modal small-modal"><form id="maintenance-form" class="modal-panel login-panel"><div class="modal-header"><div><p class="eyebrow">SERVICE STATUS</p><h2>서비스 점검 모드</h2></div><button class="icon-button" type="button" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div><p id="maintenance-current-status" class="login-copy"></p><label class="maintenance-toggle"><input name="enabled" type="checkbox" /><span><strong>점검 화면 표시</strong><small>켜면 관리자 외 모든 사용자에게 점검 화면이 표시됩니다.</small></span></label><label class="password-field"><span>점검 안내 문구</span><textarea name="message" required maxlength="300" rows="4"></textarea></label><label class="password-field"><span>예상 종료 시각 (선택)</span><input name="until" type="datetime-local" /></label><p class="password-help">관리자는 점검 중에도 사이트에 접속해 상태를 다시 끌 수 있습니다.</p><button class="primary-button submit-button" type="submit">상태 저장</button></form></dialog>
     <dialog id="profile-dialog" class="modal small-modal"><form id="profile-form" class="modal-panel login-panel"><div class="modal-header"><h2>프로필 편집</h2><button class="icon-button" type="button" data-close-profile>×</button></div><label class="password-field"><span>프로필 이미지 URL</span><input name="profileImage" type="url" /></label><label class="password-field"><span>닉네임 *</span><input name="nickname" required maxlength="20" /></label><label class="password-field"><span>한 줄 소개</span><input name="bio" maxlength="80" /></label><div class="form-grid"><label><span>학년(선택)</span><input name="grade" maxlength="2" /></label><label><span>반(선택)</span><input name="classNumber" maxlength="2" /></label></div><label class="chat-anonymous-setting"><input name="chatAnonymous" type="checkbox" /><span><strong>채팅에서 익명으로 표시</strong><small>상대에게 이름 대신 ‘익명 학생’으로 표시됩니다. 관리자는 안전 관리를 위해 실제 계정을 확인할 수 있습니다.</small></span></label><button class="primary-button submit-button">저장</button></form></dialog>
     <dialog id="theme-dialog" class="modal small-modal"><section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">APP THEME</p><h2>테마·글자 설정</h2></div><button class="icon-button" type="button" data-close-theme aria-label="닫기">×</button></div><p class="login-copy">원하는 분위기와 보기 편한 표시 방식을 선택하면 이 기기에 저장됩니다.</p><div class="theme-options"><button type="button" data-theme-choice="navy"><span class="theme-swatch navy"></span><strong>UJ 다크</strong><small>새 로고와 어울리는 차콜·실버 기본 테마</small></button><button type="button" data-theme-choice="forest"><span class="theme-swatch forest"></span><strong>고요한 숲</strong><small>편안한 초록빛 자연 테마</small></button><button type="button" data-theme-choice="sunset"><span class="theme-swatch sunset"></span><strong>따뜻한 노을</strong><small>차분한 주황·보랏빛 하늘 테마</small></button><button type="button" data-theme-choice="mono"><span class="theme-swatch mono"></span><strong>모노</strong><small>깔끔한 흑백·회색 중심</small></button></div><div class="accessibility-settings"><h3>보기 편하게</h3><label><input id="access-large-text" type="checkbox" /><span><strong>큰 글자</strong><small>전체 글자와 버튼을 조금 더 크게 표시합니다.</small></span></label><label><input id="access-high-contrast" type="checkbox" /><span><strong>고대비</strong><small>글자와 테두리를 더 선명하게 표시합니다.</small></span></label></div></section></dialog>
 
@@ -464,7 +478,7 @@
             <details><summary>새 버전이 바로 보이지 않아요.</summary><p>상단 새로고침 버튼을 누르거나 앱을 완전히 닫았다가 다시 실행하세요. 업데이트 안내가 표시되면 적용을 선택하면 최신 화면으로 바뀝니다.</p></details>
           </div>
         </section>
-        <div class="help-admin"><strong>관리자 안내</strong><p>관리자 탭에서 게시물·학생 계정·문의·반환 요청·신고·학생 채팅을 관리할 수 있습니다. 새 게시물, 학생 간 새 채팅, 반환 완료 시 관리자 알림이 생성됩니다. 신고 누적 자동 조치와 학생 활동은 신고·운영 현황의 기록에 남고, 최근 7일 등록·반환과 평균 반환 시간도 확인할 수 있습니다. ‘운영 자료 CSV’는 현재 게시 중인 물품과 현재 계정만 저장하며, 전체 백업은 비밀번호·세션·푸시 비밀키를 제외합니다.</p></div>
+        <div class="help-admin"><strong>관리자 안내</strong><p>관리자 탭에서 게시물·학생 계정·문의·반환 요청·신고·학생 채팅을 관리할 수 있습니다. ‘서비스 점검 모드’를 켜면 학생에게 점검 안내 화면이 표시되고, 관리자는 계속 접속해 정상 운영으로 되돌릴 수 있습니다. 새 게시물, 학생 간 새 채팅, 반환 완료 시 관리자 알림이 생성됩니다. 신고 누적 자동 조치와 학생 활동은 신고·운영 현황의 기록에 남고, 최근 7일 등록·반환과 평균 반환 시간도 확인할 수 있습니다. ‘운영 자료 CSV’는 현재 게시 중인 물품과 현재 계정만 저장하며, 전체 백업은 비밀번호·세션·푸시 비밀키를 제외합니다.</p></div>
       </section>
     </dialog>
 

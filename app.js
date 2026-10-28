@@ -58,6 +58,8 @@ import {
   ,sendPushTest
   ,loadAnnouncements
   ,manageAnnouncement
+  ,loadServiceStatus
+  ,setMaintenanceMode
   ,loadAdminBackup
 } from "./backend.js";
 import { enablePushNotifications, filterInternalNotifications, getNotificationSettings, hasPushSubscription, pushNotificationState, saveNotificationSetting } from "./notifications.js";
@@ -110,7 +112,8 @@ const state = {
   authAdmin: false,
   studentAdminEnabled: true,
   student: null,
-  dashboard: { favorites: [], favoriteIds: [], conditions: [], notifications: [] }, portal: null, announcements: []
+  dashboard: { favorites: [], favoriteIds: [], conditions: [], notifications: [] }, portal: null, announcements: [],
+  maintenance: { maintenanceEnabled: false, message: "더 안정적인 서비스를 위해 점검 중입니다.", until: null, updatedAt: null }
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -145,6 +148,7 @@ const helpDialog = $("#help-dialog");
 const qrDialog = $("#qr-dialog");
 const pushRequiredDialog = $("#push-required-dialog");
 const adminOperationsDialog = $("#admin-operations-dialog");
+const maintenanceDialog = $("#maintenance-dialog");
 const form = $("#item-form");
 const photoInput = $("#photo-file");
 const uploadZone = $("#upload-zone");
@@ -234,12 +238,28 @@ function updateAdminUi() {
   $("#claims-count").textContent = state.items.filter((item) => item.claim).length;
 }
 
+function applyMaintenanceState() {
+  const active = Boolean(state.maintenance?.maintenanceEnabled);
+  const adminBypass = Boolean(state.authAdmin || state.student?.isAdmin);
+  const blocked = active && !adminBypass;
+  document.body.classList.toggle("maintenance-active", blocked);
+  $("#maintenance-screen").hidden = !blocked;
+  $("#maintenance-admin-banner").hidden = !(active && adminBypass);
+  $("#maintenance-message").textContent = state.maintenance?.message || "더 안정적인 서비스를 위해 점검 중입니다.";
+  const until = $("#maintenance-until");
+  if (state.maintenance?.until) {
+    until.textContent = `예상 종료: ${new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(state.maintenance.until))}`;
+    until.hidden = false;
+  } else until.hidden = true;
+}
+
 const studentAdminToken = () => state.student?.isAdmin ? state.student.token : null;
 
 function render() {
   if (!serverEnabled) expireClaims();
   updatePlaceOptions();
   updateAdminUi();
+  applyMaintenanceState();
   renderAnnouncements();
   const items = filteredItems();
   list.innerHTML = items.map((item) => `
@@ -1035,6 +1055,22 @@ $("#admin-operations-button").addEventListener("click",async()=>{try{await openA
 $("#admin-export-button").addEventListener("click",async()=>{try{await downloadOperationsCsv();showToast("운영 자료 CSV를 저장했어요.");}catch(error){showToast(error.message);}});
 $("#admin-backup-button").addEventListener("click",async()=>{try{await downloadFullBackup();showToast("전체 운영 데이터 백업을 저장했어요.");}catch(error){showToast(error.message);}});
 $("#admin-announcement-button").addEventListener("click",()=>{$("#announcement-form").reset();$("#announcement-dialog").showModal();});
+$("#maintenance-settings-button").addEventListener("click",()=>{
+  if (!state.student?.isAdmin) return showToast("학생 관리자 계정으로 로그인해야 설정할 수 있어요.");
+  const f=$("#maintenance-form");
+  f.elements.enabled.checked=Boolean(state.maintenance.maintenanceEnabled);
+  f.elements.message.value=state.maintenance.message||"더 안정적인 서비스를 위해 점검 중입니다.";
+  f.elements.until.value=state.maintenance.until ? new Date(new Date(state.maintenance.until).getTime()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : "";
+  $("#maintenance-current-status").textContent=state.maintenance.maintenanceEnabled?"현재 점검 모드가 켜져 있습니다.":"현재 정상 운영 중입니다.";
+  maintenanceDialog.showModal();
+});
+$("#maintenance-form").addEventListener("submit",async(event)=>{
+  event.preventDefault(); const f=event.currentTarget, button=f.querySelector("button[type='submit']"); button.disabled=true;
+  try { state.maintenance=await setMaintenanceMode(studentAdminToken(),f.elements.enabled.checked,f.elements.message.value.trim(),f.elements.until.value?new Date(f.elements.until.value).toISOString():null); maintenanceDialog.close(); render(); showToast(state.maintenance.maintenanceEnabled?"서비스 점검 모드를 켰어요.":"정상 운영 상태로 전환했어요."); }
+  catch(error){showToast(error.message);} finally{button.disabled=false;}
+});
+$("#maintenance-refresh-button").addEventListener("click",async()=>{try{state.maintenance=await loadServiceStatus();render();showToast("점검 상태를 다시 확인했어요.");}catch(error){showToast(error.message);}});
+$("#maintenance-admin-login").addEventListener("click",()=>{$("#student-login-error").textContent="관리자 계정으로 로그인해 점검 모드를 해제할 수 있어요.";studentLoginDialog.showModal();});
 document.querySelectorAll("[data-close-announcement]").forEach((button)=>button.addEventListener("click",()=>$("#announcement-dialog").close()));
 $("#announcement-form").addEventListener("submit",async(event)=>{event.preventDefault();const f=event.currentTarget;const button=f.querySelector("button[type='submit']");button.disabled=true;try{await manageAnnouncement(studentAdminToken(),"create",null,f.elements.title.value,f.elements.body.value);state.announcements=await loadAnnouncements();render();$("#announcement-dialog").close();showToast("학교 공지를 게시했어요.");}catch(error){showToast(error.message);}finally{button.disabled=false;}});
 document.addEventListener("click",async(event)=>{const button=event.target.closest("[data-delete-announcement]");if(!button||!state.isAdmin)return;if(!confirm("이 공지를 내릴까요?"))return;try{await manageAnnouncement(studentAdminToken(),"delete",button.dataset.deleteAnnouncement);state.announcements=await loadAnnouncements();render();showToast("공지를 내렸어요.");}catch(error){showToast(error.message);}});
@@ -1265,7 +1301,7 @@ async function initializeApp() {
   $("#password-hint").textContent = "등록된 관리자 비밀번호를 입력하세요.";
   try {
     if (serverEnabled) {
-      [state.items,state.announcements] = await Promise.all([loadServerItems(),loadAnnouncements()]);
+      [state.items,state.announcements,state.maintenance] = await Promise.all([loadServerItems(),loadAnnouncements(),loadServiceStatus()]);
       setServerStatus(true);
       state.authAdmin = Boolean(await getAdminSession());
       if (state.student) {
@@ -1307,6 +1343,7 @@ async function initializeApp() {
 
 initializeApp();
 if(serverEnabled)setInterval(()=>{if(navigator.onLine)checkServerHealth();},60*1000);
+if(serverEnabled)setInterval(async()=>{if(!navigator.onLine)return;try{const next=await loadServiceStatus();if(JSON.stringify(next)!==JSON.stringify(state.maintenance)){state.maintenance=next;render();}}catch{/* 수동 새로고침에서 안내 */}},60*1000);
 
 let backgroundRefreshRunning = false;
 async function refreshStudentActivityInBackground() {

@@ -348,6 +348,8 @@ export async function loadAnnouncements() {
   return data || [];
 }
 export const manageAnnouncement = (token, action, announcementId = null, title = null, body = null) => rpc("student_admin_announcement", { p_session_token: token, p_action: action, p_announcement_id: announcementId, p_title: title, p_body: body });
+export const loadServiceStatus = () => rpc("service_status", {});
+export const setMaintenanceMode = (token, enabled, message, until = null) => rpc("student_admin_set_maintenance", { p_session_token: token, p_enabled: Boolean(enabled), p_message: message || null, p_until: until || null });
 export const loadAdminBackup = (token) => rpc("student_admin_backup", { p_session_token: token });
 export const renewStudentItem = (token, itemId) => rpc("student_renew_item", { p_session_token: token, p_item_id: itemId });
 export const reportContent = (token, targetType, targetId, reason) => rpc("student_report_content", { p_session_token: token, p_target_type: targetType, p_target_id: targetId, p_reason: reason });
