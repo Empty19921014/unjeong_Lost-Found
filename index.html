@@ -71,7 +71,7 @@
 
     <aside class="server-status-banner" id="server-status-banner" role="status" aria-live="polite" hidden>
       <strong>서버 연결을 확인하고 있어요.</strong>
-      <span>조회한 정보는 볼 수 있지만 등록·채팅·반환 요청은 잠시 사용할 수 없습니다.</span>
+      <span>조회한 정보는 볼 수 있지만 등록·채팅·습득 제보·반환 요청은 잠시 사용할 수 없습니다.</span>
       <button class="secondary-button" id="server-retry-button" type="button">다시 연결</button>
     </aside>
     <aside class="maintenance-admin-banner" id="maintenance-admin-banner" hidden><strong>서비스 점검 모드 사용 중</strong><span>학생에게는 점검 화면이 표시됩니다. 관리자 페이지에서 정상 운영으로 전환할 수 있습니다.</span></aside>
@@ -305,11 +305,12 @@
 
     <dialog id="return-request-dialog" class="modal small-modal">
       <form id="return-request-form" class="modal-panel login-panel">
-        <div class="modal-header"><div><p class="eyebrow">내 물건 같아요</p><h2>반환 요청</h2></div><button class="icon-button" type="button" data-close-return-request aria-label="닫기">×</button></div>
+        <div class="modal-header"><div><p class="eyebrow" id="request-dialog-eyebrow">내 물건 같아요</p><h2 id="request-dialog-title">반환 요청</h2></div><button class="icon-button" type="button" data-close-return-request aria-label="닫기">×</button></div>
         <input name="itemId" type="hidden" />
-        <label class="password-field"><span>본인 물건임을 확인할 내용 *</span><textarea name="confirmation" required maxlength="300" rows="5" placeholder="물건의 특징, 잃어버린 상황 등 관리자만 확인할 내용을 적어주세요."></textarea></label>
+        <p class="login-copy" id="request-dialog-copy">본인 물건임을 확인할 수 있는 특징을 적어주세요. 요청을 보내면 게시자와 바로 채팅할 수 있습니다.</p>
+        <label class="password-field"><span id="request-confirmation-label">본인 물건임을 확인할 내용 *</span><textarea name="confirmation" required maxlength="300" rows="5" placeholder="물건의 특징, 잃어버린 상황 등 관리자만 확인할 내용을 적어주세요."></textarea></label>
         <p class="form-error" id="return-request-error" role="alert"></p>
-        <button class="primary-button submit-button" type="submit">반환 요청 보내기</button>
+        <button class="primary-button submit-button" id="request-submit-button" type="submit">반환 요청 보내기</button>
       </form>
     </dialog>
 
@@ -351,7 +352,7 @@
     </dialog>
 
     <dialog id="return-requests-dialog" class="modal">
-      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>반환 요청 관리</h2></div><button class="icon-button" type="button" data-close-return-requests aria-label="닫기">×</button></div><div class="claims-list" id="return-requests-list"></div></section>
+      <section class="modal-panel"><div class="modal-header"><div><p class="eyebrow">관리자 전용</p><h2>습득 제보·반환 요청 관리</h2></div><button class="icon-button" type="button" data-close-return-requests aria-label="닫기">×</button></div><div class="claims-list" id="return-requests-list"></div></section>
     </dialog>
 
     <section id="my-page-dialog" class="my-page-view" hidden aria-label="마이페이지">
@@ -359,7 +360,7 @@
     </section>
     <section id="chat-page" class="my-page-view chat-page-view" hidden aria-label="채팅">
       <div class="my-page-surface chat-inbox-surface">
-        <div class="chat-inbox-header"><div><p class="eyebrow">MESSAGES</p><h2>채팅</h2><p>반환 요청을 보내거나 받으면 바로 안전한 1:1 대화를 시작할 수 있습니다.</p></div><button class="icon-button" type="button" data-close-chat-page aria-label="닫기">×</button></div>
+        <div class="chat-inbox-header"><div><p class="eyebrow">MESSAGES</p><h2>채팅</h2><p>습득 제보나 반환 요청을 보내거나 받으면 바로 안전한 1:1 대화를 시작할 수 있습니다.</p></div><button class="icon-button" type="button" data-close-chat-page aria-label="닫기">×</button></div>
         <div id="chat-inbox-list" class="chat-inbox-list"></div>
       </div>
     </section>
@@ -372,7 +373,7 @@
           <button class="secondary-button" id="claims-list-button" type="button"><span class="admin-action-icon"><svg><use href="#i-check"/></svg></span><strong>수령 예약</strong><small id="claims-count">0</small></button>
           <button class="secondary-button" id="inquiries-list-button" type="button"><span class="admin-action-icon"><svg><use href="#i-help"/></svg></span><strong>문의</strong><small id="inquiries-count">0</small></button>
           <button class="secondary-button" id="student-accounts-button" type="button"><span class="admin-action-icon"><svg><use href="#i-users"/></svg></span><strong>학생 계정</strong></button>
-          <button class="secondary-button" id="return-requests-button" type="button"><span class="admin-action-icon"><svg><use href="#i-return"/></svg></span><strong>반환 요청</strong></button>
+          <button class="secondary-button" id="return-requests-button" type="button"><span class="admin-action-icon"><svg><use href="#i-return"/></svg></span><strong>제보·반환 요청</strong></button>
           <button class="secondary-button" id="admin-chats-button" type="button"><span class="admin-action-icon"><svg><use href="#i-message"/></svg></span><strong>학생 채팅</strong></button>
           <button class="secondary-button" id="admin-operations-button" type="button"><span class="admin-action-icon"><svg><use href="#i-alert"/></svg></span><strong>신고·운영 현황</strong></button>
           <button class="secondary-button" id="admin-export-button" type="button"><span class="admin-action-icon"><svg><use href="#i-download"/></svg></span><strong>운영 자료 CSV</strong></button>
@@ -396,7 +397,7 @@
         <p class="eyebrow">중요 알림 권장</p>
         <h2>채팅을 놓치지 않도록<br>푸시 알림을 켜주세요</h2>
         <p>분실물 반환은 상대방의 채팅과 요청 알림을 빨리 확인해야 진행하기 쉬워요. 알림을 켜지 않아도 모든 기능은 사용할 수 있지만, 앱을 닫은 동안 중요한 연락을 놓칠 수 있습니다.</p>
-        <div class="push-benefits"><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>새 반환 요청 즉시 확인</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>새 채팅 메시지 알림</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>반환 상태 변경 안내</span></div>
+        <div class="push-benefits"><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>새 습득 제보·반환 요청 즉시 확인</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>새 채팅 메시지 알림</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>전달 상태 변경 안내</span></div>
         <p class="push-required-guide" id="push-required-guide"></p>
         <button class="primary-button submit-button" id="enable-required-push" type="button">푸시 알림 켜기</button>
         <button class="text-button" id="browse-without-push" type="button">나중에 설정하기</button>
@@ -446,7 +447,7 @@
           <div class="help-quick-grid">
             <article><b>1</b><strong>내 학번으로 로그인</strong><p>게시물 등록과 채팅을 이용하려면 먼저 로그인하세요.</p></article>
             <article><b>2</b><strong>LOST 또는 FOUND 선택</strong><p>잃어버렸다면 LOST, 주웠다면 FOUND에 등록하세요.</p></article>
-            <article><b>3</b><strong>반환 요청 후 채팅</strong><p>내 물건 같다면 요청을 보내고 1:1로 확인한 뒤 양쪽이 반환 완료를 확인하세요.</p></article>
+            <article><b>3</b><strong>제보 또는 반환 요청 후 채팅</strong><p>LOST에서는 주운 사람이 습득 제보를, FOUND에서는 주인이 반환 요청을 보내고 1:1로 확인하세요.</p></article>
             <article><b>4</b><strong>전달 후 서로 완료 확인</strong><p>실제로 물건을 주고받은 뒤 양쪽에서 완료를 확인하세요.</p></article>
           </div>
         </section>
@@ -455,14 +456,15 @@
           <div class="faq-list help-guide-list">
             <details open><summary>물건을 잃어버렸어요</summary><p><b>LOST</b> 탭에서 등록 버튼을 누르고 물건 이름·특징·사진을 적으세요. 장소나 날짜를 모르면 ‘미상’을 선택할 수 있습니다. 검색과 카테고리 필터로 이미 등록된 습득물도 먼저 확인해 보세요.</p></details>
             <details><summary>물건을 주웠어요</summary><p><b>FOUND</b> 탭에 발견 장소·날짜와 특징을 등록하세요. 직접 보관 중인지 분실물함에 두었는지 선택하고, 돌려줄 위치를 정확히 적어주세요.</p></details>
-            <details><summary>내 물건으로 보이는 게시물을 찾았어요</summary><p>상세 화면에서 ‘내 물건 같아요 / 반환 요청’을 누르고 본인만 아는 특징을 작성하세요. 요청과 동시에 1:1 채팅방이 열립니다. 실제 전달 후에는 보관자와 요청자가 각각 완료를 확인해야 반환 완료 처리됩니다.</p></details>
-            <details><summary>반환은 어떻게 완료하나요?</summary><p>요청이 수락되면 ‘반환 약속 정하기’에서 학교 안의 밝고 사람이 있는 장소와 시간을 정하세요. 상대에게 알림이 전송됩니다. 실제 전달 후 게시물 작성자는 ‘전달 완료’, 요청자는 ‘물건을 받았어요’를 눌러야 최종 완료됩니다. 완료 게시물은 일반 목록에서 사라집니다.</p></details>
-            <details><summary>내 게시물·요청·관심목록은 어디에 있나요?</summary><p>하단 <b>마이페이지</b>에서 내 게시물, 보낸·받은 반환 요청, 반환 기록, 즐겨찾기와 관심 조건을 확인할 수 있습니다. 내 게시물은 이곳에서 수정·연장·삭제할 수 있습니다.</p></details>
+            <details><summary>LOST 게시물과 비슷한 물건을 주웠어요</summary><p>상세 화면에서 <b>‘비슷한 물건을 주웠어요 / 습득 제보’</b>를 누르고 발견 장소·시각·특징을 적으세요. 분실자와 바로 채팅할 수 있습니다.</p></details>
+            <details><summary>FOUND에서 내 물건으로 보이는 게시물을 찾았어요</summary><p>상세 화면에서 <b>‘내 물건 같아요 / 반환 요청’</b>을 누르고 본인만 아는 특징을 작성하세요. 요청과 동시에 보관자와 1:1 채팅방이 열립니다.</p></details>
+            <details><summary>반환은 어떻게 완료하나요?</summary><p>채팅에서 학교 안의 밝고 사람이 있는 장소와 시간을 정하세요. FOUND에서는 보관자가 전달 완료를, 주인이 수령 완료를 확인합니다. LOST에서는 제보한 습득자가 전달 완료를, 게시자인 분실자가 수령 완료를 확인합니다. 양쪽 확인이 끝나면 게시물이 완료 처리됩니다.</p></details>
+            <details><summary>내 게시물·제보·요청·관심목록은 어디에 있나요?</summary><p>하단 <b>마이페이지</b>에서 내 게시물, 보낸·받은 습득 제보와 반환 요청, 전달 기록, 즐겨찾기와 관심 조건을 확인할 수 있습니다. 내 게시물은 이곳에서 수정·연장·삭제할 수 있습니다.</p></details>
             <details><summary>알림과 앱 설치는 어떻게 하나요?</summary><p>마이페이지에서 푸시 알림을 켠 뒤 ‘테스트 알림’으로 확인하세요. 푸시를 켜지 않아도 모든 기능은 이용할 수 있습니다. Android는 설치 버튼을, iPhone·iPad는 Safari 공유 메뉴의 ‘홈 화면에 추가’를 사용하세요.</p></details>
             <details><summary>문제 신고와 문의는 어디에서 하나요?</summary><p>게시물 상세 또는 채팅방의 신고 기능을 이용하세요. 서로 다른 학생의 신고가 3건 누적되면 게시물은 자동 숨김되고, 계정 신고가 누적되면 게시물 등록이 일시 제한될 수 있습니다. 사이트 문의는 로그인한 상태에서 홈 화면 아래에 남길 수 있습니다.</p></details>
             <details><summary>글자가 작거나 화면이 잘 안 보여요.</summary><p>마이페이지의 ‘테마’에서 큰 글자와 고대비 표시를 켤 수 있습니다. 설정은 현재 기기에 저장됩니다.</p></details>
             <details><summary>비슷한 물건 알림은 어떻게 오나요?</summary><p>Lost와 Found 게시물의 카테고리, 이름, 장소, 날짜와 특징을 비교해 일치도가 높으면 관련 학생 양쪽에 알림을 보냅니다. 알림에서 관련 게시물로 바로 이동할 수 있습니다.</p></details>
-            <details><summary>서버 연결 안내가 나타났어요.</summary><p>서버 점검이나 일시적인 통신 장애가 감지된 상태입니다. 이전에 불러온 내용은 계속 볼 수 있지만 등록·채팅·반환 요청은 잠시 멈추며, ‘다시 연결’을 눌러 상태를 확인할 수 있습니다.</p></details>
+            <details><summary>서버 연결 안내가 나타났어요.</summary><p>서버 점검이나 일시적인 통신 장애가 감지된 상태입니다. 이전에 불러온 내용은 계속 볼 수 있지만 등록·채팅·습득 제보·반환 요청은 잠시 멈추며, ‘다시 연결’을 눌러 상태를 확인할 수 있습니다.</p></details>
           </div>
         </section>
         <section class="faq-section" aria-labelledby="faq-title">
@@ -471,7 +473,7 @@
             <details><summary>비밀번호를 잊어버렸어요.</summary><p>제작·운영 관리자 21017 권현빈에게 직접 찾아와 본인 확인 후 비밀번호 초기화를 요청하세요. 임시 비밀번호를 발급받으면 로그인한 뒤 마이페이지에서 새로운 비밀번호로 변경하세요.</p></details>
             <details><summary>게시물을 수정하거나 삭제하고 싶어요.</summary><p>게시물을 올린 계정으로 로그인한 뒤 마이페이지의 ‘내 게시물’에서 수정 또는 삭제할 수 있습니다. 다른 학생의 게시물은 수정할 수 없습니다.</p></details>
             <details><summary>분실 장소나 날짜를 정확히 모르겠어요.</summary><p>등록 화면에서 ‘장소 미상’ 또는 ‘날짜 미상’을 선택할 수 있습니다. 대신 마지막으로 확인한 상황이나 물건 특징을 자세히 적어주세요.</p></details>
-            <details><summary>반환 요청을 잘못 보냈어요.</summary><p>마이페이지의 ‘보낸 반환 요청’에서 진행 상태를 확인하세요. 아직 상대가 수락하지 않았다면 요청을 취소할 수 있습니다.</p></details>
+            <details><summary>습득 제보나 반환 요청을 잘못 보냈어요.</summary><p>마이페이지의 ‘보낸 제보·요청’에서 진행 상태를 확인하세요. 아직 상대가 확인하지 않았다면 취소할 수 있습니다.</p></details>
             <details><summary>채팅에서 불편한 메시지를 받았어요.</summary><p>채팅방의 ‘신고 및 차단’을 누르고 사유를 작성하세요. 관리자가 신고된 대화를 확인할 수 있으며 상대방과의 추가 메시지도 차단됩니다.</p></details>
             <details><summary>푸시 알림이 오지 않아요.</summary><p>마이페이지의 알림 설정에서 ‘푸시 켜기’를 누른 뒤 브라우저의 알림 권한을 허용하고 ‘테스트 알림’을 눌러 확인하세요. iPhone·iPad는 Safari에서 홈 화면에 앱을 추가한 뒤 설치된 앱에서 설정해야 합니다. 거부한 권한은 휴대폰의 사이트 설정에서 다시 허용할 수 있습니다. 푸시를 켜지 않아도 앱 내부 알림과 모든 기능은 계속 사용할 수 있습니다.</p></details>
             <details><summary>앱 설치 메뉴가 나타나지 않아요.</summary><p>시크릿 모드를 종료하고 설치 안내에서 기기별 방법을 확인하세요. 이미 설치된 경우에는 설치 메뉴가 다시 나타나지 않습니다.</p></details>
