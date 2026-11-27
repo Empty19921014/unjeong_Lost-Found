@@ -300,6 +300,20 @@ function similarItems(item) {
   return state.items.filter((candidate) => candidate.status !== "completed" && candidate.id !== item.id && candidate.category === item.category && candidate.postType !== item.postType).slice(0, 3);
 }
 
+const unknownFeatureNotice = "추가 확인 필요 · 구별되는 특징을 잘 모르겠어요.";
+
+$("#request-unknown-option input").addEventListener("change", (event) => {
+  const checkbox = event.currentTarget;
+  const field = checkbox.form.elements.confirmation;
+  field.required = !checkbox.checked;
+  field.maxLength = checkbox.checked ? 300 - unknownFeatureNotice.length - 1 : 300;
+  $("#request-confirmation-label").textContent = checkbox.checked
+    ? "기억나는 정보 (선택)" : "본인 물건임을 확인할 내용 *";
+  field.placeholder = checkbox.checked
+    ? "예: 어제 점심시간에 체육관에서 마지막으로 사용했어요."
+    : "예: 케이스 안쪽에 이름 스티커가 있습니다.";
+});
+
 function requestFlow(itemOrId) {
   const item = typeof itemOrId === "object" ? itemOrId : state.items.find((candidate) => candidate.id === itemOrId);
   return item?.postType === "lost" ? "tip" : "return";
@@ -750,6 +764,9 @@ document.addEventListener("click", async (event) => {
     const item=state.items.find(candidate=>candidate.id===requestReturn.dataset.requestReturn); const tip=requestFlow(item)==="tip";
     if (!requireStudent(tip?"습득 제보를 보내려면 로그인해 주세요.":"반환 요청을 보내려면 로그인해 주세요.")) return;
     const requestForm=$("#return-request-form");requestForm.reset();requestForm.elements.itemId.value=requestReturn.dataset.requestReturn;$("#return-request-error").textContent="";
+    $("#request-unknown-option").hidden = tip;
+    requestForm.elements.confirmation.required = true;
+    requestForm.elements.confirmation.maxLength = 300;
     $("#request-dialog-eyebrow").textContent=tip?"비슷한 물건을 주웠어요":"내 물건 같아요";
     $("#request-dialog-title").textContent=tip?"습득 제보":"반환 요청";
     $("#request-dialog-copy").textContent=tip?"어디서 언제 발견했는지와 물건의 특징을 알려주세요. 제보를 보내면 분실자와 바로 채팅할 수 있습니다.":"본인 물건임을 확인할 수 있는 특징을 적어주세요. 요청을 보내면 보관자와 바로 채팅할 수 있습니다.";
@@ -870,7 +887,10 @@ $("#return-request-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const values=Object.fromEntries(new FormData(event.currentTarget));
   const tip=requestFlow(values.itemId)==="tip";
-  try { await createReturnRequest(state.student.token, values.itemId, values.confirmation); returnRequestDialog.close(); await Promise.all([refreshStudentDashboard(),refreshPortal()]); showToast(tip?"습득 제보를 보냈어요. 분실자와 바로 채팅할 수 있습니다.":"반환 요청이 접수됐어요. 보관자와 바로 채팅할 수 있습니다."); }
+  const confirmation = !tip && values.unknownFeature
+    ? (unknownFeatureNotice + " " + values.confirmation.trim()).trim()
+    : values.confirmation;
+  try { await createReturnRequest(state.student.token, values.itemId, confirmation); returnRequestDialog.close(); await Promise.all([refreshStudentDashboard(),refreshPortal()]); showToast(tip?"습득 제보를 보냈어요. 분실자와 바로 채팅할 수 있습니다.":"반환 요청이 접수됐어요. 보관자와 바로 채팅할 수 있습니다."); }
   catch(error) { $("#return-request-error").textContent=error.message; }
 });
 

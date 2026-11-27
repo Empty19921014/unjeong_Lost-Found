@@ -308,7 +308,10 @@
         <div class="modal-header"><div><p class="eyebrow" id="request-dialog-eyebrow">내 물건 같아요</p><h2 id="request-dialog-title">반환 요청</h2></div><button class="icon-button" type="button" data-close-return-request aria-label="닫기">×</button></div>
         <input name="itemId" type="hidden" />
         <p class="login-copy" id="request-dialog-copy">본인 물건임을 확인할 수 있는 특징을 적어주세요. 요청을 보내면 게시자와 바로 채팅할 수 있습니다.</p>
-        <label class="password-field"><span id="request-confirmation-label">본인 물건임을 확인할 내용 *</span><textarea name="confirmation" required maxlength="300" rows="5" placeholder="물건의 특징, 잃어버린 상황 등 관리자만 확인할 내용을 적어주세요."></textarea></label>
+        <div id="request-unknown-option" hidden>
+          <label class="check-row"><input type="checkbox" name="unknownFeature"> 구별되는 특징을 잘 모르겠어요</label>
+        </div>
+        <label class="password-field"><span id="request-confirmation-label">본인 물건임을 확인할 내용 *</span><textarea name="confirmation" required maxlength="300" rows="5"></textarea></label>
         <p class="form-error" id="return-request-error" role="alert"></p>
         <button class="primary-button submit-button" id="request-submit-button" type="submit">반환 요청 보내기</button>
       </form>
