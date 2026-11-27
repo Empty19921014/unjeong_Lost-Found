@@ -827,7 +827,36 @@ html[data-theme="forest"] .brand-mark,html[data-theme="sunset"] .brand-mark,html
 }
 @media(max-width:370px){
   .brand > span:last-child { font-size:.74rem; }
-  .top-actions { grid-template-columns:1fr;max-height:calc(100dvh - 88px);overflow-y:auto; }
+}
+
+@media (max-width:1180px) {
+  #top-actions {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 4px;
+    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow: auto;
+    scrollbar-width: auto;
+  }
+
+  #top-actions .nav-button:not([hidden]) {
+    display: flex;
+    justify-self: stretch;
+    box-sizing: border-box;
+    min-width: 0;
+    height: auto;
+    min-height: 48px;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: .9rem;
+  }
+
+  #top-actions .nav-button[hidden],
+  #top-actions .notification-button b[hidden] { display: none; }
+  #top-actions .nav-button strong { font-size: inherit; }
+  #top-actions .nav-icon { flex-shrink: 0; }
+  #top-actions .notification-button b { position: static; margin-left: auto; border: 0; }
 }
 @media(max-width:480px){
   .brand > span:last-child { display:none !important; }
