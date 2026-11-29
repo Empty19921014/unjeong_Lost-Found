@@ -235,7 +235,7 @@ function updateAdminUi() {
   if (!state.isAdmin) adminPage.hidden = true;
   $("#student-access-button").textContent = state.student ? "로그아웃" : (window.matchMedia("(max-width: 700px)").matches ? "로그인" : "학생 로그인");
   const unread=visibleNotifications().filter(n=>!n.is_read).length; const count=$("#notification-count");count.textContent=unread;count.hidden=!unread;
-  $("#chat-nav-button").classList.toggle("has-chat-alert", visibleNotifications().some(n => !n.is_read && /새로운 습득 제보|새로운 반환 요청|새 채팅|새 메시지/.test(n.message)));
+  updateChatBadge();
   document.querySelectorAll("[data-open-form]").forEach((button) => { button.hidden = !state.isAdmin; });
   $("#claims-count").textContent = state.items.filter((item) => item.claim).length;
 }
@@ -598,7 +598,26 @@ const requestLabels={requested:"반환 요청",accepted:"확인 완료",chatting
 const requestNextSteps={requested:"채팅에서 특징을 확인하고 작성자의 응답을 기다려 주세요.",accepted:"채팅에서 반환 시간과 장소를 정해 주세요.",chatting:"채팅에서 반환 시간과 장소를 정해 주세요.",meeting:"물건을 받은 학생이 수령을 확인해 주세요.",completed:"반환 절차가 완료되었습니다.",rejected:"작성자가 요청을 거절했습니다.",cancelled:"취소된 요청입니다."};
 function notificationSettings(){return getNotificationSettings();}
 function visibleNotifications(){return filterInternalNotifications(state.dashboard.notifications);}
-async function refreshPortal(){ if(!state.student)return; state.portal=await loadStudentPortal(state.student.token); }
+function seenChatKey() { return `unjeong-read-rooms:${state.student?.studentId}`; }
+function seenChatRooms() {
+  try { return new Set(JSON.parse(localStorage.getItem(seenChatKey()) || "[]")); }
+  catch { return new Set(); }
+}
+function updateChatBadge() {
+  const seen = seenChatRooms();
+  const incoming = new Set((state.portal?.received || []).filter(r => r.status === "requested").map(r => r.id));
+  const unread = Boolean(state.student && state.portal?.chats?.some(chat =>
+    Number(chat.unread) > 0 || (chat.status === "active" && incoming.has(chat.requestId) && !seen.has(chat.id))));
+  $("#chat-nav-button").classList.toggle("has-chat-alert", unread);
+}
+async function refreshPortal() {
+  const token = state.student?.token;
+  if (!token) return;
+  const portal = await loadStudentPortal(token);
+  if (state.student?.token !== token) return;
+  state.portal = portal;
+  updateChatBadge();
+}
 function requestItemName(r){return state.items.find(i=>i.id===r.item_id)?.name||state.portal?.myPosts?.find(i=>i.id===r.item_id)?.name||"분실물";}
 function requestChat(r){return state.portal?.chats?.find(c=>c.requestId===r.id);}
 
@@ -642,7 +661,7 @@ function openActivityHistory(type){
   $("#activity-history-list").innerHTML=rows.length?rows.map(r=>requestCard(r,true)).join(''):`<div class="claims-empty">${type==='returns'?"완료된 전달 기록이 없습니다.":"받은 제보·요청 기록이 없습니다."}</div>`;
   activityHistoryDialog.showModal();
 }
-async function openChat(id,name,status='active'){const [messages, blockState]=await Promise.all([loadChatMessages(state.student.token,id),chatBlockState(state.student.token,id)]);const chat=state.portal?.chats?.find(c=>c.id===id);status=chat?.status||status;const item=state.items.find(i=>i.id===chat?.itemId);$("#chat-title").textContent=name;$("#chat-counterpart").textContent=`상대: ${chatIdentity(chat)}`;$("#chat-item-context").innerHTML=item?`<button type="button" data-chat-item="${item.id}"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span></button>`:'';renderChatReceipt(chat);const chatForm=$("#chat-form");chatForm.elements.chatId.value=id;chatForm.hidden=status==='closed'||blockState!=='available';$("#unblock-chat-button").hidden=blockState!=='self';$("#chat-block-note").textContent=blockState==='self'?'차단한 상대입니다. 차단을 해제하면 다시 대화할 수 있어요.':blockState==='unavailable'?'현재 이 상대에게 메시지를 보낼 수 없어요.':'';$("#chat-closed-note").hidden=status!=='closed';$("#chat-messages").innerHTML=messages.length?messages.map(m=>`<div class="chat-message ${m.mine?'mine':''} ${m.sentAsAdmin?'admin-message':''}">${m.sentAsAdmin?'<strong>관리자</strong>':''}<p>${escapeHtml(m.message)}</p><time>${new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(m.createdAt))}${m.mine&&m.readAt?' · 읽음':''}</time></div>`).join(''):'<p class="claims-empty">아직 메시지가 없습니다.</p>';if(!chatDialog.open)chatDialog.showModal();$("#chat-messages").scrollTop=$("#chat-messages").scrollHeight;}
+async function openChat(id,name,status='active'){const [messages, blockState]=await Promise.all([loadChatMessages(state.student.token,id),chatBlockState(state.student.token,id)]);const chat=state.portal?.chats?.find(c=>c.id===id);status=chat?.status||status;const seen=seenChatRooms();seen.add(id);try{localStorage.setItem(seenChatKey(),JSON.stringify([...seen]));}catch{}if(chat)chat.unread=0;updateChatBadge();if(!chatPage.hidden)renderChatInbox();const item=state.items.find(i=>i.id===chat?.itemId);$("#chat-title").textContent=name;$("#chat-counterpart").textContent=`상대: ${chatIdentity(chat)}`;$("#chat-item-context").innerHTML=item?`<button type="button" data-chat-item="${item.id}"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.foundPlace)} · ${formatDate(item.foundDate)}</span></button>`:'';renderChatReceipt(chat);const chatForm=$("#chat-form");chatForm.elements.chatId.value=id;chatForm.hidden=status==='closed'||blockState!=='available';$("#unblock-chat-button").hidden=blockState!=='self';$("#chat-block-note").textContent=blockState==='self'?'차단한 상대입니다. 차단을 해제하면 다시 대화할 수 있어요.':blockState==='unavailable'?'현재 이 상대에게 메시지를 보낼 수 없어요.':'';$("#chat-closed-note").hidden=status!=='closed';$("#chat-messages").innerHTML=messages.length?messages.map(m=>`<div class="chat-message ${m.mine?'mine':''} ${m.sentAsAdmin?'admin-message':''}">${m.sentAsAdmin?'<strong>관리자</strong>':''}<p>${escapeHtml(m.message)}</p><time>${new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date(m.createdAt))}${m.mine&&m.readAt?' · 읽음':''}</time></div>`).join(''):'<p class="claims-empty">아직 메시지가 없습니다.</p>';if(!chatDialog.open)chatDialog.showModal();$("#chat-messages").scrollTop=$("#chat-messages").scrollHeight;}
 
 function renderChatInbox(){
   const chats=state.portal?.chats||[];
@@ -927,8 +946,12 @@ $("#notifications-button").addEventListener("click", async () => {
   try { await refreshStudentDashboard(); renderNotifications(); notificationsDialog.showModal(); } catch(error) { showToast(error.message); }
 });
 
-const publicSiteUrl = "https://unjeong-lost-and-found.been07250725.chatgpt.site/";
-$("#qr-button").addEventListener("click", () => qrDialog.showModal());
+const publicSiteUrl = new URL("/", location.origin).href;
+$("#qr-button").addEventListener("click", () => {
+  qrDialog.querySelector(".qr-url").textContent = publicSiteUrl;
+  qrDialog.querySelector("img").src = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(publicSiteUrl)}`;
+  qrDialog.showModal();
+});
 $("#copy-site-link-button").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(publicSiteUrl); showToast("사이트 링크를 복사했어요."); }
   catch { showToast("주소를 길게 눌러 복사해 주세요."); }
@@ -1420,8 +1443,8 @@ async function refreshStudentActivityInBackground() {
   backgroundRefreshRunning = true;
   try {
     await refreshStudentDashboard();
+    await refreshPortal();
     if (!myPageDialog.hidden || !chatPage.hidden) {
-      await refreshPortal();
       if (!myPageDialog.hidden) renderMyPage();
       if (!chatPage.hidden) renderChatInbox();
     }
