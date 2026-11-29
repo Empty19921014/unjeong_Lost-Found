@@ -1001,6 +1001,30 @@ html[data-theme="mono"] .brand-mark {
 #chat-receipt-action:not(:empty) { margin-block: 8px; }
 #chat-receipt-action button { min-height: 44px; white-space: normal; }
 .photo-field > small { display: block; color: var(--muted); margin-bottom: 8px; }
+.card-photo img, .detail-visual img, .photo-preview img { object-fit: contain; }
+.topbar > .notification-button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+.topbar > .notification-button strong,
+.topbar > .notification-button b[hidden] { display: none; }
+@media (max-width: 600px) {
+  #top-actions { inset-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .item-card .reporter-badge { display: table; margin: 6px 0 0; max-width: 100%; overflow-wrap: break-word; }
+  .item-card .favorite-button { top: 8px; right: 8px; }
+  .detail-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .detail-actions > button { width: 100%; min-height: 44px; white-space: normal; }
+  #chat-form, #admin-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  #chat-form[hidden], #admin-chat-form[hidden] { display: none; }
+  #chat-form input, #admin-chat-form input { min-width: 0; width: 100%; }
+  #chat-form button, #admin-chat-form button { min-width: 56px; padding-inline: 10px; white-space: nowrap; }
+}
 @media (max-width: 700px) {
   body {
     font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;

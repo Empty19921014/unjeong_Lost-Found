@@ -384,6 +384,8 @@ export const deleteSentReturnHistory = (token, requestId) => rpc("student_delete
 export const deleteClosedChatFromList = (token, chatId) => rpc("student_delete_closed_chat_from_list", { p_session_token: token, p_chat_id: chatId });
 export const loadChatMessages = (token, chatId) => rpc("student_chat_messages", { p_session_token: token, p_chat_id: chatId });
 export const sendChatMessage = (token, chatId, message) => rpc("student_send_message", { p_session_token: token, p_chat_id: chatId, p_message: message });
+export const chatBlockState = (token, chatId, unblock = false) =>
+  rpc("student_chat_block_state", { p_session_token: token, p_chat_id: chatId, p_unblock: unblock });
 export const sendAdminChatMessage = (token, chatId, message) => rpc("student_admin_send_message", { p_session_token: token, p_chat_id: chatId, p_message: message });
 export const updateStudentAdminItem = (token, item) => rpc("student_admin_update_item", { p_session_token: token, p_item_id: item.id, p_name: item.name, p_category: item.category, p_found_place: item.foundPlace, p_found_date: item.foundDate || null, p_feature: item.feature, p_storage_place: item.storagePlace || "", p_photo_url: item.photoUrl || null, p_post_type: item.postType, p_handoff_type: item.handoffType || null, p_return_location: item.returnLocation || null });
 export async function updateStudentProfile(token,profile){await rpc("student_profile_update",{p_session_token:token,p_nickname:profile.nickname,p_profile_image:profile.profileImage||null,p_bio:profile.bio||null,p_grade:profile.grade||null,p_class_number:profile.classNumber||null});await rpc("student_chat_privacy_update",{p_session_token:token,p_chat_anonymous:Boolean(profile.chatAnonymous)});}
