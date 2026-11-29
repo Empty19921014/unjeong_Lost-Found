@@ -998,6 +998,9 @@ html[data-theme="mono"] .brand-mark {
 }
 .brand-mark::after { content:none; }
 .brand-mark img { display:block;width:100%;height:100%;object-fit:cover; }
+#chat-receipt-action:not(:empty) { margin-block: 8px; }
+#chat-receipt-action button { min-height: 44px; white-space: normal; }
+.photo-field > small { display: block; color: var(--muted); margin-bottom: 8px; }
 @media (max-width: 700px) {
   body {
     font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
