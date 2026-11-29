@@ -520,6 +520,7 @@ function saveStudentSession(student) {
   localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(student));
   window.dispatchEvent(new Event("unjeong:student-session"));
   studentLoginDialog.close();
+  $("#student-signup-dialog").close();
   render();
 }
 
@@ -882,9 +883,10 @@ $("#student-access-button").addEventListener("click", async () => {
 });
 
 async function handleStudentAccess(mode) {
-  const studentForm = $("#student-login-form");
+  const studentForm = $(`#student-${mode}-form`);
+  const errorMessage = $(`#student-${mode}-error`);
   const values = Object.fromEntries(new FormData(studentForm));
-  $("#student-login-error").textContent = "";
+  errorMessage.textContent = "";
   try {
     if (!serverEnabled) throw new Error("학생 계정은 서버에 연결된 사이트에서 이용할 수 있어요.");
     if (mode === "signup" && !values.passwordConfirm) throw new Error("비밀번호 확인을 입력해 주세요.");
@@ -897,11 +899,25 @@ async function handleStudentAccess(mode) {
     await refreshStudentDashboard();
     showToast(mode === "signup" ? "회원가입과 로그인이 완료됐어요." : "로그인했어요.");
     await refreshPushRequirement({ prompt: true });
-  } catch (error) { $("#student-login-error").textContent = error.message; }
+  } catch (error) { errorMessage.textContent = error.message; }
 }
 
 $("#student-login-form").addEventListener("submit", async (event) => { event.preventDefault(); await handleStudentAccess("login"); });
-$("#student-signup-button").addEventListener("click", async () => { await handleStudentAccess("signup"); });
+$("#student-signup-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  await handleStudentAccess("signup");
+});
+$("#student-signup-button").addEventListener("click", () => {
+  $("#student-signup-form").reset();
+  $("#student-signup-error").textContent = "";
+  studentLoginDialog.close();
+  $("#student-signup-dialog").showModal();
+});
+$("#student-back-to-login").addEventListener("click", () => {
+  $("#student-signup-dialog").close();
+  studentLoginDialog.showModal();
+});
+$("[data-close-student-signup]").addEventListener("click", () => $("#student-signup-dialog").close());
 
 $("#student-accounts-button").addEventListener("click", async () => {
   try {
