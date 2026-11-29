@@ -22,7 +22,7 @@ for (const type of ["lost", "found"]) {
       state.portal.sent = side === "sent" ? [request] : [];
       state.portal.received = side === "received" ? [request] : [];
       renderChatReceipt(chat);
-      const eligible = ["chatting", "meeting"].includes(status) &&
+      const eligible = ["requested", "chatting", "meeting"].includes(status) &&
         side === (type === "lost" ? "received" : "sent");
       assert.equal(spot.innerHTML.includes("물건 받았어요"), eligible, `${type}/${side}/${status}`);
       renderChatReceipt({ ...chat, status: "closed" });

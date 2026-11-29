@@ -1001,6 +1001,24 @@ html[data-theme="mono"] .brand-mark {
 #chat-receipt-action:not(:empty) { margin-block: 8px; }
 #chat-receipt-action button { min-height: 44px; white-space: normal; }
 .photo-field > small { display: block; color: var(--muted); margin-bottom: 8px; }
+#chat-nav-button { position: relative; }
+#chat-nav-button.has-chat-alert::after {
+  content: ""; position: absolute; top: 7px; right: 9px;
+  width: 10px; height: 10px; border: 2px solid var(--surface);
+  border-radius: 50%; background: #d62839;
+}
+.form-grid .date-field-group, .form-grid .date-field {
+  min-width: 0; max-width: 100%;
+}
+.form-grid .date-field input[type="date"] {
+  display: block; width: 100%; min-width: 0; max-width: 100%;
+  box-sizing: border-box; -webkit-appearance: none; appearance: none;
+}
+@media (max-width: 600px) {
+  .topbar #top-actions { position: absolute; top: 100%; width: auto; min-width: 0; }
+  .topbar #top-actions > button:not([hidden]) { white-space: normal; }
+  .topbar #top-actions > button { grid-row: auto; grid-column: 1; }
+}
 .card-photo img, .detail-visual img, .photo-preview img { object-fit: contain; }
 .topbar > .notification-button {
   position: relative;
